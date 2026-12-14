@@ -146,6 +146,89 @@ function NumberCard({
   );
 }
 
+const PHILOSOPHY_PILLARS = [
+  {
+    index: "01",
+    label: "Visual Systems",
+    title: "Design that commands attention.",
+    description:
+      "Brand identity, high-impact posters, social campaigns, and UI systems crafted with typographic discipline and editorial balance.",
+  },
+  {
+    index: "02",
+    label: "Frontend Craft",
+    title: "Code that feels effortless.",
+    description:
+      "Production-grade React, Next.js, and TypeScript interfaces engineered for speed, responsiveness, and pixel-accurate execution.",
+  },
+  {
+    index: "03",
+    label: "Motion & Feel",
+    title: "Details people remember.",
+    description:
+      "Intentional GSAP and Framer Motion choreography that guides focus, rewards interaction, and elevates every scroll.",
+  },
+] as const;
+
+const PROCESS_STEPS = [
+  {
+    step: "01",
+    title: "Discover",
+    duration: "Week 1",
+    description:
+      "Align on brand voice, audience goals, references, and technical scope before a single pixel or line of code is written.",
+  },
+  {
+    step: "02",
+    title: "Design",
+    duration: "Week 2–3",
+    description:
+      "Shape wireframes, typographic hierarchy, color systems, and interactive prototypes in Figma with rapid feedback loops.",
+  },
+  {
+    step: "03",
+    title: "Build",
+    duration: "Week 4–5",
+    description:
+      "Translate every visual detail into clean, responsive Next.js & TypeScript code with fluid motion and optimized assets.",
+  },
+  {
+    step: "04",
+    title: "Launch & Elevate",
+    duration: "Week 6",
+    description:
+      "Audit performance, SEO, and cross-device polish, then ship to production with ongoing creative and technical support.",
+  },
+] as const;
+
+const FAQ_ITEMS = [
+  {
+    question: "What kind of projects do you take on?",
+    answer:
+      "I partner with founders, startups, and creative brands on end-to-end web experiences, interactive portfolios, landing pages, brand identity systems, and high-converting campaign creatives.",
+  },
+  {
+    question: "Do you handle both design and development?",
+    answer:
+      "Yes. My strength is bridging graphic/UI design with modern frontend engineering (React, Next.js, TypeScript, Tailwind CSS, and GSAP)—so nothing gets lost in translation between concept and launch.",
+  },
+  {
+    question: "How long does a typical website or brand project take?",
+    answer:
+      "Focused landing pages and campaign suites typically ship in 1–2 weeks. Full custom websites or multi-section brand experiences usually take 3–6 weeks from discovery to production launch.",
+  },
+  {
+    question: "Can we collaborate on design-only or frontend-only work?",
+    answer:
+      "Absolutely. Whether you need a complete visual identity & Figma prototype, or a dedicated frontend developer to bring your existing designs to life with smooth motion, we can scope it to fit.",
+  },
+  {
+    question: "How do we start a project together?",
+    answer:
+      "Send a short email or message on WhatsApp/LinkedIn with what you're building, your timeline, and any references you love. I'll reply within 24 hours with next steps.",
+  },
+] as const;
+
 export function PortfolioPage({ content }: PortfolioPageProps) {
   const [loadingProgress, setLoadingProgress] = useState(0);
   const [loadingDone, setLoadingDone] = useState(false);
@@ -153,6 +236,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
   const [isMockupHovered, setIsMockupHovered] = useState(false);
   const [currentTime, setCurrentTime] = useState("");
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(0);
 
   const [cursorActive, setCursorActive] = useState(false);
   const [cursorVisible, setCursorVisible] = useState(false);
@@ -1687,6 +1771,51 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
           </div>
         </section>
 
+        {/* 01 // PHILOSOPHY STRIP - EDITORIAL POSITIONING */}
+        <section
+          aria-label="Design & Engineering Philosophy"
+          className="reveal-up mt-12 border-y border-white/10 py-10 sm:py-14"
+        >
+          <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-[#FF77B8] font-semibold">
+                01 // The Creative Engine
+              </p>
+              <h2 className="mt-2 font-display text-2xl sm:text-3xl md:text-4xl font-bold text-white tracking-tight">
+                A digital product is your brand&apos;s first impression.{" "}
+                <span className="text-[#D8CCE0] font-normal">I make sure it lands.</span>
+              </h2>
+            </div>
+            <p className="font-mono text-xs text-[#D8CCE0]/75 shrink-0">
+              Design Systems × Frontend Engineering
+            </p>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-3 md:gap-0 md:divide-x md:divide-white/10">
+            {PHILOSOPHY_PILLARS.map((pillar) => (
+              <div
+                key={pillar.index}
+                className="group md:px-7 md:first:pl-0 md:last:pr-0 transition-colors"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold tracking-widest text-[#FF77B8]">
+                    {pillar.index}
+                  </span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#D8CCE0]/70">
+                    {pillar.label}
+                  </span>
+                </div>
+                <h3 className="mt-3 font-display text-xl sm:text-2xl font-bold text-white group-hover:text-[#FF77B8] transition-colors">
+                  {pillar.title}
+                </h3>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#D8CCE0]/85">
+                  {pillar.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* ABOUT SECTION - THE STORY: VISUAL HERITAGE TO CODE CRAFT */}
         <section
           id="about"
@@ -2154,133 +2283,236 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
 
         {/* FEATURED WORKS SECTION */}
         <section id="featured-works" className="mt-24 space-y-10">
-          <h2 className="reveal-up font-display text-4xl md:text-5xl">Featured Works</h2>
-          {content.featuredWorks.map((work, workIndex) => (
-            <article
-              key={work.id}
-              className="reveal-up group grid gap-4 rounded-[2rem] border border-brand-border bg-brand-bg-secondary/70 p-4 md:gap-6 md:p-5 lg:min-h-[82vh] lg:grid-cols-[1.2fr_0.8fr]"
-            >
-              <div
-                role="button"
-                tabIndex={0}
-                onClick={() =>
-                  setActiveFullImage({
-                    url: work.mediaUrl,
-                    alt: work.title,
-                    title: work.title,
-                    subtitle: work.subtitle,
-                    mediaKind: work.mediaKind,
-                  })
-                }
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
+          <div className="reveal-up flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-white/10 pb-5">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#FF77B8] font-semibold">
+                02 // Selected Works
+              </p>
+              <h2 className="mt-1 font-display text-4xl md:text-5xl font-bold text-white">
+                Featured Works{" "}
+                <span className="font-mono text-lg sm:text-xl font-normal text-[#FF77B8]/80 align-super">
+                  ({String(content.featuredWorks.length).padStart(2, "0")})
+                </span>
+              </h2>
+            </div>
+            <p className="max-w-[44ch] text-sm leading-relaxed text-[#D8CCE0]">
+              Click any visual to inspect full-screen, or open the case study for strategy and execution details.
+            </p>
+          </div>
+
+          <div className="space-y-10">
+            {content.featuredWorks.map((work, workIndex) => (
+              <article
+                key={work.id}
+                className="reveal-up group grid gap-5 rounded-[2rem] border border-white/10 bg-[#140718]/75 p-4 md:gap-7 md:p-6 lg:grid-cols-[1.22fr_0.78fr] shadow-[0_20px_60px_rgba(0,0,0,0.45)] backdrop-blur-xl transition-colors duration-300 hover:border-[#FF77B8]/35"
+              >
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() =>
                     setActiveFullImage({
                       url: work.mediaUrl,
                       alt: work.title,
                       title: work.title,
                       subtitle: work.subtitle,
                       mediaKind: work.mediaKind,
-                    });
+                    })
                   }
-                }}
-                data-cursor="interactive"
-                aria-label={`Click to view full image of ${work.title}`}
-                className="group/img relative cursor-zoom-in overflow-hidden rounded-[1.45rem] border border-brand-border focus:outline-none focus:ring-2 focus:ring-[#FF77B8]"
-              >
-                <MediaThumb
-                  kind={work.mediaKind}
-                  url={work.mediaUrl}
-                  alt={work.title}
-                  className="h-[290px] w-full object-cover transition duration-700 group-hover/img:scale-105 sm:h-[360px] md:h-[420px] lg:h-full lg:min-h-[420px]"
-                  sizes="(max-width: 768px) 94vw, (max-width: 1280px) 80vw, 58vw"
-                  quality={82}
-                  priority={workIndex === 0}
-                  loading={workIndex === 0 ? undefined : "lazy"}
-                />
-                <div className="absolute inset-0 bg-black/45 opacity-0 backdrop-blur-[2px] transition duration-300 group-hover/img:opacity-100 flex items-center justify-center p-4">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/80 px-4 py-2 font-mono text-xs font-semibold text-white shadow-2xl backdrop-blur-md transition-transform duration-300 group-hover/img:scale-105">
-                    <svg className="h-4 w-4 text-[#FF77B8]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
-                    </svg>
-                    <span>Click to View Full Image</span>
-                  </span>
-                </div>
-              </div>
-              <div className="flex flex-col justify-between rounded-[1.45rem] border border-brand-border bg-black/35 p-6">
-                <div>
-                  <p className="text-xs uppercase tracking-[0.2em] text-brand-accent">{work.subtitle}</p>
-                  <h3 className="mt-2 font-display text-3xl md:text-4xl">{work.title}</h3>
-                  <div className="mt-5 space-y-3 text-sm leading-7 text-brand-muted">
-                    <p><span className="font-semibold text-brand-text">Challenge:</span> {work.challenge}</p>
-                    <p><span className="font-semibold text-brand-text">Research:</span> {work.research}</p>
-                    <p><span className="font-semibold text-brand-text">Design:</span> {work.design}</p>
-                    <p><span className="font-semibold text-brand-text">Result:</span> {work.result}</p>
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setActiveFullImage({
+                        url: work.mediaUrl,
+                        alt: work.title,
+                        title: work.title,
+                        subtitle: work.subtitle,
+                        mediaKind: work.mediaKind,
+                      });
+                    }
+                  }}
+                  data-cursor="interactive"
+                  aria-label={`Click to view full image of ${work.title}`}
+                  className="group/img relative cursor-zoom-in overflow-hidden rounded-[1.45rem] border border-white/10 bg-[#0B0610] focus:outline-none focus:ring-2 focus:ring-[#FF77B8]"
+                >
+                  <div className="absolute left-3.5 top-3.5 z-10 rounded-full border border-white/15 bg-black/70 px-3 py-1 font-mono text-[10px] font-bold tracking-widest text-[#FF77B8] backdrop-blur-md">
+                    {String(workIndex + 1).padStart(2, "0")}
+                  </div>
+                  <MediaThumb
+                    kind={work.mediaKind}
+                    url={work.mediaUrl}
+                    alt={work.title}
+                    className="h-[290px] w-full object-cover transition duration-700 group-hover/img:scale-105 sm:h-[380px] md:h-[440px] lg:h-full lg:min-h-[460px]"
+                    sizes="(max-width: 768px) 94vw, (max-width: 1280px) 80vw, 58vw"
+                    quality={82}
+                    priority={workIndex === 0}
+                    loading={workIndex === 0 ? undefined : "lazy"}
+                  />
+                  <div className="absolute inset-0 bg-black/45 opacity-0 backdrop-blur-[2px] transition duration-300 group-hover/img:opacity-100 flex items-center justify-center p-4">
+                    <span className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-black/80 px-4 py-2 font-mono text-xs font-semibold text-white shadow-2xl backdrop-blur-md transition-transform duration-300 group-hover/img:scale-105">
+                      <svg className="h-4 w-4 text-[#FF77B8]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
+                      </svg>
+                      <span>Click to View Full Image</span>
+                    </span>
                   </div>
                 </div>
 
-                <div className="mt-6 border-t border-brand-border/60 pt-4">
-                  <p className="text-xs uppercase tracking-[0.2em] text-brand-accent">Tools Used</p>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {work.tools.map((tool) => (
-                      <span
-                        key={tool}
-                        className="rounded-full border border-brand-border bg-brand-bg-secondary px-3 py-1 text-xs text-brand-text"
-                      >
-                        {tool}
-                      </span>
-                    ))}
+                <div className="flex flex-col justify-between rounded-[1.45rem] border border-white/10 bg-[#0B0610]/70 p-6 sm:p-7">
+                  <div>
+                    <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#FF77B8] font-semibold">
+                      {work.subtitle}
+                    </p>
+                    <h3 className="mt-2 font-display text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight">
+                      {work.title}
+                    </h3>
+
+                    <div className="mt-5 grid gap-3.5 border-t border-white/10 pt-5 text-sm leading-relaxed text-[#D8CCE0]">
+                      <div>
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-[#FF77B8] block mb-0.5">
+                          Challenge
+                        </span>
+                        <p className="line-clamp-3">{work.challenge}</p>
+                      </div>
+                      <div>
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-[#FF77B8] block mb-0.5">
+                          Design &amp; Execution
+                        </span>
+                        <p className="line-clamp-3">{work.design}</p>
+                      </div>
+                      <div>
+                        <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-400 block mb-0.5">
+                          Impact
+                        </span>
+                        <p className="line-clamp-2 text-white/90">{work.result}</p>
+                      </div>
+                    </div>
                   </div>
-                  <div className="mt-6 flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => handleFeaturedWorkClick(work)}
-                      data-cursor="interactive"
-                      className="rounded-full border border-brand-border bg-black/55 px-5 py-2.5 text-xs uppercase tracking-[0.16em] text-brand-text transition hover:border-brand-accent/70 hover:text-brand-accent"
-                    >
-                      View Case Study
-                    </button>
+
+                  <div className="mt-6 border-t border-white/10 pt-5">
+                    <div className="flex flex-wrap gap-1.5">
+                      {work.tools.map((tool) => (
+                        <span
+                          key={tool}
+                          className="rounded-full border border-white/10 bg-white/5 px-3 py-1 font-mono text-[11px] text-[#D8CCE0]"
+                        >
+                          {tool}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveFullImage({
+                            url: work.mediaUrl,
+                            alt: work.title,
+                            title: work.title,
+                            subtitle: work.subtitle,
+                            mediaKind: work.mediaKind,
+                          })
+                        }
+                        data-cursor="interactive"
+                        className="font-mono text-xs text-[#D8CCE0] hover:text-[#FF77B8] transition"
+                      >
+                        Expand Visual ↗
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleFeaturedWorkClick(work)}
+                        data-cursor="interactive"
+                        className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-bold uppercase tracking-[0.14em] text-[#0B0610] transition hover:bg-[#FF77B8] hover:scale-[1.02]"
+                      >
+                        <span>View Case Study</span>
+                        <span>→</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            ))}
+          </div>
         </section>
 
-        {/* SERVICES SECTION */}
-        <section
-          id="services"
-          className="mt-24 rounded-[2rem] border border-brand-border bg-[radial-gradient(120%_120%_at_0%_0%,rgba(144,86,162,0.18),transparent_55%),linear-gradient(180deg,rgba(28,19,38,0.86),rgba(17,12,23,0.95))] p-6 md:p-8"
-        >
-          <div className="reveal-up flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        {/* SERVICES SECTION - EDITORIAL CAPABILITIES LIST */}
+        <section id="services" className="mt-24">
+          <div className="reveal-up flex flex-col gap-3 md:flex-row md:items-end md:justify-between border-b border-white/10 pb-5">
             <div>
-              <p className="text-xs uppercase tracking-[0.2em] text-brand-accent">What I Offer</p>
-              <h2 className="mt-2 font-display text-4xl md:text-5xl">Services</h2>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#FF77B8] font-semibold">
+                03 // Capabilities
+              </p>
+              <h2 className="mt-1 font-display text-4xl md:text-5xl font-bold text-white">
+                What I Do Best
+              </h2>
             </div>
-            <p className="max-w-[52ch] text-sm leading-7 text-brand-muted">
-              From visual systems to responsive frontends, each service is crafted for clarity,
-              impact, and measurable digital growth.
+            <p className="max-w-[50ch] text-sm leading-relaxed text-[#D8CCE0]">
+              From visual systems to responsive frontends, each discipline is built for clarity,
+              craft, and measurable digital impact.
             </p>
           </div>
 
-          <div className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
+          <div className="divide-y divide-white/10 border-b border-white/10">
             {content.services.map((service, index) => (
               <motion.article
                 key={service.id}
-                whileHover={
-                  enableInteractiveMotion ? { y: -8, rotateX: 1.5, rotateY: -1.5 } : undefined
-                }
-                transition={enableInteractiveMotion ? { duration: 0.22 } : undefined}
+                whileHover={enableInteractiveMotion ? { x: 8 } : undefined}
+                transition={enableInteractiveMotion ? { duration: 0.2 } : undefined}
                 data-cursor="interactive"
-                className="reveal-up group relative overflow-hidden rounded-3xl border border-brand-border/90 bg-black/45 p-6 shadow-[0_14px_40px_rgba(0,0,0,0.35)] backdrop-blur-xl"
+                className="reveal-up group grid gap-4 py-7 sm:py-9 md:grid-cols-[0.18fr_0.42fr_0.4fr] md:items-baseline transition-colors hover:bg-white/[0.02] px-2 sm:px-4 rounded-2xl"
               >
-                <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-accent opacity-70" />
-                <p className="font-numbers text-[0.68rem] uppercase tracking-[0.18em] text-brand-accent/90">
-                  Service {String(index + 1).padStart(2, "0")}
+                <span className="font-mono text-xs font-bold tracking-widest text-[#FF77B8]">
+                  {String(index + 1).padStart(2, "0")} /
+                </span>
+                <h3 className="font-display text-2xl sm:text-3xl font-bold text-white group-hover:text-[#FF77B8] transition-colors">
+                  {service.title}
+                </h3>
+                <p className="text-sm sm:text-base leading-relaxed text-[#D8CCE0]/85">
+                  {service.description}
                 </p>
-                <h3 className="mt-3 font-display text-[1.9rem] leading-tight">{service.title}</h3>
-                <p className="mt-3 text-sm leading-7 text-brand-text/78">{service.description}</p>
               </motion.article>
+            ))}
+          </div>
+        </section>
+
+        {/* PROCESS SECTION - 4-STEP STUDIO WORKFLOW */}
+        <section id="process" className="mt-24">
+          <div className="reveal-up flex flex-col gap-3 md:flex-row md:items-end md:justify-between border-b border-white/10 pb-5">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#FF77B8] font-semibold">
+                04 // Process
+              </p>
+              <h2 className="mt-1 font-display text-4xl md:text-5xl font-bold text-white">
+                Concept to Launch
+              </h2>
+            </div>
+            <p className="max-w-[48ch] text-sm leading-relaxed text-[#D8CCE0]">
+              A transparent, milestone-driven workflow so every project ships on time with zero guesswork.
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            {PROCESS_STEPS.map((item) => (
+              <div
+                key={item.step}
+                className="reveal-up group relative flex flex-col justify-between rounded-3xl border border-white/10 bg-[#140718]/75 p-6 backdrop-blur-xl transition-all duration-300 hover:border-[#FF77B8]/50 hover:-translate-y-1"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs font-bold tracking-widest text-[#FF77B8]">
+                      STEP {item.step}
+                    </span>
+                    <span className="rounded-full border border-white/10 bg-white/5 px-2.5 py-0.5 font-mono text-[10px] text-[#D8CCE0]">
+                      {item.duration}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-display text-2xl font-bold text-white group-hover:text-[#FF77B8] transition-colors">
+                    {item.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[#D8CCE0]/85">
+                    {item.description}
+                  </p>
+                </div>
+                <div className="mt-6 h-[2px] w-10 rounded-full bg-[#FF77B8]/40 transition-all duration-300 group-hover:w-full group-hover:bg-[#FF77B8]" />
+              </div>
             ))}
           </div>
         </section>
@@ -2389,22 +2621,80 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
           </div>
         </section>
 
-        {/* TESTIMONIALS PLACEHOLDER */}
-        <section className="mt-24 rounded-[2rem] border border-dashed border-brand-border bg-brand-bg-secondary/45 p-8 text-center">
-          <p className="text-xs uppercase tracking-[0.2em] text-brand-accent">Testimonials</p>
-          <h2 className="mt-3 font-display text-4xl md:text-5xl">Client voices coming soon.</h2>
-          <p className="mx-auto mt-4 max-w-[52ch] text-brand-muted">
-            This section is reserved for upcoming testimonials and collaborator reviews.
-          </p>
+        {/* FAQ SECTION - QUESTIONS, ANSWERED */}
+        <section id="faq" className="mt-24">
+          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
+            <div className="reveal-up lg:sticky lg:top-28">
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#FF77B8] font-semibold">
+                05 // Clarity First
+              </p>
+              <h2 className="mt-2 font-display text-4xl md:text-5xl font-bold text-white leading-tight">
+                Questions, answered.
+              </h2>
+              <p className="mt-4 max-w-[38ch] text-sm sm:text-base leading-relaxed text-[#D8CCE0]">
+                Everything you might want to know about working together, timelines, and deliverables.
+              </p>
+            </div>
+
+            <div className="divide-y divide-white/10 border-y border-white/10">
+              {FAQ_ITEMS.map((faq, idx) => {
+                const isOpen = activeFaqIndex === idx;
+                return (
+                  <div key={faq.question} className="py-5 sm:py-6">
+                    <button
+                      type="button"
+                      onClick={() => setActiveFaqIndex(isOpen ? null : idx)}
+                      aria-expanded={isOpen}
+                      data-cursor="interactive"
+                      className="flex w-full items-center justify-between gap-4 text-left group"
+                    >
+                      <span className="font-display text-lg sm:text-xl font-semibold text-white group-hover:text-[#FF77B8] transition-colors">
+                        {faq.question}
+                      </span>
+                      <span
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-sm font-mono transition-all duration-300 ${
+                          isOpen
+                            ? "border-[#FF77B8] bg-[#FF77B8] text-[#0B0610] rotate-45"
+                            : "border-white/15 bg-white/5 text-white group-hover:border-[#FF77B8]/60"
+                        }`}
+                      >
+                        +
+                      </span>
+                    </button>
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.25, ease: "easeOut" }}
+                          className="overflow-hidden"
+                        >
+                          <p className="pt-3.5 pr-8 text-sm sm:text-base leading-relaxed text-[#D8CCE0]/85">
+                            {faq.answer}
+                          </p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </section>
 
         {/* QUICK SHOWCASE INFINITE MARQUEE */}
         <section className="mt-24 space-y-6">
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="font-display text-3xl md:text-4xl">Quick Showcase</h2>
-            <p className="text-sm text-brand-muted">Visual snapshots across recent projects</p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between border-b border-white/10 pb-4">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#FF77B8] font-semibold">
+                06 // Visual Stream
+              </p>
+              <h2 className="mt-1 font-display text-3xl md:text-4xl font-bold text-white">Quick Showcase</h2>
+            </div>
+            <p className="text-sm text-[#D8CCE0]">Click any snapshot to view full-screen</p>
           </div>
-          <div className="overflow-hidden rounded-3xl border border-brand-border bg-brand-bg-secondary/65 py-5 [contain:paint]">
+          <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#140718]/65 py-5 [contain:paint]">
             <motion.div
               className="flex w-max gap-4 px-4 md:px-6 will-change-transform"
               style={{ transform: "translateZ(0)" }}
@@ -2418,19 +2708,45 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
               {marqueeItems.map((item, index) => (
                 <article
                   key={`${item.key}-${index}`}
-                  className="w-[260px] shrink-0 overflow-hidden rounded-2xl border border-brand-border bg-black/35 md:w-[320px]"
+                  role="button"
+                  tabIndex={0}
+                  onClick={() =>
+                    setActiveFullImage({
+                      url: item.mediaUrl,
+                      alt: item.title,
+                      title: item.title,
+                      subtitle: item.subtitle,
+                      mediaKind: item.mediaKind,
+                    })
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setActiveFullImage({
+                        url: item.mediaUrl,
+                        alt: item.title,
+                        title: item.title,
+                        subtitle: item.subtitle,
+                        mediaKind: item.mediaKind,
+                      });
+                    }
+                  }}
+                  data-cursor="interactive"
+                  className="group w-[260px] shrink-0 cursor-zoom-in overflow-hidden rounded-2xl border border-white/10 bg-black/45 md:w-[320px] transition hover:border-[#FF77B8]/50"
                 >
                   <MediaThumb
                     kind={item.mediaKind}
                     url={item.mediaUrl}
                     alt={item.title}
-                    className="h-44 w-full object-cover"
+                    className="h-44 w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     sizes="(max-width: 768px) 260px, 320px"
                     quality={70}
                   />
-                  <div className="space-y-1 p-3">
-                    <h3 className="line-clamp-1 text-sm font-semibold text-brand-text">{item.title}</h3>
-                    <p className="line-clamp-1 text-xs text-brand-muted">{item.subtitle}</p>
+                  <div className="space-y-1 p-3.5">
+                    <h3 className="line-clamp-1 text-sm font-semibold text-white group-hover:text-[#FF77B8] transition-colors">
+                      {item.title}
+                    </h3>
+                    <p className="line-clamp-1 text-xs text-[#D8CCE0]/80">{item.subtitle}</p>
                   </div>
                 </article>
               ))}
@@ -2438,113 +2754,146 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
           </div>
         </section>
 
-        {/* CONTACT SECTION */}
-        <section id="contact" className="mt-24 rounded-[2rem] border border-brand-border bg-brand-bg-secondary/75 p-8 backdrop-blur-xl">
-          <p className="text-xs uppercase tracking-[0.2em] text-brand-accent">Contact</p>
-          <h2 className="mt-3 font-display text-4xl leading-tight md:text-6xl">{content.contact.title}</h2>
-          <p className="mt-5 max-w-[60ch] text-base leading-8 text-brand-muted">{content.contact.description}</p>
-
-          <div className="mt-8 grid gap-3 text-sm md:grid-cols-3">
-            <a
-              href={`mailto:${content.contact.email}`}
-              className="rounded-2xl border border-brand-border bg-brand-bg px-4 py-3 text-brand-text transition hover:border-brand-accent/50"
-            >
-              <span className="block text-xs uppercase tracking-[0.14em] text-brand-accent mb-1">Email</span>
-              {content.contact.email}
-            </a>
-            <a
-              href={`tel:${content.contact.phone}`}
-              className="rounded-2xl border border-brand-border bg-brand-bg px-4 py-3 text-brand-text transition hover:border-brand-accent/50"
-            >
-              <span className="block text-xs uppercase tracking-[0.14em] text-brand-accent mb-1">Phone</span>
-              {content.contact.phone}
-            </a>
-            <div className="rounded-2xl border border-brand-border bg-brand-bg px-4 py-3 text-brand-text">
-              <span className="block text-xs uppercase tracking-[0.14em] text-brand-accent mb-1">Location</span>
-              {content.contact.location}
+        {/* CONTACT SECTION - CLOSING EDITORIAL INVITATION */}
+        <section
+          id="contact"
+          className="reveal-up mt-24 rounded-[2rem] border border-[#FF77B8]/25 bg-[radial-gradient(120%_120%_at_0%_0%,rgba(255,119,184,0.14),transparent_55%),linear-gradient(180deg,rgba(26,9,30,0.9),rgba(11,6,16,0.98))] p-7 sm:p-10 md:p-12 backdrop-blur-xl shadow-[0_30px_80px_rgba(0,0,0,0.6)]"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-5">
+            <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#FF77B8] font-semibold">
+              07 // Let&apos;s Build Together
+            </p>
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 font-mono text-[11px] text-emerald-400">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>{content.hero.availabilityText || "Available for Select Projects"}</span>
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-3">
-            {content.contact.instagramUrl ? (
-              <a
-                href={content.contact.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-cursor="interactive"
-                className="inline-flex items-center gap-2 rounded-full border border-brand-border px-4 py-2 text-xs uppercase tracking-[0.14em] text-brand-text transition hover:border-brand-accent/70 hover:text-brand-accent"
-              >
-                <span className="font-semibold text-brand-accent">IG</span>
-                Instagram
-              </a>
-            ) : null}
-            {content.contact.linkedinUrl ? (
-              <a
-                href={content.contact.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-cursor="interactive"
-                className="inline-flex items-center gap-2 rounded-full border border-brand-border px-4 py-2 text-xs uppercase tracking-[0.14em] text-brand-text transition hover:border-brand-accent/70 hover:text-brand-accent"
-              >
-                <span className="font-semibold text-brand-accent">IN</span>
-                LinkedIn
-              </a>
-            ) : null}
-            {content.contact.whatsappUrl ? (
-              <a
-                href={content.contact.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-cursor="interactive"
-                className="inline-flex items-center gap-2 rounded-full border border-brand-border px-4 py-2 text-xs uppercase tracking-[0.14em] text-brand-text transition hover:border-brand-accent/70 hover:text-brand-accent"
-              >
-                <span className="font-semibold text-brand-accent">WA</span>
-                WhatsApp
-              </a>
-            ) : null}
-            {content.contact.githubUrl ? (
-              <a
-                href={content.contact.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-cursor="interactive"
-                className="inline-flex items-center gap-2 rounded-full border border-brand-border px-4 py-2 text-xs uppercase tracking-[0.14em] text-brand-text transition hover:border-brand-accent/70 hover:text-brand-accent"
-              >
-                <span className="font-semibold text-brand-accent">GH</span>
-                GitHub
-              </a>
-            ) : null}
-            {content.contact.behanceUrl ? (
-              <a
-                href={content.contact.behanceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-cursor="interactive"
-                className="inline-flex items-center gap-2 rounded-full border border-brand-border px-4 py-2 text-xs uppercase tracking-[0.14em] text-brand-text transition hover:border-brand-accent/70 hover:text-brand-accent"
-              >
-                <span className="font-semibold text-brand-accent">BE</span>
-                Behance
-              </a>
-            ) : null}
+          <h2 className="mt-6 max-w-[18ch] font-display text-4xl sm:text-5xl md:text-6xl font-bold leading-[1.08] text-white">
+            {content.contact.title}
+          </h2>
+          <p className="mt-5 max-w-[60ch] text-base leading-relaxed text-[#D8CCE0]">
+            {content.contact.description}
+          </p>
+
+          <div className="mt-8 grid gap-3 text-sm md:grid-cols-3">
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              data-cursor="interactive"
+              className="group rounded-2xl border border-white/10 bg-[#0B0610]/80 px-5 py-4 text-left text-white transition hover:border-[#FF77B8]/60"
+            >
+              <span className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF77B8] mb-1.5">
+                <span>Email (Click to Copy)</span>
+                <span>{copiedEmail ? "✓ Copied" : "Copy ↗"}</span>
+              </span>
+              <span className="font-medium break-all">{content.contact.email}</span>
+            </button>
+            <a
+              href={`tel:${content.contact.phone}`}
+              data-cursor="interactive"
+              className="rounded-2xl border border-white/10 bg-[#0B0610]/80 px-5 py-4 text-white transition hover:border-[#FF77B8]/60"
+            >
+              <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF77B8] mb-1.5">
+                Phone
+              </span>
+              <span className="font-medium">{content.contact.phone}</span>
+            </a>
+            <div className="rounded-2xl border border-white/10 bg-[#0B0610]/80 px-5 py-4 text-white">
+              <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF77B8] mb-1.5">
+                Location
+              </span>
+              <span className="font-medium">{content.contact.location}</span>
+            </div>
           </div>
 
-          <a
-            href={content.contact.projectCtaHref}
-            onClick={(e) => handleNavClick(e, content.contact.projectCtaHref)}
-            data-cursor="interactive"
-            className="mt-8 inline-flex items-center gap-2 rounded-full bg-gradient-accent px-7 py-3.5 text-sm font-bold text-[#110C17] shadow-[0_0_30px_rgba(144,86,162,0.45)] transition hover:brightness-110 hover:scale-[1.02]"
-          >
-            {content.contact.projectCtaLabel}
-            <span>→</span>
-          </a>
+          <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-t border-white/10 pt-6">
+            <div className="flex flex-wrap gap-2.5">
+              {content.contact.instagramUrl ? (
+                <a
+                  href={content.contact.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor="interactive"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs uppercase tracking-[0.14em] text-white transition hover:border-[#FF77B8] hover:text-[#FF77B8]"
+                >
+                  <span className="font-semibold text-[#FF77B8]">IG</span>
+                  Instagram
+                </a>
+              ) : null}
+              {content.contact.linkedinUrl ? (
+                <a
+                  href={content.contact.linkedinUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor="interactive"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs uppercase tracking-[0.14em] text-white transition hover:border-[#FF77B8] hover:text-[#FF77B8]"
+                >
+                  <span className="font-semibold text-[#FF77B8]">IN</span>
+                  LinkedIn
+                </a>
+              ) : null}
+              {content.contact.whatsappUrl ? (
+                <a
+                  href={content.contact.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor="interactive"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs uppercase tracking-[0.14em] text-white transition hover:border-[#FF77B8] hover:text-[#FF77B8]"
+                >
+                  <span className="font-semibold text-[#FF77B8]">WA</span>
+                  WhatsApp
+                </a>
+              ) : null}
+              {content.contact.githubUrl ? (
+                <a
+                  href={content.contact.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor="interactive"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs uppercase tracking-[0.14em] text-white transition hover:border-[#FF77B8] hover:text-[#FF77B8]"
+                >
+                  <span className="font-semibold text-[#FF77B8]">GH</span>
+                  GitHub
+                </a>
+              ) : null}
+              {content.contact.behanceUrl ? (
+                <a
+                  href={content.contact.behanceUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-cursor="interactive"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs uppercase tracking-[0.14em] text-white transition hover:border-[#FF77B8] hover:text-[#FF77B8]"
+                >
+                  <span className="font-semibold text-[#FF77B8]">BE</span>
+                  Behance
+                </a>
+              ) : null}
+            </div>
+
+            <a
+              href={`mailto:${content.contact.email}`}
+              data-cursor="interactive"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-accent px-7 py-3.5 text-sm font-bold text-[#0B0610] shadow-[0_0_30px_rgba(255,119,184,0.35)] transition hover:brightness-110 hover:scale-[1.02] shrink-0"
+            >
+              {content.contact.projectCtaLabel || "Start a Conversation"}
+              <span>→</span>
+            </a>
+          </div>
         </section>
       </main>
 
-      <footer className="mt-14 border-t border-brand-border px-4 py-10 md:px-6 lg:px-8 max-w-7xl mx-auto">
-        <div className="flex flex-col items-start justify-between gap-3 md:flex-row md:items-center">
-          <p className="font-display text-xl">{content.footer.lineOne}</p>
-          <p className="text-sm text-brand-muted">{content.footer.lineTwo}</p>
-          <p className="text-xs uppercase tracking-[0.2em] text-brand-accent">{content.footer.credit}</p>
+      <footer className="mt-16 border-t border-white/10 px-4 py-10 md:px-6 lg:px-8 max-w-7xl mx-auto">
+        <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+          <div>
+            <p className="font-display text-xl font-bold text-white">{content.footer.lineOne}</p>
+            <p className="mt-1 text-sm text-[#D8CCE0]">{content.footer.lineTwo}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-4 text-xs">
+            <span className="font-mono uppercase tracking-[0.2em] text-[#FF77B8]">{content.footer.credit}</span>
+            <span className="text-white/20">·</span>
+            <span className="font-mono text-[#D8CCE0]/70">{currentTime || "IST"}</span>
+          </div>
         </div>
       </footer>
     </div>
