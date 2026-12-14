@@ -237,6 +237,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
   const [currentTime, setCurrentTime] = useState("");
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [activeFaqIndex, setActiveFaqIndex] = useState<number | null>(0);
+  const [activeServiceIndex, setActiveServiceIndex] = useState<number>(0);
 
   const [cursorActive, setCursorActive] = useState(false);
   const [cursorVisible, setCursorVisible] = useState(false);
@@ -1541,233 +1542,298 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
       </AnimatePresence>
 
       <main className="w-full px-4 pb-20 pt-32 sm:pt-36 md:pt-40 lg:pt-44 md:px-8 lg:px-12 max-w-7xl mx-auto">
-        {/* HERO SECTION - SIMPLE, CONFIDENT, HIGH-TRUST PRO SHOWCASE */}
-        {/* Inspired by Ardian Prasetyo, Matteo Backer & Michael references */}
+        {/* HERO SECTION - ASYMMETRIC 68/32 EDITORIAL BENTO STAGE */}
         <section
           id="hero"
           ref={heroRef}
-          className="relative min-h-[calc(100vh-6rem)] flex flex-col justify-between pt-4 pb-12 sm:pb-16 overflow-hidden"
+          className="relative pt-2 pb-10 sm:pb-14"
         >
-          {/* Deep Purple & Black Atmosphere Canvas */}
-          <div className="pointer-events-none absolute -inset-x-8 sm:-inset-x-12 -top-36 sm:-top-44 bottom-0 -z-10 overflow-hidden">
-            {/* Deep Black Foundation */}
-            <div className="absolute inset-0 bg-[#0B0610]" />
-            {/* Rich Plum & Royal Purple Saturated Ambient Wash */}
-            <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_70%_at_50%_15%,rgba(49,18,46,0.75),transparent_75%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_80%,rgba(56,14,53,0.55),transparent_60%)]" />
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_40%,rgba(144,86,162,0.18),transparent_55%)]" />
-            
-            {/* Precision Architectural Hairline Grid with Crosshairs (Michael reference) */}
-            <div
-              className="absolute inset-0 opacity-[0.14]"
-              style={{
-                backgroundImage:
-                  "linear-gradient(rgba(255,119,184,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,119,184,0.12) 1px, transparent 1px)",
-                backgroundSize: "64px 64px",
-              }}
-            />
-            {/* Smooth bottom fade into deep base */}
-            <div className="absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-[#0B0610] via-[#0B0610]/80 to-transparent" />
-          </div>
+          <div className="grid gap-5 lg:grid-cols-[1.85fr_1fr] lg:items-stretch">
+            {/* LEFT PANEL (65%): Deep Plum & Orchid Poster Stage */}
+            <div className="relative flex flex-col justify-between overflow-hidden rounded-[2rem] border border-[#FF77B8]/25 bg-[radial-gradient(110%_90%_at_20%_10%,rgba(255,119,184,0.22),transparent_55%),radial-gradient(90%_80%_at_85%_85%,rgba(144,86,162,0.32),transparent_60%),linear-gradient(160deg,#250A24_0%,#140718_55%,#0B0610_100%)] p-6 sm:p-8 md:p-10 shadow-[0_30px_90px_rgba(0,0,0,0.65)]">
+              {/* Subtle architectural grid overlay */}
+              <div
+                className="pointer-events-none absolute inset-0 opacity-[0.14]"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(rgba(255,119,184,0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(255,119,184,0.14) 1px, transparent 1px)",
+                  backgroundSize: "56px 56px",
+                }}
+              />
 
-          {/* Top Eyebrow Bar: Live Status & Disciplines */}
-          <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4 pt-2">
-            <div className="inline-flex items-center gap-2.5">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-              </span>
-              <span className="font-mono text-xs font-medium text-white tracking-wide">
-                {content.hero.availabilityText || "Available for Select Projects"}
-              </span>
-              <span className="text-white/20">/</span>
-              <span className="font-mono text-xs text-[#D8CCE0]">
-                {content.hero.locationText || "India · Worldwide"}
-              </span>
-            </div>
-
-            <div className="hidden sm:flex items-center gap-3 font-mono text-[11px] tracking-wider text-[#D8CCE0]">
-              <span className="text-[#FF77B8] font-semibold">01</span>
-              <span>{content.hero.rolePrimary || "Frontend Engineering"}</span>
-              <span className="text-white/20">·</span>
-              <span className="text-[#FF77B8] font-semibold">02</span>
-              <span>{content.hero.roleSecondary || "Visual Systems"}</span>
-              <span className="text-white/20">·</span>
-              <span className="text-[#FF77B8] font-semibold">03</span>
-              <span>{content.hero.roleMorph || "Motion UI"}</span>
-            </div>
-          </div>
-
-          {/* Center Stage: The Ardian & Michael Typographic + Portrait Centerpiece */}
-          <div className="relative z-10 my-auto pt-2 pb-6 sm:py-12 flex flex-col items-center">
-            {/* Giant Architectural Headline Name: SHARUKH */}
-            <div className="w-full text-center select-none overflow-visible pt-1 pb-2 sm:py-0">
-              <h1 className="font-display text-4xl xs:text-5xl sm:text-7xl md:text-8xl lg:text-[9.5rem] xl:text-[11.5rem] font-extrabold uppercase tracking-[0.14em] sm:tracking-[0.22em] text-white leading-tight sm:leading-none drop-shadow-2xl">
-                {content.hero.displayName || "SHARUKH"}
-              </h1>
-            </div>
-
-            {/* Portrait Stage: Centerpiece Authentic Subject with Michael-style Floating Cards */}
-            <div className="relative mt-2 sm:-mt-10 md:-mt-16 w-full max-w-[310px] sm:max-w-[420px] md:max-w-[480px]">
-              {/* Portrait Container Frame */}
-              <div className="group relative overflow-hidden rounded-[1.8rem] sm:rounded-[2.5rem] border border-white/15 bg-gradient-to-b from-[#250A24]/90 to-[#110C17]/95 p-2 sm:p-2.5 shadow-[0_25px_60px_rgba(0,0,0,0.85)] backdrop-blur-2xl transition duration-500 hover:border-[#FF77B8]/40">
-                <div className="relative h-[290px] xs:h-[320px] sm:h-[400px] md:h-[460px] w-full overflow-hidden rounded-[1.4rem] sm:rounded-[2rem] bg-[#0B0610]">
-                  <MediaThumb
-                    kind="image"
-                    url={content.hero.portraitUrl || content.about.imageUrl}
-                    alt={`${content.hero.displayName} - ${content.hero.rolePrimary} & ${content.hero.roleSecondary}`}
-                    className="h-full w-full object-cover object-[center_top] transition-transform duration-700 group-hover:scale-105"
-                    priority
-                    loading="eager"
-                  />
-                  {/* Subtle dark gradient along bottom for clean visual integration */}
-                  <div className="absolute inset-x-0 bottom-0 h-28 sm:h-32 bg-gradient-to-t from-[#110C17] via-[#110C17]/60 to-transparent" />
-                </div>
-              </div>
-
-              {/* Floating Card 1: Top-Right Visual Showcase (Michael reference "ZENTIX /Design" style) */}
-              <a
-                href="#about"
-                onClick={(e) => handleNavClick(e, "#about")}
-                className="group absolute -right-2 sm:-right-8 top-6 sm:top-10 z-20 flex items-center gap-2.5 sm:gap-3 rounded-2xl border border-white/20 bg-[#16081A]/95 p-2 sm:p-3 shadow-2xl backdrop-blur-xl transition-all duration-300 hover:border-[#FF77B8] hover:scale-105"
-              >
-                <div className="relative h-9 w-9 sm:h-12 sm:w-12 overflow-hidden rounded-xl border border-white/10 bg-black/60">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={activeMockup.id || mockupIndex}
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.35 }}
-                      className="relative h-full w-full"
-                    >
-                      <Image
-                        src={activeMockup.mediaUrl || content.hero.archiveThumbnailUrl || content.about.posterImageUrl || "/uploads/1781775293542-artboard-1-300x.png"}
-                        alt={activeMockup.caption || "Studio Archive Work"}
-                        fill
-                        className="object-cover"
-                        sizes="48px"
-                      />
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-                <div className="text-left pr-1">
-                  <p className="font-mono text-[9px] uppercase tracking-wider text-[#FF77B8] font-semibold">
-                    Studio Archive
-                  </p>
-                  <p className="max-w-[120px] truncate font-display text-xs sm:text-sm font-bold text-white group-hover:text-[#FF77B8] transition-colors">
-                    {activeMockup.category || content.about.posterCredit || "Graphndo"} ↗
-                  </p>
-                </div>
-              </a>
-
-              {/* Floating Card 2: Bottom-Left Let's Connect Card (Michael reference "Let's Talk" style) */}
-              <a
-                href="#contact"
-                onClick={(e) => handleNavClick(e, "#contact")}
-                className="group absolute -left-2 sm:-left-8 bottom-4 sm:bottom-6 z-20 flex items-center gap-2.5 sm:gap-3 rounded-2xl border border-white/20 bg-[#16081A]/95 px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-2xl backdrop-blur-xl transition-all duration-300 hover:border-[#FF77B8] hover:scale-105"
-              >
-                <div className="flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-xl bg-[#FF77B8]/15 text-[#FF77B8] font-bold text-xs transition-colors group-hover:bg-[#FF77B8] group-hover:text-[#0B0610]">
-                  SH
-                </div>
-                <div className="text-left">
-                  <p className="font-mono text-[9px] uppercase tracking-wider text-[#FF77B8] font-semibold">
-                    {content.hero.rolePrimary} &amp; Design
-                  </p>
-                  <p className="font-display text-xs sm:text-sm font-bold text-white">
-                    Let&apos;s Connect ↗
-                  </p>
-                </div>
-              </a>
-            </div>
-          </div>
-
-          {/* Bottom Editorial Split: Inspired by Ardian Prasetyo (Headlines + Story + Actions) */}
-          <div className="relative z-10 grid gap-8 md:grid-cols-2 md:gap-12 border-t border-white/10 pt-8 sm:pt-10">
-            {/* Left Column: Bold Editorial Headline */}
-            <div className="space-y-3">
-              <p className="font-mono text-xs uppercase tracking-[0.25em] text-[#FF77B8] font-semibold">
-                {content.hero.rolePrimary} &amp; {content.hero.roleSecondary}
-              </p>
-              <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-tight leading-[1.12]">
-                {content.hero.headline ? (
-                  content.hero.headline
-                ) : (
-                  <>
-                    Designing products that shape experiences. Engineering code that{" "}
-                    <span className="text-[#FF77B8]">connects</span>.
-                  </>
-                )}
-              </h2>
-            </div>
-
-            {/* Right Column: Authentic Story, Action Buttons & Email */}
-            <div className="space-y-6">
-              <p className="text-base sm:text-lg text-[#D8CCE0] leading-relaxed font-normal">
-                {content.hero.story ||
-                  "From concept to creation. I combine intentional graphic design with modern frontend engineering (React, Next.js, TypeScript) to craft digital products that blend form, function, and emotion—turning ideas into designs that earn trust."}
-              </p>
-
-              {/* Actions: Ardian Prasetyo Pill Button + Contact Button */}
-              <div className="flex flex-wrap items-center gap-3.5 pt-1">
-                {/* Primary Pill Button (Ardian Prasetyo style) */}
-                <a
-                  href={content.hero.primaryCtaHref || "#featured-works"}
-                  onClick={(e) => handleNavClick(e, content.hero.primaryCtaHref || "#featured-works")}
-                  data-cursor="interactive"
-                  className="group inline-flex items-center gap-3 rounded-full bg-white px-7 py-3.5 text-xs font-bold uppercase tracking-wider text-[#0B0610] shadow-xl transition-all duration-300 hover:bg-[#FF77B8] hover:text-[#0B0610] hover:scale-[1.02]"
-                >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#0B0610] text-white transition-transform duration-300 group-hover:translate-x-0.5">
-                    →
+              {/* Top Bar inside Poster Stage */}
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+                <div className="inline-flex items-center gap-2.5 rounded-full border border-white/15 bg-black/45 px-3.5 py-1.5 backdrop-blur-md">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#FF77B8] text-[10px] font-bold text-[#0B0610]">
+                    SH
                   </span>
-                  <span>{content.hero.primaryCtaLabel || "See My Work"}</span>
-                </a>
+                  <span className="font-display text-xs font-bold tracking-wide text-white">
+                    {content.brand.shortName || "BuiltBy.sh"}
+                  </span>
+                </div>
 
-                {/* Secondary Ghost Button */}
-                <a
-                  href={content.hero.secondaryCtaHref || "#contact"}
-                  onClick={(e) => handleNavClick(e, content.hero.secondaryCtaHref || "#contact")}
-                  data-cursor="interactive"
-                  className="group inline-flex items-center gap-2 rounded-full border border-white/20 bg-[#16081A]/80 px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-md transition-all duration-300 hover:border-[#FF77B8] hover:text-[#FF77B8] hover:bg-[#FF77B8]/10"
-                >
-                  <span>{content.hero.secondaryCtaLabel || "Start a Project"}</span>
-                  <span className="text-[#FF77B8] transition-transform duration-300 group-hover:translate-x-0.5">↗</span>
-                </a>
-
-                {/* Email Copy Trigger */}
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  data-cursor="interactive"
-                  className="inline-flex items-center gap-1.5 rounded-full px-4 py-3 text-xs text-[#D8CCE0] transition hover:text-[#FF77B8]"
-                  title="Copy email to clipboard"
-                >
-                  <span>✉</span>
-                  <span className="font-mono text-xs">{copiedEmail ? "Copied to clipboard!" : content.contact.email || "studio.graphndo@gmail.com"}</span>
-                </button>
+                <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-black/45 px-3.5 py-1.5 backdrop-blur-md">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                  </span>
+                  <span className="font-mono text-[11px] font-medium text-white">
+                    {content.hero.availabilityText || "Available for Select Projects"}
+                  </span>
+                </div>
               </div>
 
-              {/* Dynamic Trust Metrics Strip (reads from content.numbers) */}
-              <div className="flex flex-wrap items-center gap-6 sm:gap-8 border-t border-white/10 pt-4">
-                {(content.numbers && content.numbers.length > 0 ? content.numbers.slice(0, 3) : [
-                  { id: "def-1", value: 3, suffix: "+", label: "Years Crafting" },
-                  { id: "def-2", value: 20, suffix: "+", label: "Projects Shipped" },
-                  { id: "def-3", value: 100, suffix: "%", label: "Commitment" },
-                ]).map((metric, idx) => (
-                  <div key={metric.id || idx} className="flex items-center gap-6 sm:gap-8">
-                    <div>
-                      <span className={`font-display text-xl font-bold ${idx === 2 ? "text-[#FF77B8]" : "text-white"}`}>
+              {/* Centerpiece: Giant Poster Display Name + Overlapping Portrait */}
+              <div className="relative z-10 my-8 sm:my-10 flex flex-col items-center lg:items-start">
+                <div className="flex items-center gap-3 font-mono text-[11px] text-[#FF77B8]/80 mb-2">
+                  <span>&lt;h1&gt;</span>
+                  <span className="h-px w-10 bg-[#FF77B8]/40" />
+                  <span className="uppercase tracking-[0.2em] text-[#D8CCE0]">
+                    {content.brand.name || "THE CREATIVE ENGINE"}
+                  </span>
+                </div>
+
+                <div className="relative w-full">
+                  <h1 className="font-display text-5xl xs:text-6xl sm:text-7xl md:text-8xl xl:text-[7.2rem] font-extrabold uppercase tracking-[0.12em] text-white leading-[0.95] drop-shadow-2xl select-none">
+                    {content.hero.displayName || "SHARUKH"}
+                  </h1>
+                  <span className="mt-1 inline-block font-mono text-[11px] text-[#FF77B8]/80">
+                    &lt;/h1&gt;
+                  </span>
+                </div>
+
+                {/* Overlapping Portrait + Role Card */}
+                <div className="mt-6 flex flex-col sm:flex-row items-start sm:items-end gap-5 w-full">
+                  <div className="group relative h-[210px] w-[175px] sm:h-[235px] sm:w-[195px] shrink-0 overflow-hidden rounded-2xl border border-[#FF77B8]/40 bg-[#0B0610] p-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.8)]">
+                    <div className="relative h-full w-full overflow-hidden rounded-xl">
+                      <MediaThumb
+                        kind="image"
+                        url={content.hero.portraitUrl || content.about.imageUrl}
+                        alt={`${content.hero.displayName} - ${content.hero.rolePrimary}`}
+                        className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                        priority
+                        loading="eager"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0B0610] to-transparent" />
+                    </div>
+                  </div>
+
+                  <div className="space-y-3 pb-1">
+                    <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#FF77B8] font-semibold">
+                      {content.hero.rolePrimary} &amp; {content.hero.roleSecondary}
+                    </p>
+                    <p className="max-w-[34ch] font-display text-xl sm:text-2xl font-bold text-white leading-snug">
+                      {content.hero.headline ||
+                        "Designing products that shape experiences. Engineering code that connects."}
+                    </p>
+                    <p className="font-mono text-xs text-[#D8CCE0]/80">
+                      {content.hero.locationText || "India · Worldwide"} · {content.hero.roleMorph || "Creative Problem Solver"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom Bar: CTAs + Trust Metrics */}
+              <div className="relative z-10 flex flex-col gap-5 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-wrap items-center gap-3">
+                  <a
+                    href={content.hero.primaryCtaHref || "#featured-works"}
+                    onClick={(e) => handleNavClick(e, content.hero.primaryCtaHref || "#featured-works")}
+                    data-cursor="interactive"
+                    className="group inline-flex items-center gap-2.5 rounded-full bg-white px-6 py-3 text-xs font-bold uppercase tracking-wider text-[#0B0610] shadow-xl transition-all duration-300 hover:bg-[#FF77B8] hover:scale-[1.02]"
+                  >
+                    <span>{content.hero.primaryCtaLabel || "See My Work"}</span>
+                    <span className="transition-transform duration-300 group-hover:translate-x-0.5">→</span>
+                  </a>
+                  <a
+                    href={content.hero.secondaryCtaHref || "#contact"}
+                    onClick={(e) => handleNavClick(e, content.hero.secondaryCtaHref || "#contact")}
+                    data-cursor="interactive"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-black/40 px-5 py-3 text-xs font-semibold uppercase tracking-wider text-white backdrop-blur-md transition hover:border-[#FF77B8] hover:text-[#FF77B8]"
+                  >
+                    <span>Get in touch</span>
+                    <span className="text-[#FF77B8]">↗</span>
+                  </a>
+                </div>
+
+                {/* Compact Metrics Strip */}
+                <div className="flex flex-wrap items-center gap-4 sm:gap-5">
+                  {(content.numbers && content.numbers.length > 0 ? content.numbers.slice(0, 3) : [
+                    { id: "def-1", value: 1, suffix: "+", label: "Years" },
+                    { id: "def-2", value: 100, suffix: "+", label: "Designs" },
+                    { id: "def-3", value: 20, suffix: "+", label: "Projects" },
+                  ]).map((metric, idx) => (
+                    <div key={metric.id || idx} className="flex items-baseline gap-1.5">
+                      <span className={`font-display text-lg font-bold ${idx === 1 ? "text-[#FF77B8]" : "text-white"}`}>
                         {metric.value}{metric.suffix}
                       </span>
-                      <span className="ml-2 font-mono text-[11px] uppercase tracking-wider text-[#D8CCE0]">
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-[#D8CCE0]/75">
                         {metric.label}
                       </span>
                     </div>
-                    {idx < 2 ? <div className="text-white/20">|</div> : null}
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
             </div>
+
+            {/* RIGHT PANEL (35%): Velvet Plum Studio Utility & Live Archive Sidebar */}
+            <aside className="flex flex-col justify-between gap-5 rounded-[2rem] border border-white/15 bg-[#140718]/90 p-6 sm:p-7 backdrop-blur-2xl shadow-[0_25px_70px_rgba(0,0,0,0.55)]">
+              {/* Top Quick Bio + Spec Bullets */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#FF77B8] font-bold">
+                    Studio Brief
+                  </span>
+                  <span className="font-mono text-[10px] text-[#D8CCE0]/70">
+                    {currentTime || "IST"}
+                  </span>
+                </div>
+
+                <p className="text-sm sm:text-[15px] leading-relaxed text-[#D8CCE0]">
+                  {content.hero.story ||
+                    "From concept to creation. I combine intentional graphic design with modern frontend engineering (React, Next.js, TypeScript) to craft digital products that blend form, function, and emotion."}
+                </p>
+
+                <ul className="space-y-2 border-y border-white/10 py-3.5 font-mono text-[11px] uppercase tracking-wider text-white/90">
+                  <li className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#FF77B8]" />
+                    <span>Design-to-code execution</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#FF77B8]" />
+                    <span>Clean, responsive Next.js</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#FF77B8]" />
+                    <span>Brand systems &amp; GSAP motion</span>
+                  </li>
+                </ul>
+              </div>
+
+              {/* Live Auto-Cycling Studio Archive Card */}
+              <div
+                onMouseEnter={() => setIsMockupHovered(true)}
+                onMouseLeave={() => setIsMockupHovered(false)}
+                className="group relative overflow-hidden rounded-2xl border border-white/15 bg-[#0B0610] p-2.5"
+              >
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() =>
+                    setActiveFullImage({
+                      url: activeMockup.mediaUrl,
+                      alt: activeMockup.caption,
+                      title: activeMockup.caption,
+                      subtitle: activeMockup.category || "Studio Archive",
+                      mediaKind: activeMockup.mediaKind,
+                    })
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setActiveFullImage({
+                        url: activeMockup.mediaUrl,
+                        alt: activeMockup.caption,
+                        title: activeMockup.caption,
+                        subtitle: activeMockup.category || "Studio Archive",
+                        mediaKind: activeMockup.mediaKind,
+                      });
+                    }
+                  }}
+                  data-cursor="interactive"
+                  className="relative h-[180px] sm:h-[200px] w-full cursor-zoom-in overflow-hidden rounded-xl bg-black"
+                >
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={activeMockup.id || mockupIndex}
+                      initial={{ opacity: 0, scale: 1.03 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.45 }}
+                      className="relative h-full w-full"
+                    >
+                      <Image
+                        src={activeMockup.mediaUrl || content.about.posterImageUrl || "/uploads/1781775293542-artboard-1-300x.png"}
+                        alt={activeMockup.caption || "Studio Archive"}
+                        fill
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        sizes="(max-width: 1024px) 90vw, 400px"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
+                    </motion.div>
+                  </AnimatePresence>
+
+                  {/* Dots */}
+                  {content.hero.mockupMedia.length > 1 && (
+                    <div className="absolute top-2.5 right-2.5 z-10 flex items-center gap-1 rounded-full bg-black/65 px-2 py-1 backdrop-blur-md">
+                      {content.hero.mockupMedia.map((_, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          aria-label={`Slide ${idx + 1}`}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setMockupIndex(idx);
+                          }}
+                          className={`h-1.5 rounded-full transition-all ${
+                            idx === mockupIndex ? "w-3.5 bg-[#FF77B8]" : "w-1.5 bg-white/40"
+                          }`}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="mt-2.5 flex items-center justify-between gap-2 px-1">
+                  <div className="min-w-0">
+                    <p className="font-mono text-[9px] uppercase tracking-widest text-[#FF77B8] font-bold">
+                      {activeMockup.category || "Studio Archive"}
+                    </p>
+                    <p className="truncate text-xs font-semibold text-white">
+                      {activeMockup.caption}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={handlePrevMockup}
+                      aria-label="Previous archive"
+                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-xs text-white hover:border-[#FF77B8] hover:text-[#FF77B8]"
+                    >
+                      ‹
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleNextMockup}
+                      aria-label="Next archive"
+                      className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-xs text-white hover:border-[#FF77B8] hover:text-[#FF77B8]"
+                    >
+                      ›
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Bottom Utility Bar: One-click Copy Email */}
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                data-cursor="interactive"
+                className="flex w-full items-center justify-between rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-left transition hover:border-[#FF77B8]/60 hover:bg-[#FF77B8]/10"
+              >
+                <div className="min-w-0 pr-2">
+                  <span className="block font-mono text-[9px] uppercase tracking-widest text-[#FF77B8]">
+                    Direct Email
+                  </span>
+                  <span className="block truncate font-mono text-xs text-white">
+                    {copiedEmail ? "Copied to clipboard!" : content.contact.email || "studio.graphndo@gmail.com"}
+                  </span>
+                </div>
+                <span className="shrink-0 rounded-full bg-white/10 px-2.5 py-1 font-mono text-[10px] text-white">
+                  {copiedEmail ? "✓" : "Copy"}
+                </span>
+              </button>
+            </aside>
           </div>
         </section>
 
@@ -2433,7 +2499,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
           </div>
         </section>
 
-        {/* SERVICES SECTION - EDITORIAL CAPABILITIES LIST */}
+        {/* SERVICES SECTION - INTERACTIVE SPLIT CAPABILITIES + LIVE PREVIEW */}
         <section id="services" className="mt-24">
           <div className="reveal-up flex flex-col gap-3 md:flex-row md:items-end md:justify-between border-b border-white/10 pb-5">
             <div>
@@ -2445,31 +2511,105 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
               </h2>
             </div>
             <p className="max-w-[50ch] text-sm leading-relaxed text-[#D8CCE0]">
-              From visual systems to responsive frontends, each discipline is built for clarity,
-              craft, and measurable digital impact.
+              From visual systems to responsive frontends, select any discipline to explore how I deliver.
             </p>
           </div>
 
-          <div className="divide-y divide-white/10 border-b border-white/10">
-            {content.services.map((service, index) => (
-              <motion.article
-                key={service.id}
-                whileHover={enableInteractiveMotion ? { x: 8 } : undefined}
-                transition={enableInteractiveMotion ? { duration: 0.2 } : undefined}
-                data-cursor="interactive"
-                className="reveal-up group grid gap-4 py-7 sm:py-9 md:grid-cols-[0.18fr_0.42fr_0.4fr] md:items-baseline transition-colors hover:bg-white/[0.02] px-2 sm:px-4 rounded-2xl"
-              >
-                <span className="font-mono text-xs font-bold tracking-widest text-[#FF77B8]">
-                  {String(index + 1).padStart(2, "0")} /
-                </span>
-                <h3 className="font-display text-2xl sm:text-3xl font-bold text-white group-hover:text-[#FF77B8] transition-colors">
-                  {service.title}
-                </h3>
-                <p className="text-sm sm:text-base leading-relaxed text-[#D8CCE0]/85">
-                  {service.description}
-                </p>
-              </motion.article>
-            ))}
+          <div className="mt-8 grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
+            {/* Left: Numbered Interactive List */}
+            <div className="divide-y divide-white/10 border-y border-white/10">
+              {content.services.map((service, index) => {
+                const isActive = activeServiceIndex === index;
+                return (
+                  <button
+                    key={service.id}
+                    type="button"
+                    onMouseEnter={() => setActiveServiceIndex(index)}
+                    onClick={() => setActiveServiceIndex(index)}
+                    data-cursor="interactive"
+                    className={`group flex w-full items-center justify-between gap-4 py-6 sm:py-7 px-3 sm:px-5 text-left transition-all duration-300 ${
+                      isActive ? "bg-white/[0.04]" : "hover:bg-white/[0.02]"
+                    }`}
+                  >
+                    <div className="flex items-baseline gap-4 sm:gap-6">
+                      <span
+                        className={`font-mono text-xs font-bold tracking-widest transition-colors ${
+                          isActive ? "text-[#FF77B8]" : "text-[#D8CCE0]/60 group-hover:text-[#FF77B8]"
+                        }`}
+                      >
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <h3
+                        className={`font-display text-2xl sm:text-3xl font-bold transition-colors ${
+                          isActive ? "text-white" : "text-white/75 group-hover:text-white"
+                        }`}
+                      >
+                        {service.title}
+                      </h3>
+                    </div>
+                    <span
+                      className={`font-mono text-sm transition-all duration-300 ${
+                        isActive
+                          ? "text-[#FF77B8] translate-x-0 opacity-100"
+                          : "text-white/40 -translate-x-2 opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
+                      }`}
+                    >
+                      →
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right: Live Framed Service Preview Card */}
+            {content.services[activeServiceIndex] && (
+              <div className="reveal-up lg:sticky lg:top-28 rounded-[2rem] border border-[#FF77B8]/30 bg-[radial-gradient(120%_100%_at_100%_0%,rgba(255,119,184,0.16),transparent_60%),linear-gradient(180deg,#1A091E_0%,#0B0610_100%)] p-7 sm:p-9 shadow-[0_25px_70px_rgba(0,0,0,0.6)]">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={content.services[activeServiceIndex].id}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.22 }}
+                    className="space-y-6"
+                  >
+                    <div className="flex items-center justify-between border-b border-white/10 pb-4">
+                      <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#FF77B8] font-bold">
+                        Service {String(activeServiceIndex + 1).padStart(2, "0")} /{" "}
+                        {String(content.services.length).padStart(2, "0")}
+                      </span>
+                      <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-[10px] text-[#D8CCE0]">
+                        BuiltBy.sh Studio
+                      </span>
+                    </div>
+
+                    <div>
+                      <h3 className="font-display text-3xl sm:text-4xl font-bold text-white leading-tight">
+                        {content.services[activeServiceIndex].title}
+                      </h3>
+                      <p className="mt-4 text-base leading-relaxed text-[#D8CCE0]">
+                        {content.services[activeServiceIndex].description}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
+                      <span className="font-mono text-xs text-[#D8CCE0]/75">
+                        Custom scoped · Direct collaboration
+                      </span>
+                      <a
+                        href="#contact"
+                        onClick={(e) => handleNavClick(e, "#contact")}
+                        data-cursor="interactive"
+                        className="inline-flex items-center gap-2 rounded-full bg-[#FF77B8] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#0B0610] transition hover:brightness-110"
+                      >
+                        <span>Start a Project</span>
+                        <span>→</span>
+                      </a>
+                    </div>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            )}
           </div>
         </section>
 
