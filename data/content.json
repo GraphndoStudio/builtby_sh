@@ -656,7 +656,7 @@
       "title": "BUILT BY SH — Interactive Portfolio & Creative CMS",
       "subtitle": "Editorial WebGL Experience, Motion Architecture & Vercel Blob Admin",
       "mediaKind": "image",
-      "mediaUrl": "https://jtkhyu4xksszeonu.public.blob.vercel-storage.com/portfolio/posters/opt-1794207553657-high-abouve.webp",
+      "mediaUrl": "https://jtkhyu4xksszeonu.public.blob.vercel-storage.com/portfolio/projects/builtby-sh-hero.png",
       "challenge": "Rebuilding a static dark portfolio into an Awwwards-level editorial experience with real-time 3D graphics, smooth scroll choreography, and a live CMS—while solving real engineering problems: preloader timer resets caused by a 1s clock re-render loop, strict Next.js 16 TypeScript build failures, scroll hitching across 71 high-res artboards, and Lenis scroll leaking into modal dialogs.",
       "research": "Benchmarked experimental studio sites, Swiss editorial grid systems, and WebGL performance budgets. Audited all 71 raw PNG design exports and converted them to high-DPI WebP via Sharp to eliminate frame drops on desktop and mobile.",
       "design": "Crafted an obsidian (#060606), warm bone (#F4F1EA), and vermilion (#FF4D1C) identity pairing Clash Display, Instrument Serif italic, Inter, and JetBrains Mono. Built a modular architecture with a raw Three.js torus-knot hero sculpture, curtain preloader (memoized ref callback), custom magnetic cursor, GSAP ScrollTrigger timelines, scroll-linked Journey progress line, dual-direction archive marquee, accessible role='dialog' modals, and Vercel Blob + Zod CMS persistence.",
