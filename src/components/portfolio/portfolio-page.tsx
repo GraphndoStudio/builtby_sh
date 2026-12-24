@@ -380,7 +380,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
   const availability =
     content.hero.availabilityText || "Available for Select Projects";
   const aboutHeroImg =
-    content.about.imageUrl || content.hero.portraitUrl || content.about.posterImageUrl;
+    content.about.imageUrl || content.hero.portraitUrl || content.about.posterImageUrl || "";
 
   return (
     <div
