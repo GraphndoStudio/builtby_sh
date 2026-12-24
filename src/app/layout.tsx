@@ -1,37 +1,58 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import {
+  Inter,
+  Instrument_Serif,
+  JetBrains_Mono,
+  Space_Grotesk,
+} from "next/font/google";
 import "./globals.css";
 
 const bodyFont = Inter({
   variable: "--font-body",
   subsets: ["latin"],
-  preload: false,
+  display: "swap",
 });
 
 const numberFont = Space_Grotesk({
   variable: "--font-numbers",
   subsets: ["latin"],
-  preload: false,
+  display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://builtbysh.vercel.app";
+const editorialFont = Instrument_Serif({
+  variable: "--font-editorial",
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const monoFont = JetBrains_Mono({
+  variable: "--font-mono",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://builtby-sh.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "builtby_sh | THE CREATIVE ENGINE",
-    template: "%s | builtby_sh",
+    default: "BUILT BY SH — Graphic Designer & Creative Developer",
+    template: "%s | BUILT BY SH",
   },
   description:
-    "THE CREATIVE ENGINE portfolio of Sharukh H - Graphic Designer and Frontend Developer building high-impact visual and digital experiences.",
+    "Portfolio of Sharukh H (BUILT BY SH) — Graphic Designer, Creative Developer, and Digital Designer crafting distinctive visual identities and immersive web experiences.",
   keywords: [
     "Sharukh H",
+    "BUILT BY SH",
     "builtby_sh",
     "graphic designer portfolio",
-    "frontend developer portfolio",
+    "creative developer portfolio",
+    "frontend developer",
     "UI design",
     "brand identity",
-    "creative developer",
+    "motion design",
   ],
   alternates: {
     canonical: "/",
@@ -39,24 +60,24 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: "/",
-    siteName: "THE CREATIVE ENGINE",
-    title: "builtby_sh | THE CREATIVE ENGINE",
+    siteName: "BUILT BY SH",
+    title: "BUILT BY SH — Graphic Designer & Creative Developer",
     description:
-      "Design. Build. Elevate. Graphic design + frontend development portfolio by Sharukh H.",
+      "Designing digital experiences that connect. Graphic design + creative development by Sharukh H.",
     images: [
       {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "THE CREATIVE ENGINE - builtby_sh",
+        alt: "BUILT BY SH — Creative Portfolio",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "builtby_sh | THE CREATIVE ENGINE",
+    title: "BUILT BY SH — Graphic Designer & Creative Developer",
     description:
-      "Design. Build. Elevate. Graphic design + frontend development portfolio by Sharukh H.",
+      "Designing digital experiences that connect. Graphic design + creative development by Sharukh H.",
     images: ["/twitter-image"],
   },
   robots: {
@@ -80,9 +101,11 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${bodyFont.variable} ${numberFont.variable} h-full antialiased`}
+      className={`${bodyFont.variable} ${numberFont.variable} ${editorialFont.variable} ${monoFont.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full bg-[#060606] text-[#F4F1EA] flex flex-col">
+        {children}
+      </body>
     </html>
   );
 }
