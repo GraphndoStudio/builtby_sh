@@ -380,7 +380,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
   const availability =
     content.hero.availabilityText || "Available for Select Projects";
   const aboutHeroImg =
-    content.about.posterImageUrl || content.about.imageUrl;
+    content.about.imageUrl || content.hero.portraitUrl || content.about.posterImageUrl;
 
   return (
     <div
@@ -579,8 +579,8 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
                       setActiveFullImage({
                         url: aboutHeroImg,
                         alt: content.about.heading,
-                        title: content.about.posterTag || "Visual Archive 01",
-                        subtitle: content.about.posterCredit || "BUILT BY SH",
+                        title: content.hero.displayName || "SHARUKH",
+                        subtitle: "Graphic Designer / Creative Developer",
                       })
                     }
                   >
@@ -589,15 +589,15 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
                       url={aboutHeroImg}
                       alt={content.about.heading}
                       sizes="(max-width: 1024px) 100vw, 42vw"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover object-top"
                     />
                   </div>
                   <div className="flex items-center justify-between border-x border-b border-[#F4F1EA]/12 bg-[#0B0B0B] px-4 py-3 font-mono-label text-[10px] uppercase tracking-[0.18em]">
                     <span className="text-[#FF4D1C]">
-                      {content.about.posterTag || "Visual Archive 01"}
+                      {content.hero.displayName || "SHARUKH"} / Portrait
                     </span>
                     <span className="text-[#8C8A84]">
-                      {content.about.posterCredit || "BUILT BY SH Studio"}
+                      {content.contact.location}
                     </span>
                   </div>
                 </TiltFrame>
