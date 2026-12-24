@@ -1,35 +1,31 @@
 {
   "brand": {
-    "name": "THE CREATIVE ENGINE",
-    "tagline": "Design. Build. Elevate.",
-    "shortName": "BuiltBy.sh",
+    "name": "BUILT BY SH",
+    "tagline": "Design. Engineer. Elevate.",
+    "shortName": "BUILT BY SH",
     "navCtaLabel": "Say Hello",
     "navCtaHref": "#contact"
   },
   "navigation": [
     {
-      "label": "Hero",
-      "href": "#hero"
+      "label": "Work",
+      "href": "#selected-works"
     },
     {
       "label": "About",
       "href": "#about"
     },
     {
-      "label": "Experience",
-      "href": "#experience"
+      "label": "Capabilities",
+      "href": "#capabilities"
     },
     {
-      "label": "Works",
-      "href": "#featured-works"
+      "label": "Journey",
+      "href": "#journey"
     },
     {
       "label": "Services",
       "href": "#services"
-    },
-    {
-      "label": "Toolbox",
-      "href": "#toolbox"
     },
     {
       "label": "Contact",
@@ -103,13 +99,13 @@
     "posterImageUrl": "https://jtkhyu4xksszeonu.public.blob.vercel-storage.com/portfolio/posters/opt-1794207553657-high-abouve.webp",
     "posterTag": "Visual Archive 01 / Graphic Poster System",
     "posterCredit": "BuiltBy.sh Studio",
-    "storyParagraphTwo": "To bring those designs to life, I expanded into modern frontend engineering. Today, I build responsive, production-ready web applications using React, Next.js, TypeScript, and fluid GSAP motion—delivering products where aesthetic finesse and technical performance work seamlessly together.",
+    "storyParagraphTwo": "To bring those designs to life, I expanded into modern frontend and creative engineering. Today, I build responsive, production-ready web applications using TypeScript, React 19, Next.js (App Router), Tailwind CSS v4, GSAP ScrollTrigger, Lenis, Three.js, and Motion—delivering products where editorial finesse, motion craft, and technical performance work seamlessly together.",
     "pillarOneTitle": "01 / Visual Heritage",
     "pillarOneDesc": "Brand & Typography",
     "pillarTwoTitle": "02 / Technical Craft",
-    "pillarTwoDesc": "Next.js & TypeScript",
+    "pillarTwoDesc": "Next.js, React & TypeScript",
     "pillarThreeTitle": "03 / Fluid Motion",
-    "pillarThreeDesc": "GSAP & Interaction"
+    "pillarThreeDesc": "GSAP, Lenis & Three.js"
   },
   "experience": [
     {
@@ -656,6 +652,33 @@
   ],
   "featuredWorks": [
     {
+      "id": "work-builtby-sh",
+      "title": "BUILT BY SH — Interactive Portfolio & Creative CMS",
+      "subtitle": "Editorial WebGL Experience, Motion Architecture & Vercel Blob Admin",
+      "mediaKind": "image",
+      "mediaUrl": "https://jtkhyu4xksszeonu.public.blob.vercel-storage.com/portfolio/posters/opt-1794207553657-high-abouve.webp",
+      "challenge": "Rebuilding a static dark portfolio into an Awwwards-level editorial experience with real-time 3D graphics, smooth scroll choreography, and a live CMS—while solving real engineering problems: preloader timer resets caused by a 1s clock re-render loop, strict Next.js 16 TypeScript build failures, scroll hitching across 71 high-res artboards, and Lenis scroll leaking into modal dialogs.",
+      "research": "Benchmarked experimental studio sites, Swiss editorial grid systems, and WebGL performance budgets. Audited all 71 raw PNG design exports and converted them to high-DPI WebP via Sharp to eliminate frame drops on desktop and mobile.",
+      "design": "Crafted an obsidian (#060606), warm bone (#F4F1EA), and vermilion (#FF4D1C) identity pairing Clash Display, Instrument Serif italic, Inter, and JetBrains Mono. Built a modular architecture with a raw Three.js torus-knot hero sculpture, curtain preloader (memoized ref callback), custom magnetic cursor, GSAP ScrollTrigger timelines, scroll-linked Journey progress line, dual-direction archive marquee, accessible role='dialog' modals, and Vercel Blob + Zod CMS persistence.",
+      "result": "Delivered a responsive, accessible production build deployed on Vercel with zero TypeScript errors, zero runtime console errors, instant WebP asset loading, full reduced-motion support, and an integrated /admin CMS for live content updates.",
+      "tools": [
+        "Next.js 16",
+        "React 19",
+        "TypeScript",
+        "Tailwind CSS v4",
+        "GSAP & ScrollTrigger",
+        "Three.js / WebGL",
+        "Lenis",
+        "Motion",
+        "Zod",
+        "Vercel Blob",
+        "Sharp"
+      ],
+      "caseStudyUrl": "https://builtby-sh.vercel.app/",
+      "liveUrl": "https://builtby-sh.vercel.app/",
+      "githubUrl": "https://github.com/GraphndoStudio/builtby_sh"
+    },
+    {
       "id": "work-1",
       "title": "Apple Brand Experience & Digital Campaign Suite",
       "subtitle": "Full-Funnel Campaign Redesign & Landing Page",
@@ -733,23 +756,28 @@
   "services": [
     {
       "id": "srv-1",
-      "title": "Brand Identity",
-      "description": "Creating memorable visual identities."
+      "title": "Brand Identity Design",
+      "description": "Distinctive logos, visual systems, typography pairings, color architectures, and print collateral built to make brands recognizable and cohesive."
     },
     {
       "id": "srv-2",
-      "title": "Social Media Design",
-      "description": "Posts, campaigns and advertisements."
+      "title": "Graphic & Social Media Creatives",
+      "description": "Campaign posters, Meta and Google Display ads, festive creatives, carousels, and launch visuals tailored for clarity and conversion."
     },
     {
       "id": "srv-3",
-      "title": "UI Design",
-      "description": "Landing pages and interfaces."
+      "title": "UI & Editorial Web Design",
+      "description": "High-craft landing pages, SaaS dashboards, and asymmetric editorial layouts designed with strong hierarchy, responsiveness, and accessibility."
     },
     {
       "id": "srv-4",
-      "title": "Responsive Website Development",
-      "description": "Responsive websites built with modern technologies."
+      "title": "Frontend & Creative Development",
+      "description": "Production web apps built with Next.js, React, TypeScript, and Tailwind CSS—engineered for speed, clean code, SEO, and Vercel deployment."
+    },
+    {
+      "id": "srv-5",
+      "title": "Motion & Interactive Experiences",
+      "description": "Bespoke GSAP ScrollTrigger choreography, Lenis smooth scrolling, subtle Three.js/WebGL scenes, magnetic micro-interactions, and custom cursors."
     }
   ],
   "toolbox": {
@@ -757,26 +785,41 @@
       "Adobe Photoshop",
       "Adobe Illustrator",
       "Adobe XD",
-      "Canva",
       "Figma",
-      "Typography",
+      "Canva",
       "Brand Identity",
+      "Art Direction",
+      "Typography",
+      "Editorial Layout",
+      "Social Media Creatives",
+      "Print & Collateral",
       "Visual Storytelling"
     ],
     "development": [
+      "TypeScript",
+      "JavaScript (ES6+)",
+      "React 19",
+      "Next.js (App Router)",
+      "Tailwind CSS v4",
       "HTML5",
       "CSS3",
-      "JavaScript",
       "Bootstrap",
-      "Responsive Design",
-      "Git",
-      "GitHub"
+      "PHP",
+      "SQL",
+      "Python",
+      "REST APIs",
+      "Zod",
+      "Vercel Blob",
+      "Git & GitHub"
     ],
     "learning": [
-      "React",
-      "Tailwind",
-      "GSAP",
-      "Framer Motion"
+      "GSAP & ScrollTrigger",
+      "Three.js / WebGL",
+      "Lenis Smooth Scroll",
+      "Motion (Framer Motion)",
+      "Sharp Image Optimization",
+      "Interactive Micro-interactions",
+      "AI-Assisted Creative Workflows"
     ]
   },
   "whyWorkWithMe": [
@@ -838,8 +881,8 @@
     "projectCtaHref": "#contact"
   },
   "footer": {
-    "lineOne": "Designed. Developed. Delivered.",
+    "lineOne": "Designed. Engineered. Delivered.",
     "lineTwo": "By Sharukh.",
-    "credit": "THE CREATIVE ENGINE"
+    "credit": "BUILT BY SH"
   }
 }
