@@ -9,6 +9,8 @@ import {
   BarChart3,
   Briefcase,
   Check,
+  ChevronDown,
+  ChevronUp,
   Code2,
   FolderKanban,
   GraduationCap,
@@ -77,7 +79,7 @@ function Field({
   onChange,
   placeholder,
   multiline = false,
-  rows = 3,
+  rows = 5,
 }: {
   label: string;
   hint?: string;
@@ -89,17 +91,19 @@ function Field({
 }) {
   return (
     <div className="space-y-1.5">
-      <label className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#D4D4D4]">
-        {label}
-      </label>
-      {hint && <p className="text-xs text-[#888888]">{hint}</p>}
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <label className="block text-[13px] font-medium text-[#F5F5F5]">
+          {label}
+        </label>
+        {hint && <span className="text-[11px] text-[#7A7A7A]">{hint}</span>}
+      </div>
       {multiline ? (
         <textarea
           rows={rows}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full rounded-md border border-white/12 bg-[#0A0A0A] px-3.5 py-2.5 text-sm leading-relaxed text-[#F5F5F5] placeholder-[#555555] focus:border-[#FF4D2A] focus:outline-none"
+          className="w-full resize-y rounded-lg border border-white/12 bg-[#0A0A0A] px-4 py-3 text-[14px] leading-7 text-[#F5F5F5] placeholder-[#555555] transition-colors focus:border-[#FF4D2A] focus:outline-none"
         />
       ) : (
         <input
@@ -107,7 +111,7 @@ function Field({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="w-full rounded-md border border-white/12 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-[#F5F5F5] placeholder-[#555555] focus:border-[#FF4D2A] focus:outline-none"
+          className="w-full rounded-lg border border-white/12 bg-[#0A0A0A] px-4 py-2.5 text-[14px] text-[#F5F5F5] placeholder-[#555555] transition-colors focus:border-[#FF4D2A] focus:outline-none"
         />
       )}
     </div>
@@ -196,6 +200,12 @@ export function AdminDashboard({ initialContent }: AdminDashboardProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [uploadingKey, setUploadingKey] = useState<string | null>(null);
+  const [expandedWorkId, setExpandedWorkId] = useState<string | null>(
+    initialContent.featuredWorks[0]?.id ?? null,
+  );
+  const [expandedExpId, setExpandedExpId] = useState<string | null>(
+    initialContent.experience[0]?.id ?? null,
+  );
 
   // Account settings state
   const [currentPassword, setCurrentPassword] = useState("");
@@ -470,31 +480,56 @@ export function AdminDashboard({ initialContent }: AdminDashboardProps) {
         )}
 
         {/* Section Body */}
-        <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 p-4 md:p-8">
+        <main className="mx-auto w-full max-w-4xl flex-1 space-y-6 p-5 md:p-9">
           {/* BRAND & NAV */}
           {activeSection === "brand" && (
-            <div className="space-y-5 rounded-lg border border-white/[0.08] bg-[#111111] p-6">
-              <div className="grid gap-4 md:grid-cols-2">
-                <Field
-                  label="Brand Name"
-                  value={content.brand.name}
-                  onChange={(v) => update((p) => ({ ...p, brand: { ...p.brand, name: v } }))}
-                />
-                <Field
-                  label="Tagline"
-                  value={content.brand.tagline}
-                  onChange={(v) => update((p) => ({ ...p, brand: { ...p.brand, tagline: v } }))}
-                />
-                <Field
-                  label="Loading Screen Name"
-                  value={content.loading.displayName}
-                  onChange={(v) => update((p) => ({ ...p, loading: { ...p.loading, displayName: v } }))}
-                />
-                <Field
-                  label="Loading Status Text"
-                  value={content.loading.statusText}
-                  onChange={(v) => update((p) => ({ ...p, loading: { ...p.loading, statusText: v } }))}
-                />
+            <div className="space-y-6">
+              <div className="space-y-5 rounded-xl border border-white/[0.08] bg-[#111111] p-6">
+                <div className="border-b border-white/[0.08] pb-3">
+                  <h2 className="text-sm font-semibold text-[#F5F5F5]">
+                    Website Brand Identity
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#888888]">
+                    Displayed in your top navigation bar, page titles, and metadata.
+                  </p>
+                </div>
+                <div className="grid gap-5 md:grid-cols-2">
+                  <Field
+                    label="Brand Name"
+                    hint="Shown top-left"
+                    value={content.brand.name}
+                    onChange={(v) => update((p) => ({ ...p, brand: { ...p.brand, name: v } }))}
+                  />
+                  <Field
+                    label="Tagline"
+                    hint="Short 3-word motto"
+                    value={content.brand.tagline}
+                    onChange={(v) => update((p) => ({ ...p, brand: { ...p.brand, tagline: v } }))}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-5 rounded-xl border border-white/[0.08] bg-[#111111] p-6">
+                <div className="border-b border-white/[0.08] pb-3">
+                  <h2 className="text-sm font-semibold text-[#F5F5F5]">
+                    Opening Preloader Screen
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#888888]">
+                    Shown briefly while fonts and assets finish loading.
+                  </p>
+                </div>
+                <div className="grid gap-5 md:grid-cols-2">
+                  <Field
+                    label="Preloader Display Name"
+                    value={content.loading.displayName}
+                    onChange={(v) => update((p) => ({ ...p, loading: { ...p.loading, displayName: v } }))}
+                  />
+                  <Field
+                    label="Status Line"
+                    value={content.loading.statusText}
+                    onChange={(v) => update((p) => ({ ...p, loading: { ...p.loading, statusText: v } }))}
+                  />
+                </div>
               </div>
             </div>
           )}
@@ -764,19 +799,20 @@ export function AdminDashboard({ initialContent }: AdminDashboardProps) {
 
           {/* FEATURED WORKS */}
           {activeSection === "featured" && (
-            <div className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#111111] px-5 py-4">
                 <p className="text-sm text-[#A3A3A3]">
-                  Add, reorder, edit, or drag-and-drop screenshots for your Featured Case Studies.
+                  Click any project card to expand &amp; edit its details or upload a new screenshot.
                 </p>
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
+                    const newId = `work-${Date.now()}`;
                     update((p) => ({
                       ...p,
                       featuredWorks: [
                         {
-                          id: `work-${Date.now()}`,
+                          id: newId,
                           title: "New Project Title",
                           subtitle: "Project Subtitle",
                           mediaKind: "image",
@@ -791,239 +827,309 @@ export function AdminDashboard({ initialContent }: AdminDashboardProps) {
                         },
                         ...p.featuredWorks,
                       ],
-                    }))
-                  }
-                  className="inline-flex items-center gap-2 rounded-md bg-[#FF4D2A] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#0A0A0A] hover:bg-[#F5F5F5]"
+                    }));
+                    setExpandedWorkId(newId);
+                  }}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#FF4D2A] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#0A0A0A] hover:bg-[#F5F5F5]"
                 >
                   <Plus className="h-4 w-4" /> Add Project
                 </button>
               </div>
 
-              {content.featuredWorks.map((work, idx) => (
-                <div
-                  key={work.id}
-                  className="space-y-4 rounded-lg border border-white/[0.1] bg-[#111111] p-5 md:p-6"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
-                    <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#FF4D2A]">
-                      Project {String(idx + 1).padStart(2, "0")} — {work.title}
-                    </span>
-                    <div className="flex items-center gap-1.5">
+              {content.featuredWorks.map((work, idx) => {
+                const isOpen = expandedWorkId === work.id;
+                return (
+                  <div
+                    key={work.id}
+                    className={`rounded-xl border transition-colors ${
+                      isOpen
+                        ? "border-[#FF4D2A]/40 bg-[#111111]"
+                        : "border-white/[0.08] bg-[#111111] hover:border-white/20"
+                    }`}
+                  >
+                    {/* Collapsible Header Row */}
+                    <div className="flex flex-wrap items-center justify-between gap-3 p-4 md:p-5">
                       <button
                         type="button"
-                        disabled={idx === 0}
-                        onClick={() =>
-                          update((p) => ({ ...p, featuredWorks: moveItem(p.featuredWorks, idx, -1) }))
-                        }
-                        className="rounded border border-white/15 p-1.5 text-[#A3A3A3] hover:text-white disabled:opacity-30"
-                        title="Move up"
+                        onClick={() => setExpandedWorkId(isOpen ? null : work.id)}
+                        className="flex min-w-0 flex-1 items-center gap-4 text-left"
                       >
-                        <ArrowUp className="h-3.5 w-3.5" />
+                        <div className="h-12 w-20 shrink-0 overflow-hidden rounded-md border border-white/10 bg-[#0A0A0A]">
+                          {work.mediaUrl ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={work.mediaUrl}
+                              alt=""
+                              className="h-full w-full object-cover"
+                            />
+                          ) : null}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF4D2A]">
+                            Project {String(idx + 1).padStart(2, "0")}
+                          </p>
+                          <h3 className="truncate text-sm md:text-base font-semibold text-[#F5F5F5]">
+                            {work.title}
+                          </h3>
+                          <p className="truncate text-xs text-[#888888]">
+                            {work.subtitle}
+                          </p>
+                        </div>
                       </button>
-                      <button
-                        type="button"
-                        disabled={idx === content.featuredWorks.length - 1}
-                        onClick={() =>
-                          update((p) => ({ ...p, featuredWorks: moveItem(p.featuredWorks, idx, 1) }))
-                        }
-                        className="rounded border border-white/15 p-1.5 text-[#A3A3A3] hover:text-white disabled:opacity-30"
-                        title="Move down"
-                      >
-                        <ArrowDown className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          update((p) => ({
-                            ...p,
-                            featuredWorks: p.featuredWorks.filter((w) => w.id !== work.id),
-                          }))
-                        }
-                        className="ml-2 inline-flex items-center gap-1 rounded border border-red-500/30 px-2.5 py-1.5 text-xs text-red-400 hover:bg-red-500/10"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" /> Delete
-                      </button>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          disabled={idx === 0}
+                          onClick={() =>
+                            update((p) => ({
+                              ...p,
+                              featuredWorks: moveItem(p.featuredWorks, idx, -1),
+                            }))
+                          }
+                          className="rounded-md border border-white/12 p-1.5 text-[#A3A3A3] hover:text-white disabled:opacity-30"
+                          title="Move up"
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={idx === content.featuredWorks.length - 1}
+                          onClick={() =>
+                            update((p) => ({
+                              ...p,
+                              featuredWorks: moveItem(p.featuredWorks, idx, 1),
+                            }))
+                          }
+                          className="rounded-md border border-white/12 p-1.5 text-[#A3A3A3] hover:text-white disabled:opacity-30"
+                          title="Move down"
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setExpandedWorkId(isOpen ? null : work.id)}
+                          className="inline-flex items-center gap-1 rounded-md border border-white/12 px-2.5 py-1.5 text-xs text-[#D4D4D4] hover:border-[#FF4D2A] hover:text-[#FF4D2A]"
+                        >
+                          <span>{isOpen ? "Hide" : "Edit"}</span>
+                          {isOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            update((p) => ({
+                              ...p,
+                              featuredWorks: p.featuredWorks.filter((w) => w.id !== work.id),
+                            }))
+                          }
+                          className="rounded-md border border-red-500/25 p-1.5 text-red-400 hover:bg-red-500/10"
+                          title="Delete project"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
+
+                    {/* Expanded Editor Body */}
+                    {isOpen && (
+                      <div className="space-y-6 border-t border-white/[0.08] p-5 md:p-6">
+                        <DropzoneMediaField
+                          label="Project Screenshot / Cover Image"
+                          helperText="Shown in your Featured Works gallery and case study modal."
+                          allowVideo
+                          url={work.mediaUrl}
+                          mediaKind={work.mediaKind}
+                          isUploading={uploadingKey === work.id}
+                          onUrlChange={(url) =>
+                            update((p) => ({
+                              ...p,
+                              featuredWorks: p.featuredWorks.map((w) =>
+                                w.id === work.id ? { ...w, mediaUrl: url } : w,
+                              ),
+                            }))
+                          }
+                          onKindChange={(kind) =>
+                            update((p) => ({
+                              ...p,
+                              featuredWorks: p.featuredWorks.map((w) =>
+                                w.id === work.id ? { ...w, mediaKind: kind } : w,
+                              ),
+                            }))
+                          }
+                          onUpload={async (file) => {
+                            const res = await uploadFile(work.id, file);
+                            update((p) => ({
+                              ...p,
+                              featuredWorks: p.featuredWorks.map((w) =>
+                                w.id === work.id
+                                  ? { ...w, mediaUrl: res.url, mediaKind: res.kind }
+                                  : w,
+                              ),
+                            }));
+                          }}
+                        />
+
+                        <div className="grid gap-5 md:grid-cols-2">
+                          <Field
+                            label="Project Title"
+                            value={work.title}
+                            onChange={(v) =>
+                              update((p) => ({
+                                ...p,
+                                featuredWorks: p.featuredWorks.map((w) =>
+                                  w.id === work.id ? { ...w, title: v } : w,
+                                ),
+                              }))
+                            }
+                          />
+                          <Field
+                            label="Subtitle"
+                            value={work.subtitle}
+                            onChange={(v) =>
+                              update((p) => ({
+                                ...p,
+                                featuredWorks: p.featuredWorks.map((w) =>
+                                  w.id === work.id ? { ...w, subtitle: v } : w,
+                                ),
+                              }))
+                            }
+                          />
+                          <Field
+                            label="Live Website URL"
+                            placeholder="https://..."
+                            value={work.liveUrl ?? ""}
+                            onChange={(v) =>
+                              update((p) => ({
+                                ...p,
+                                featuredWorks: p.featuredWorks.map((w) =>
+                                  w.id === work.id ? { ...w, liveUrl: v } : w,
+                                ),
+                              }))
+                            }
+                          />
+                          <Field
+                            label="GitHub Repo URL"
+                            placeholder="https://github.com/..."
+                            value={work.githubUrl ?? ""}
+                            onChange={(v) =>
+                              update((p) => ({
+                                ...p,
+                                featuredWorks: p.featuredWorks.map((w) =>
+                                  w.id === work.id ? { ...w, githubUrl: v } : w,
+                                ),
+                              }))
+                            }
+                          />
+                        </div>
+
+                        {/* Full-width readable case study fields */}
+                        <div className="space-y-5 border-t border-white/[0.08] pt-5">
+                          <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#888888]">
+                            Case Study Narrative (drag bottom-right corner to resize)
+                          </p>
+                          <Field
+                            label="01 / Challenge"
+                            hint="The problem or brief"
+                            multiline
+                            rows={4}
+                            value={work.challenge}
+                            onChange={(v) =>
+                              update((p) => ({
+                                ...p,
+                                featuredWorks: p.featuredWorks.map((w) =>
+                                  w.id === work.id ? { ...w, challenge: v } : w,
+                                ),
+                              }))
+                            }
+                          />
+                          <Field
+                            label="02 / Research"
+                            hint="Discovery & direction"
+                            multiline
+                            rows={4}
+                            value={work.research}
+                            onChange={(v) =>
+                              update((p) => ({
+                                ...p,
+                                featuredWorks: p.featuredWorks.map((w) =>
+                                  w.id === work.id ? { ...w, research: v } : w,
+                                ),
+                              }))
+                            }
+                          />
+                          <Field
+                            label="03 / Design & Build"
+                            hint="Execution & features"
+                            multiline
+                            rows={5}
+                            value={work.design}
+                            onChange={(v) =>
+                              update((p) => ({
+                                ...p,
+                                featuredWorks: p.featuredWorks.map((w) =>
+                                  w.id === work.id ? { ...w, design: v } : w,
+                                ),
+                              }))
+                            }
+                          />
+                          <Field
+                            label="04 / Result"
+                            hint="Outcome & deliverables"
+                            multiline
+                            rows={4}
+                            value={work.result}
+                            onChange={(v) =>
+                              update((p) => ({
+                                ...p,
+                                featuredWorks: p.featuredWorks.map((w) =>
+                                  w.id === work.id ? { ...w, result: v } : w,
+                                ),
+                              }))
+                            }
+                          />
+                        </div>
+
+                        <ChipEditor
+                          label="Tools & Tech Stack"
+                          hint="Type a tool or language and press Enter to add a tag."
+                          items={work.tools}
+                          onChange={(tools) =>
+                            update((p) => ({
+                              ...p,
+                              featuredWorks: p.featuredWorks.map((w) =>
+                                w.id === work.id ? { ...w, tools } : w,
+                              ),
+                            }))
+                          }
+                        />
+                      </div>
+                    )}
                   </div>
-
-                  <DropzoneMediaField
-                    label="Project Screenshot / Cover Image"
-                    allowVideo
-                    url={work.mediaUrl}
-                    mediaKind={work.mediaKind}
-                    isUploading={uploadingKey === work.id}
-                    onUrlChange={(url) =>
-                      update((p) => ({
-                        ...p,
-                        featuredWorks: p.featuredWorks.map((w) =>
-                          w.id === work.id ? { ...w, mediaUrl: url } : w,
-                        ),
-                      }))
-                    }
-                    onKindChange={(kind) =>
-                      update((p) => ({
-                        ...p,
-                        featuredWorks: p.featuredWorks.map((w) =>
-                          w.id === work.id ? { ...w, mediaKind: kind } : w,
-                        ),
-                      }))
-                    }
-                    onUpload={async (file) => {
-                      const res = await uploadFile(work.id, file);
-                      update((p) => ({
-                        ...p,
-                        featuredWorks: p.featuredWorks.map((w) =>
-                          w.id === work.id ? { ...w, mediaUrl: res.url, mediaKind: res.kind } : w,
-                        ),
-                      }));
-                    }}
-                  />
-
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <Field
-                      label="Project Title"
-                      value={work.title}
-                      onChange={(v) =>
-                        update((p) => ({
-                          ...p,
-                          featuredWorks: p.featuredWorks.map((w) =>
-                            w.id === work.id ? { ...w, title: v } : w,
-                          ),
-                        }))
-                      }
-                    />
-                    <Field
-                      label="Subtitle"
-                      value={work.subtitle}
-                      onChange={(v) =>
-                        update((p) => ({
-                          ...p,
-                          featuredWorks: p.featuredWorks.map((w) =>
-                            w.id === work.id ? { ...w, subtitle: v } : w,
-                          ),
-                        }))
-                      }
-                    />
-                    <Field
-                      label="Live Website URL"
-                      placeholder="https://..."
-                      value={work.liveUrl ?? ""}
-                      onChange={(v) =>
-                        update((p) => ({
-                          ...p,
-                          featuredWorks: p.featuredWorks.map((w) =>
-                            w.id === work.id ? { ...w, liveUrl: v } : w,
-                          ),
-                        }))
-                      }
-                    />
-                    <Field
-                      label="GitHub Repo URL"
-                      placeholder="https://github.com/..."
-                      value={work.githubUrl ?? ""}
-                      onChange={(v) =>
-                        update((p) => ({
-                          ...p,
-                          featuredWorks: p.featuredWorks.map((w) =>
-                            w.id === work.id ? { ...w, githubUrl: v } : w,
-                          ),
-                        }))
-                      }
-                    />
-                  </div>
-
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <Field
-                      label="01 / Challenge"
-                      multiline
-                      value={work.challenge}
-                      onChange={(v) =>
-                        update((p) => ({
-                          ...p,
-                          featuredWorks: p.featuredWorks.map((w) =>
-                            w.id === work.id ? { ...w, challenge: v } : w,
-                          ),
-                        }))
-                      }
-                    />
-                    <Field
-                      label="02 / Research"
-                      multiline
-                      value={work.research}
-                      onChange={(v) =>
-                        update((p) => ({
-                          ...p,
-                          featuredWorks: p.featuredWorks.map((w) =>
-                            w.id === work.id ? { ...w, research: v } : w,
-                          ),
-                        }))
-                      }
-                    />
-                    <Field
-                      label="03 / Design & Build"
-                      multiline
-                      value={work.design}
-                      onChange={(v) =>
-                        update((p) => ({
-                          ...p,
-                          featuredWorks: p.featuredWorks.map((w) =>
-                            w.id === work.id ? { ...w, design: v } : w,
-                          ),
-                        }))
-                      }
-                    />
-                    <Field
-                      label="04 / Result"
-                      multiline
-                      value={work.result}
-                      onChange={(v) =>
-                        update((p) => ({
-                          ...p,
-                          featuredWorks: p.featuredWorks.map((w) =>
-                            w.id === work.id ? { ...w, result: v } : w,
-                          ),
-                        }))
-                      }
-                    />
-                  </div>
-
-                  <Field
-                    label="Tools / Tech Stack (comma-separated)"
-                    value={work.tools.join(", ")}
-                    onChange={(v) =>
-                      update((p) => ({
-                        ...p,
-                        featuredWorks: p.featuredWorks.map((w) =>
-                          w.id === work.id
-                            ? {
-                                ...w,
-                                tools: v
-                                  .split(",")
-                                  .map((t) => t.trim())
-                                  .filter(Boolean),
-                              }
-                            : w,
-                        ),
-                      }))
-                    }
-                  />
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
           {/* EXPERIENCE & GALLERIES */}
           {activeSection === "experience" && (
-            <div className="space-y-6">
-              <div className="flex justify-end">
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/[0.08] bg-[#111111] px-5 py-4">
+                <p className="text-sm text-[#A3A3A3]">
+                  Click any role to expand &amp; edit its details or manage gallery images.
+                </p>
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
+                    const newId = `exp-${Date.now()}`;
                     update((p) => ({
                       ...p,
                       experience: [
                         {
-                          id: `exp-${Date.now()}`,
+                          id: newId,
                           year: "2026",
                           title: "New Role",
                           organization: "Organization Name",
@@ -1032,36 +1138,74 @@ export function AdminDashboard({ initialContent }: AdminDashboardProps) {
                         },
                         ...p.experience,
                       ],
-                    }))
-                  }
-                  className="inline-flex items-center gap-2 rounded-md bg-[#FF4D2A] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#0A0A0A]"
+                    }));
+                    setExpandedExpId(newId);
+                  }}
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#FF4D2A] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#0A0A0A]"
                 >
                   <Plus className="h-4 w-4" /> Add Role
                 </button>
               </div>
 
-              {content.experience.map((exp, idx) => (
-                <div
-                  key={exp.id}
-                  className="space-y-4 rounded-lg border border-white/[0.1] bg-[#111111] p-5 md:p-6"
-                >
-                  <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
-                    <span className="font-mono text-xs text-[#FF4D2A]">
-                      {String(idx + 1).padStart(2, "0")} / {exp.organization}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        update((p) => ({
-                          ...p,
-                          experience: p.experience.filter((e) => e.id !== exp.id),
-                        }))
-                      }
-                      className="text-xs text-red-400 hover:underline"
-                    >
-                      Remove Role
-                    </button>
-                  </div>
+              {content.experience.map((exp, idx) => {
+                const isOpen = expandedExpId === exp.id;
+                return (
+                  <div
+                    key={exp.id}
+                    className={`rounded-xl border transition-colors ${
+                      isOpen
+                        ? "border-[#FF4D2A]/40 bg-[#111111]"
+                        : "border-white/[0.08] bg-[#111111] hover:border-white/20"
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-3 p-4 md:p-5">
+                      <button
+                        type="button"
+                        onClick={() => setExpandedExpId(isOpen ? null : exp.id)}
+                        className="min-w-0 flex-1 text-left"
+                      >
+                        <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#FF4D2A]">
+                          {String(idx + 1).padStart(2, "0")} / {exp.year}
+                        </p>
+                        <h3 className="truncate text-sm md:text-base font-semibold text-[#F5F5F5]">
+                          {exp.title}
+                        </h3>
+                        <p className="truncate text-xs text-[#888888]">
+                          {exp.organization} · {exp.gallery.length} gallery images
+                        </p>
+                      </button>
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedExpId(isOpen ? null : exp.id)}
+                          className="inline-flex items-center gap-1 rounded-md border border-white/12 px-2.5 py-1.5 text-xs text-[#D4D4D4] hover:border-[#FF4D2A] hover:text-[#FF4D2A]"
+                        >
+                          <span>{isOpen ? "Hide" : "Edit"}</span>
+                          {isOpen ? (
+                            <ChevronUp className="h-3.5 w-3.5" />
+                          ) : (
+                            <ChevronDown className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            update((p) => ({
+                              ...p,
+                              experience: p.experience.filter((e) => e.id !== exp.id),
+                            }))
+                          }
+                          className="rounded-md border border-red-500/25 p-1.5 text-red-400 hover:bg-red-500/10"
+                          title="Remove role"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {isOpen && (
+                      <div className="space-y-5 border-t border-white/[0.08] p-5 md:p-6">
 
                   <div className="grid gap-4 md:grid-cols-3">
                     <Field
@@ -1261,7 +1405,10 @@ export function AdminDashboard({ initialContent }: AdminDashboardProps) {
                     )}
                   </div>
                 </div>
-              ))}
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
 
