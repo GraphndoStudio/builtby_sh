@@ -343,7 +343,7 @@ export function AdminDashboard({ initialContent }: AdminDashboardProps) {
     <div className="min-h-screen bg-[#0A0A0A] text-[#F5F5F5] flex">
       {/* Sidebar (desktop fixed, mobile drawer) */}
       <aside
-        className={`fixed inset-y-0 left-0 z-40 w-72 shrink-0 flex-col border-r border-white/[0.08] bg-[#0D0D0D] transition-transform duration-300 lg:static lg:flex lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-40 w-72 shrink-0 flex-col border-r border-white/[0.08] bg-[#0D0D0D] transition-transform duration-300 lg:sticky lg:top-0 lg:flex lg:h-screen lg:translate-x-0 ${
           mobileMenuOpen ? "flex translate-x-0" : "hidden -translate-x-full"
         }`}
       >
