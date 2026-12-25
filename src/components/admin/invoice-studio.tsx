@@ -6,21 +6,25 @@ import {
   ArrowLeft,
   Check,
   Copy,
+  Eye,
   FilePlus2,
-  History,
   Loader2,
   Lock,
   LogOut,
   Plus,
   Printer,
+  ReceiptText,
   Save,
+  Search,
   Settings,
   Trash2,
+  X,
 } from "lucide-react";
 import type {
   DocumentKind,
   InvoiceDatabase,
   InvoiceRecord,
+  InvoiceSenderSettings,
   PaymentStatus,
 } from "@/types/invoice";
 import { GraphndoMark } from "./graphndo-logo";
@@ -76,6 +80,264 @@ function calcTotals(inv: InvoiceRecord) {
   return { subtotal, discount, tax, grandTotal, paid, balance };
 }
 
+/* Reusable readable A4 Sheet Component (used for Preview Modal + Print) */
+function A4InvoiceSheet({
+  draft,
+  settings,
+  totals,
+  forPrint = false,
+}: {
+  draft: InvoiceRecord;
+  settings: InvoiceSenderSettings;
+  totals: ReturnType<typeof calcTotals>;
+  forPrint?: boolean;
+}) {
+  return (
+    <div
+      className={`${forPrint ? "print-sheet" : "shadow-2xl"} relative flex min-h-[297mm] w-[210mm] shrink-0 flex-col justify-between overflow-hidden bg-[#fffbfc] px-[14mm] py-[14mm] text-[#110c17]`}
+    >
+      {/* Subtle diagonal GD watermark */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-16 -right-12 grid rotate-[-30deg] grid-cols-3 gap-6 opacity-[0.045]"
+      >
+        {Array.from({ length: 12 }).map((_, i) => (
+          <GraphndoMark key={i} className="h-14 w-auto" color="#31122e" />
+        ))}
+      </div>
+
+      {/* Top Section */}
+      <div className="relative z-10 space-y-8">
+        <div className="flex items-start justify-between">
+          <div className="flex flex-col items-start">
+            <GraphndoMark className="h-12 w-auto" color="#31122e" />
+            <p className="mt-1 text-[11px] font-bold tracking-[0.22em] text-[#31122e]">
+              GRAPHNDO
+            </p>
+          </div>
+
+          <div className="text-right">
+            <h2 className="text-[36px] font-bold leading-none tracking-[0.04em] text-[#31122e]">
+              {draft.kind}
+            </h2>
+            <p className="mt-1.5 text-xs font-medium text-[#5e4d63]">
+              #{draft.number}
+            </p>
+            <span
+              className={`mt-2 inline-block rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] ${
+                draft.status === "PAID"
+                  ? "bg-[#31122e] text-[#fffbfc]"
+                  : draft.status === "PARTIAL"
+                    ? "bg-[#9056a2]/20 text-[#31122e]"
+                    : "bg-[#f3edf6] text-[#9056a2]"
+              }`}
+            >
+              {draft.status}
+            </span>
+          </div>
+        </div>
+
+        {/* Sender */}
+        <div className="space-y-0.5">
+          <p className="text-[28px] font-medium leading-tight text-[#110c17]">
+            {settings.senderName}
+          </p>
+          <p className="text-xs text-[#645c67]">{settings.address}</p>
+          <p className="text-xs text-[#645c67]">Email : {settings.email}</p>
+          <p className="text-xs text-[#645c67]">Phone : {settings.phone}</p>
+        </div>
+
+        {/* Client + Dates */}
+        <div className="flex items-start justify-between gap-6 pt-2">
+          <div className="space-y-1">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#645c67]">
+              Bill To
+            </p>
+            <p className="text-[26px] font-medium leading-tight text-[#110c17]">
+              {draft.clientName || "Client Name"}
+            </p>
+            {draft.clientAddress && (
+              <p className="whitespace-pre-line text-xs text-[#645c67] max-w-[260px]">
+                {draft.clientAddress}
+              </p>
+            )}
+            {draft.clientPhone && (
+              <p className="text-xs text-[#645c67]">{draft.clientPhone}</p>
+            )}
+            {draft.clientEmail && (
+              <p className="text-xs text-[#645c67]">{draft.clientEmail}</p>
+            )}
+          </div>
+
+          <div className="grid grid-cols-[auto_auto] gap-x-5 gap-y-2 text-xs">
+            <span className="text-right text-[#7e7282]">Invoice Date :</span>
+            <span className="font-semibold text-[#110c17]">{draft.invoiceDate}</span>
+            <span className="text-right text-[#7e7282]">Due Date :</span>
+            <span className="max-w-[160px] font-semibold text-[#110c17]">
+              {draft.dueDate}
+            </span>
+          </div>
+        </div>
+
+        {/* Table */}
+        <div className="pt-2">
+          <table className="w-full border-collapse text-left">
+            <thead>
+              <tr className="bg-gradient-to-r from-[#8e44a3] to-[#6d2d79] text-[11px] font-semibold uppercase tracking-[0.1em] text-white">
+                <th className="w-16 px-4 py-3">S.No</th>
+                <th className="px-4 py-3">Description</th>
+                <th className="w-20 px-4 py-3 text-center">Qty</th>
+                <th className="w-28 px-4 py-3 text-right">Rate</th>
+                <th className="w-32 px-4 py-3 text-right">Amount</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#31122e]/10 border-b border-[#31122e]/25 text-[13px]">
+              {draft.items.map((item, idx) => (
+                <tr key={item.id}>
+                  <td className="px-4 py-3.5 font-semibold text-[#31122e]">
+                    {String(idx + 1).padStart(2, "0")}
+                  </td>
+                  <td className="px-4 py-3.5 font-medium text-[#110c17]">
+                    {item.description || "—"}
+                  </td>
+                  <td className="px-4 py-3.5 text-center font-medium text-[#110c17]">
+                    {item.qty}
+                  </td>
+                  <td className="px-4 py-3.5 text-right font-medium text-[#110c17]">
+                    {formatINR(item.rate)}
+                  </td>
+                  <td className="px-4 py-3.5 text-right font-semibold text-[#110c17]">
+                    {formatINR((Number(item.qty) || 0) * (Number(item.rate) || 0))}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+
+          <div className="mt-4 flex justify-end">
+            <div className="w-64 space-y-2 text-sm">
+              <div className="flex justify-between px-2 font-medium text-[#110c17]">
+                <span>SubTotal</span>
+                <span>{formatINR(totals.subtotal)}/-</span>
+              </div>
+              {totals.discount > 0 && (
+                <div className="flex justify-between px-2 text-xs text-[#645c67]">
+                  <span>Discount ({draft.discountPercent}%)</span>
+                  <span>- {formatINR(totals.discount)}</span>
+                </div>
+              )}
+              {totals.tax > 0 && (
+                <div className="flex justify-between px-2 text-xs text-[#645c67]">
+                  <span>GST ({draft.taxPercent}%)</span>
+                  <span>+ {formatINR(totals.tax)}</span>
+                </div>
+              )}
+              <div className="flex justify-between border-t border-[#31122e]/40 px-2 pt-2.5 text-base font-bold text-[#31122e]">
+                <span>GrandTotal</span>
+                <span className="text-[#9056a2]">{formatINR(totals.grandTotal)}/-</span>
+              </div>
+              {draft.status === "PARTIAL" && (
+                <>
+                  <div className="flex justify-between px-2 text-xs text-[#645c67]">
+                    <span>Amount Paid</span>
+                    <span>{formatINR(totals.paid)}</span>
+                  </div>
+                  <div className="flex justify-between px-2 text-xs font-semibold text-[#31122e]">
+                    <span>Balance Due</span>
+                    <span>{formatINR(totals.balance)}</span>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Section */}
+      <div className="relative z-10 mt-14 space-y-6">
+        {draft.notes && (
+          <p className="rounded-md bg-[#f6f1f8] px-4 py-2.5 text-xs text-[#4b3f50]">
+            <span className="font-semibold text-[#31122e]">Notes:</span> {draft.notes}
+          </p>
+        )}
+
+        {draft.showBankDetails && (
+          <div className="space-y-2.5 text-xs text-[#645c67]">
+            {settings.bankBranch && (
+              <div>
+                <p className="text-[10px] uppercase tracking-wider text-[#928799]">
+                  Branch
+                </p>
+                <p className="text-sm font-medium text-[#110c17]">
+                  {settings.bankBranch}
+                </p>
+              </div>
+            )}
+            {settings.accountNo && (
+              <div>
+                <p className="text-[10px] uppercase tracking-wider text-[#928799]">
+                  Account No.
+                </p>
+                <p className="text-sm font-medium text-[#110c17]">
+                  {settings.accountNo}
+                </p>
+              </div>
+            )}
+            {settings.ifscCode && (
+              <div>
+                <p className="text-[10px] uppercase tracking-wider text-[#928799]">
+                  IFSC Code
+                </p>
+                <p className="text-sm font-medium text-[#110c17]">
+                  {settings.ifscCode}
+                </p>
+              </div>
+            )}
+            {settings.upiId && (
+              <div>
+                <p className="text-[10px] uppercase tracking-wider text-[#928799]">
+                  UPI ID
+                </p>
+                <p className="text-sm font-medium text-[#110c17]">
+                  {settings.upiId}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="border-t border-[#31122e]/25 pt-4 text-center text-xs text-[#4b3f50]">
+          {settings.footerMessage}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* Labeled Input Wrapper for Clean Clarity */
+function LabeledField({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-1">
+        <label className="text-xs font-semibold text-[#e6dceb]">{label}</label>
+        {hint && <span className="text-[11px] text-[#9b88a7]">{hint}</span>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+const inputCls =
+  "w-full rounded-lg border border-[#9056a2]/30 bg-[#110c17] px-3.5 py-3 text-sm text-white placeholder-[#7d6c87] transition-colors focus:border-[#c792da] focus:outline-none";
+
 export function InvoiceStudio({
   initialRegistered,
   initialAuthenticated,
@@ -83,7 +345,7 @@ export function InvoiceStudio({
   const [registered, setRegistered] = useState(initialRegistered);
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
 
-  // Auth form state
+  // Auth form
   const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
   const [authStatus, setAuthStatus] = useState("");
@@ -92,13 +354,18 @@ export function InvoiceStudio({
   // App state
   const [db, setDb] = useState<InvoiceDatabase | null>(null);
   const [draft, setDraft] = useState<InvoiceRecord | null>(null);
-  const [tab, setTab] = useState<"editor" | "history" | "settings">("editor");
+  const [tab, setTab] = useState<"editor" | "sales" | "settings">("editor");
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [loadingDb, setLoadingDb] = useState(false);
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
 
-  // Update credentials inside Settings
+  // Sales & History filters
+  const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"ALL" | PaymentStatus>("ALL");
+
+  // Credentials update state
   const [curPw, setCurPw] = useState("");
   const [nextId, setNextId] = useState("");
   const [nextPw, setNextPw] = useState("");
@@ -106,7 +373,7 @@ export function InvoiceStudio({
 
   const notify = useCallback((msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast((p) => (p === msg ? null : p)), 3000);
+    setTimeout(() => setToast((p) => (p === msg ? null : p)), 3200);
   }, []);
 
   useEffect(() => {
@@ -220,6 +487,36 @@ export function InvoiceStudio({
     if (!db) return;
     setDraft(createEmptyInvoice(db.settings.numberPrefix, db.settings.nextSequence));
     setTab("editor");
+    setPreviewOpen(false);
+  };
+
+  const handleDuplicate = (inv: InvoiceRecord) => {
+    if (!db) return;
+    setDraft({
+      ...inv,
+      id: `inv-${Date.now()}`,
+      number: `${db.settings.numberPrefix}${String(db.settings.nextSequence).padStart(3, "0")}`,
+      invoiceDate: new Date().toISOString().slice(0, 10),
+      status: "UNPAID",
+      amountPaid: 0,
+      updatedAt: new Date().toISOString(),
+    });
+    setTab("editor");
+    notify("Duplicated as a new draft — remember to Save!");
+  };
+
+  const handleMarkPaid = async (inv: InvoiceRecord) => {
+    if (!db) return;
+    const t = calcTotals(inv);
+    const updated: InvoiceRecord = {
+      ...inv,
+      status: "PAID",
+      amountPaid: t.grandTotal,
+      updatedAt: new Date().toISOString(),
+    };
+    const nextInvoices = db.invoices.map((i) => (i.id === inv.id ? updated : i));
+    await persistDb({ ...db, invoices: nextInvoices }, `Marked #${inv.number} as PAID`);
+    if (draft?.id === inv.id) setDraft(updated);
   };
 
   const handleDeleteInvoice = async (id: string) => {
@@ -258,6 +555,36 @@ export function InvoiceStudio({
 
   const totals = useMemo(() => (draft ? calcTotals(draft) : null), [draft]);
 
+  // Live Sales & History KPI metrics
+  const salesStats = useMemo(() => {
+    if (!db) return { totalBilled: 0, collected: 0, pending: 0, count: 0 };
+    let totalBilled = 0;
+    let collected = 0;
+    let pending = 0;
+    for (const inv of db.invoices) {
+      if (inv.kind === "QUOTATION") continue;
+      const t = calcTotals(inv);
+      totalBilled += t.grandTotal;
+      collected += t.paid;
+      pending += t.balance;
+    }
+    return { totalBilled, collected, pending, count: db.invoices.length };
+  }, [db]);
+
+  const filteredHistory = useMemo(() => {
+    if (!db) return [];
+    const q = searchQuery.trim().toLowerCase();
+    return db.invoices.filter((inv) => {
+      if (statusFilter !== "ALL" && inv.status !== statusFilter) return false;
+      if (!q) return true;
+      return (
+        inv.clientName.toLowerCase().includes(q) ||
+        inv.number.toLowerCase().includes(q) ||
+        inv.kind.toLowerCase().includes(q)
+      );
+    });
+  }, [db, searchQuery, statusFilter]);
+
   const handleCopySummary = () => {
     if (!draft || !totals || !db) return;
     const lines = [
@@ -281,18 +608,18 @@ export function InvoiceStudio({
   };
 
   /* ==============================================================
-     SEPARATE LOGIN / ONE-TIME SETUP GATE (GRAPHNDO PLUM THEME)
+     SEPARATE LOGIN / ONE-TIME SETUP GATE
   ============================================================== */
   if (!authenticated) {
     return (
       <div className="flex min-h-screen flex-col justify-between bg-[#110c17] text-[#fffbfc]">
-        <header className="border-b border-[#9056a2]/25 px-6 py-4">
-          <div className="mx-auto flex max-w-6xl items-center justify-between">
+        <header className="border-b border-[#9056a2]/25 px-5 py-4">
+          <div className="mx-auto flex max-w-5xl items-center justify-between">
             <div className="flex items-center gap-3">
               <GraphndoMark className="h-7 w-auto" color="#fffbfc" />
               <div>
                 <p className="text-xs font-semibold tracking-[0.2em]">GRAPHNDO</p>
-                <p className="text-[10px] text-[#9056a2]">Invoice &amp; Receipt Studio</p>
+                <p className="text-[10px] text-[#c792da]">Invoice &amp; Receipt Studio</p>
               </div>
             </div>
             <Link
@@ -307,7 +634,7 @@ export function InvoiceStudio({
         <main className="flex flex-1 items-center justify-center p-5">
           <form
             onSubmit={(e) => void handleAuth(e)}
-            className="w-full max-w-md space-y-5 rounded-xl border border-[#9056a2]/30 bg-[#1a0f22] p-7 shadow-2xl"
+            className="w-full max-w-md space-y-5 rounded-2xl border border-[#9056a2]/30 bg-[#1a0f22] p-7 shadow-2xl"
           >
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-[#c792da]">
               <Lock className="h-3.5 w-3.5" />
@@ -320,37 +647,32 @@ export function InvoiceStudio({
               </h1>
               <p className="mt-1.5 text-sm text-[#c2b2cc]">
                 {registered
-                  ? "This billing workspace is protected with its own separate ID and password."
-                  : "Set a dedicated ID and password just for GRAPHNDO invoices, receipts, and bank details."}
+                  ? "Protected with its own separate ID and password."
+                  : "Set a dedicated ID and password just for GRAPHNDO billing."}
               </p>
             </div>
 
-            <div className="space-y-3">
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-[#d8cce0]">
-                  Invoice Studio ID
-                </label>
+            <div className="space-y-4">
+              <LabeledField label="Invoice Studio ID">
                 <input
                   type="text"
                   required
                   value={loginId}
                   onChange={(e) => setLoginId(e.target.value)}
                   placeholder="e.g. graphndo-billing"
-                  className="w-full rounded-lg border border-[#9056a2]/30 bg-[#110c17] px-3.5 py-2.5 text-sm text-white placeholder-[#7d6c87] focus:border-[#9056a2] focus:outline-none"
+                  className={inputCls}
                 />
-              </div>
-
-              <div className="space-y-1">
-                <label className="text-xs font-medium text-[#d8cce0]">Password</label>
+              </LabeledField>
+              <LabeledField label="Password" hint="Min 6 characters">
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimum 6 characters"
-                  className="w-full rounded-lg border border-[#9056a2]/30 bg-[#110c17] px-3.5 py-2.5 text-sm text-white placeholder-[#7d6c87] focus:border-[#9056a2] focus:outline-none"
+                  placeholder="Enter password"
+                  className={inputCls}
                 />
-              </div>
+              </LabeledField>
             </div>
 
             <button
@@ -367,26 +689,27 @@ export function InvoiceStudio({
               )}
             </button>
 
-            {authStatus && (
-              <p className="text-xs text-[#f0a8c8]">{authStatus}</p>
-            )}
+            {authStatus && <p className="text-xs text-[#f0a8c8]">{authStatus}</p>}
           </form>
         </main>
 
         <footer className="border-t border-[#9056a2]/20 px-6 py-3 text-center text-[11px] text-[#8d7c98]">
-          GRAPHNDO Design &amp; Creative Studio · Protected Billing Module
+          GRAPHNDO Design &amp; Creative Studio · Private Billing Module
         </footer>
       </div>
     );
   }
 
   /* ==============================================================
-     AUTHENTICATED INVOICE STUDIO WORKSPACE
+     AUTHENTICATED WORKSPACE (Mobile-First + Full-Width Clean Editor)
   ============================================================== */
   return (
-    <div className="min-h-screen bg-[#110c17] text-[#fffbfc]">
-      {/* Exact A4 Print Styles */}
+    <div className="min-h-screen bg-[#110c17] pb-24 text-[#fffbfc] md:pb-12">
+      {/* Print-Only Exact A4 CSS */}
       <style jsx global>{`
+        .print-only {
+          display: none;
+        }
         @media print {
           html,
           body {
@@ -398,6 +721,9 @@ export function InvoiceStudio({
           }
           .no-print {
             display: none !important;
+          }
+          .print-only {
+            display: block !important;
           }
           .print-sheet {
             box-shadow: none !important;
@@ -413,306 +739,371 @@ export function InvoiceStudio({
         }
       `}</style>
 
-      {/* Top Toolbar (Hidden on Print) */}
-      <header className="no-print sticky top-0 z-30 flex flex-wrap items-center justify-between gap-3 border-b border-[#9056a2]/25 bg-[#160e1d]/95 px-4 py-3 backdrop-blur-md md:px-6">
-        <div className="flex items-center gap-3">
-          <Link
-            href="/admin"
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#9056a2]/30 px-2.5 py-1.5 text-xs text-[#d8cce0] hover:text-white"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" /> Admin
-          </Link>
-          <div className="flex items-center gap-2">
-            <GraphndoMark className="h-6 w-auto" color="#fffbfc" />
-            <span className="text-sm font-semibold tracking-[0.12em]">
-              GRAPHNDO <span className="text-[#c792da] font-normal">Invoices</span>
+      {/* Hidden Print-Only Copy (always prints cleanly!) */}
+      {db && draft && totals && (
+        <div className="print-only">
+          <A4InvoiceSheet draft={draft} settings={db.settings} totals={totals} forPrint />
+        </div>
+      )}
+
+      {/* Top Sticky Header */}
+      <header className="no-print sticky top-0 z-30 border-b border-[#9056a2]/25 bg-[#160e1d]/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 md:px-6">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Link
+              href="/admin"
+              className="inline-flex items-center gap-1 rounded-md border border-[#9056a2]/30 px-2.5 py-1.5 text-xs text-[#d8cce0] hover:text-white shrink-0"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Admin</span>
+            </Link>
+            <GraphndoMark className="h-6 w-auto shrink-0" color="#fffbfc" />
+            <span className="truncate text-sm font-semibold tracking-[0.1em]">
+              GRAPHNDO <span className="hidden sm:inline font-normal text-[#c792da]">Invoices</span>
             </span>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleNewInvoice}
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#9056a2]/35 px-3 py-2 text-xs text-[#fffbfc] hover:bg-[#31122e]"
+            >
+              <FilePlus2 className="h-3.5 w-3.5" /> New
+            </button>
+            <button
+              type="button"
+              onClick={() => setPreviewOpen(true)}
+              disabled={!draft}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#c792da]/50 bg-[#31122e]/60 px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#31122e]"
+            >
+              <Eye className="h-3.5 w-3.5" /> Preview
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleSaveCurrent()}
+              disabled={saving || !draft}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#9056a2] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#a667ba] disabled:opacity-50"
+            >
+              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+              <span className="hidden sm:inline">Save</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
+              title="Lock Invoice Studio"
+              className="rounded-lg border border-white/15 p-2 text-[#c2b2cc] hover:border-red-400/50 hover:text-red-300"
+            >
+              <LogOut className="h-4 w-4" />
+            </button>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={handleNewInvoice}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#9056a2]/40 px-3 py-1.5 text-xs text-[#fffbfc] hover:bg-[#31122e]"
-          >
-            <FilePlus2 className="h-3.5 w-3.5" /> New
-          </button>
-          <button
-            type="button"
-            onClick={handleCopySummary}
-            className="inline-flex items-center gap-1.5 rounded-md border border-[#9056a2]/40 px-3 py-1.5 text-xs text-[#fffbfc] hover:bg-[#31122e]"
-          >
-            {copiedSummary ? <Check className="h-3.5 w-3.5 text-[#c792da]" /> : <Copy className="h-3.5 w-3.5" />}
-            <span>{copiedSummary ? "Copied" : "WhatsApp Summary"}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleSaveCurrent()}
-            disabled={saving || !draft}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#31122e] border border-[#9056a2]/50 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#491b44] disabled:opacity-50"
-          >
-            {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-            <span>Save</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 rounded-md bg-[#9056a2] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#a667ba]"
-          >
-            <Printer className="h-3.5 w-3.5" /> Print / Save PDF
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleLogout()}
-            title="Lock Invoice Studio"
-            className="rounded-md border border-white/15 p-1.5 text-[#c2b2cc] hover:border-red-400/50 hover:text-red-300"
-          >
-            <LogOut className="h-4 w-4" />
-          </button>
+        {/* Clean Tab Bar */}
+        <div className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 pb-2.5 md:px-6">
+          {(
+            [
+              { id: "editor", label: "Invoice Editor", icon: FilePlus2 },
+              {
+                id: "sales",
+                label: `Sales & History (${db?.invoices.length ?? 0})`,
+                icon: ReceiptText,
+              },
+              { id: "settings", label: "Settings & Bank", icon: Settings },
+            ] as const
+          ).map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setTab(id)}
+              className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
+                tab === id
+                  ? "bg-[#9056a2] text-white"
+                  : "text-[#c2b2cc] hover:bg-white/5 hover:text-white"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              <span>{label}</span>
+            </button>
+          ))}
         </div>
       </header>
 
+      {/* Toast */}
       {toast && (
-        <div className="no-print fixed bottom-5 right-5 z-50 rounded-lg border border-[#9056a2] bg-[#1a0f22] px-4 py-2.5 text-xs font-medium text-white shadow-2xl">
+        <div className="no-print fixed bottom-20 right-4 z-50 rounded-lg border border-[#c792da]/60 bg-[#1a0f22] px-4 py-2.5 text-xs font-medium text-white shadow-2xl md:bottom-6 md:right-6">
           {toast}
         </div>
       )}
 
+      {/* Main Content */}
       {loadingDb || !db || !draft || !totals ? (
-        <div className="flex min-h-[70vh] items-center justify-center gap-2 text-sm text-[#c2b2cc]">
+        <div className="no-print flex min-h-[60vh] items-center justify-center gap-2 text-sm text-[#c2b2cc]">
           <Loader2 className="h-4 w-4 animate-spin text-[#9056a2]" /> Loading Invoice Studio...
         </div>
       ) : (
-        <div className="mx-auto grid max-w-[1600px] gap-6 p-4 md:p-6 xl:grid-cols-[440px_1fr] print:block print:p-0">
-          {/* LEFT EDITOR SIDEBAR (Hidden on Print) */}
-          <aside className="no-print space-y-4 rounded-xl border border-[#9056a2]/25 bg-[#160e1d] p-4 h-fit">
-            {/* Tabs */}
-            <div className="grid grid-cols-3 gap-1 rounded-lg bg-[#110c17] p-1 text-xs">
-              {(
-                [
-                  { id: "editor", label: "Editor", icon: FilePlus2 },
-                  { id: "history", label: `History (${db.invoices.length})`, icon: History },
-                  { id: "settings", label: "Settings", icon: Settings },
-                ] as const
-              ).map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setTab(id)}
-                  className={`flex items-center justify-center gap-1.5 rounded-md py-2 font-medium transition-colors ${
-                    tab === id
-                      ? "bg-[#9056a2] text-white"
-                      : "text-[#b6a3c2] hover:text-white"
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{label}</span>
-                </button>
-              ))}
-            </div>
+        <main className="no-print mx-auto max-w-5xl space-y-6 px-4 pt-6 md:px-6">
+          {/* ==========================================================
+              TAB 1: SPACIOUS, READABLE EDITOR
+          ========================================================== */}
+          {tab === "editor" && (
+            <div className="space-y-6">
+              {/* Live Grand Total Summary Strip */}
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#9056a2]/30 bg-gradient-to-r from-[#22122b] to-[#170e1f] px-5 py-4">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#c792da]">
+                    {draft.kind} · #{draft.number}
+                  </p>
+                  <p className="mt-0.5 text-2xl font-bold text-white md:text-3xl">
+                    {formatINR(totals.grandTotal)}
+                    <span className="ml-2 text-xs font-normal text-[#c2b2cc]">
+                      {draft.status === "PARTIAL"
+                        ? `(Balance: ${formatINR(totals.balance)})`
+                        : draft.status}
+                    </span>
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={handleCopySummary}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#9056a2]/40 bg-[#110c17] px-3.5 py-2 text-xs font-medium text-white hover:border-[#c792da]"
+                  >
+                    {copiedSummary ? <Check className="h-3.5 w-3.5 text-[#c792da]" /> : <Copy className="h-3.5 w-3.5" />}
+                    <span>{copiedSummary ? "Copied!" : "WhatsApp"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#fffbfc] px-4 py-2 text-xs font-bold text-[#31122e] hover:bg-[#f0e4f5]"
+                  >
+                    <Eye className="h-3.5 w-3.5" /> Open Preview
+                  </button>
+                </div>
+              </div>
 
-            {/* EDITOR TAB */}
-            {tab === "editor" && (
-              <div className="space-y-4">
-                {/* Doc Type & Payment Status */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-[11px] font-medium text-[#b6a3c2]">Type</label>
+              {/* Card 1: Document Info */}
+              <section className="space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#160e1d] p-5 md:p-6">
+                <h2 className="border-b border-[#9056a2]/20 pb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#c792da]">
+                  01 / Document Details
+                </h2>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <LabeledField label="Document Type">
                     <select
                       value={draft.kind}
                       onChange={(e) => setDraft({ ...draft, kind: e.target.value as DocumentKind })}
-                      className="mt-1 w-full rounded-md border border-[#9056a2]/30 bg-[#110c17] px-2.5 py-2 text-xs text-white focus:border-[#9056a2] focus:outline-none"
+                      className={inputCls}
                     >
                       <option value="INVOICE">INVOICE</option>
                       <option value="RECEIPT">RECEIPT</option>
                       <option value="QUOTATION">QUOTATION</option>
                     </select>
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-medium text-[#b6a3c2]">Payment Status</label>
+                  </LabeledField>
+                  <LabeledField label="Payment Status">
                     <select
                       value={draft.status}
                       onChange={(e) => setDraft({ ...draft, status: e.target.value as PaymentStatus })}
-                      className="mt-1 w-full rounded-md border border-[#9056a2]/30 bg-[#110c17] px-2.5 py-2 text-xs text-white focus:border-[#9056a2] focus:outline-none"
+                      className={inputCls}
                     >
                       <option value="UNPAID">UNPAID</option>
                       <option value="PARTIAL">PARTIAL</option>
                       <option value="PAID">PAID</option>
                     </select>
-                  </div>
-                </div>
-
-                {/* Number & Dates */}
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="col-span-2">
-                    <label className="text-[11px] font-medium text-[#b6a3c2]">Document Number</label>
+                  </LabeledField>
+                  <LabeledField label="Invoice Number">
                     <input
                       type="text"
                       value={draft.number}
                       onChange={(e) => setDraft({ ...draft, number: e.target.value })}
-                      className="mt-1 w-full rounded-md border border-[#9056a2]/30 bg-[#110c17] px-3 py-2 text-xs text-white focus:border-[#9056a2] focus:outline-none"
+                      className={inputCls}
                     />
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-medium text-[#b6a3c2]">Invoice Date</label>
+                  </LabeledField>
+                  <LabeledField label="Invoice Date">
                     <input
                       type="date"
                       value={draft.invoiceDate}
                       onChange={(e) => setDraft({ ...draft, invoiceDate: e.target.value })}
-                      className="mt-1 w-full rounded-md border border-[#9056a2]/30 bg-[#110c17] px-2.5 py-2 text-xs text-white focus:border-[#9056a2] focus:outline-none"
+                      className={inputCls}
                     />
-                  </div>
-                  <div>
-                    <label className="text-[11px] font-medium text-[#b6a3c2]">Due Date</label>
-                    <input
-                      type="text"
-                      value={draft.dueDate}
-                      onChange={(e) => setDraft({ ...draft, dueDate: e.target.value })}
-                      placeholder="e.g. Before project start"
-                      className="mt-1 w-full rounded-md border border-[#9056a2]/30 bg-[#110c17] px-2.5 py-2 text-xs text-white focus:border-[#9056a2] focus:outline-none"
-                    />
-                  </div>
+                  </LabeledField>
                 </div>
-
-                {/* Client Details */}
-                <div className="space-y-2.5 border-t border-[#9056a2]/20 pt-3">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#c792da]">
-                    Bill To (Client)
-                  </p>
+                <LabeledField label="Due Date / Payment Term" hint="e.g. Before project commencement">
                   <input
                     type="text"
-                    placeholder="Client / Company Name"
-                    value={draft.clientName}
-                    onChange={(e) => setDraft({ ...draft, clientName: e.target.value })}
-                    className="w-full rounded-md border border-[#9056a2]/30 bg-[#110c17] px-3 py-2 text-xs text-white placeholder-[#7d6c87] focus:border-[#9056a2] focus:outline-none"
+                    value={draft.dueDate}
+                    onChange={(e) => setDraft({ ...draft, dueDate: e.target.value })}
+                    placeholder="Before project commencement"
+                    className={inputCls}
                   />
-                  <textarea
-                    rows={2}
-                    placeholder="Client Address"
-                    value={draft.clientAddress}
-                    onChange={(e) => setDraft({ ...draft, clientAddress: e.target.value })}
-                    className="w-full rounded-md border border-[#9056a2]/30 bg-[#110c17] px-3 py-2 text-xs text-white placeholder-[#7d6c87] focus:border-[#9056a2] focus:outline-none"
-                  />
-                  <div className="grid grid-cols-2 gap-2">
+                </LabeledField>
+              </section>
+
+              {/* Card 2: Client Info */}
+              <section className="space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#160e1d] p-5 md:p-6">
+                <h2 className="border-b border-[#9056a2]/20 pb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#c792da]">
+                  02 / Bill To (Client Details)
+                </h2>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <LabeledField label="Client / Business Name">
                     <input
                       type="text"
-                      placeholder="Phone"
+                      value={draft.clientName}
+                      onChange={(e) => setDraft({ ...draft, clientName: e.target.value })}
+                      placeholder="e.g. Rosh Eventos"
+                      className={inputCls}
+                    />
+                  </LabeledField>
+                  <LabeledField label="Client Phone Number">
+                    <input
+                      type="tel"
                       value={draft.clientPhone}
                       onChange={(e) => setDraft({ ...draft, clientPhone: e.target.value })}
-                      className="w-full rounded-md border border-[#9056a2]/30 bg-[#110c17] px-3 py-2 text-xs text-white placeholder-[#7d6c87] focus:border-[#9056a2] focus:outline-none"
+                      placeholder="+91 ..."
+                      className={inputCls}
                     />
+                  </LabeledField>
+                  <LabeledField label="Client Address">
+                    <textarea
+                      rows={2}
+                      value={draft.clientAddress}
+                      onChange={(e) => setDraft({ ...draft, clientAddress: e.target.value })}
+                      placeholder="Street, Town, District - Pincode"
+                      className={inputCls}
+                    />
+                  </LabeledField>
+                  <LabeledField label="Client Email" hint="Optional">
                     <input
                       type="email"
-                      placeholder="Email (optional)"
                       value={draft.clientEmail}
                       onChange={(e) => setDraft({ ...draft, clientEmail: e.target.value })}
-                      className="w-full rounded-md border border-[#9056a2]/30 bg-[#110c17] px-3 py-2 text-xs text-white placeholder-[#7d6c87] focus:border-[#9056a2] focus:outline-none"
+                      placeholder="client@email.com"
+                      className={inputCls}
                     />
-                  </div>
+                  </LabeledField>
+                </div>
+              </section>
+
+              {/* Card 3: Line Items (Crystal Clear Labels + Auto Row Total!) */}
+              <section className="space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#160e1d] p-5 md:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#9056a2]/20 pb-3">
+                  <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#c792da]">
+                    03 / Services &amp; Line Items
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setDraft({
+                        ...draft,
+                        items: [
+                          ...draft.items,
+                          { id: `li-${Date.now()}`, description: "", qty: 1, rate: 0 },
+                        ],
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#9056a2] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#a667ba]"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Add Item
+                  </button>
                 </div>
 
-                {/* Line Items */}
-                <div className="space-y-2.5 border-t border-[#9056a2]/20 pt-3">
-                  <div className="flex items-center justify-between">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#c792da]">
-                      Line Items (Auto-calculated)
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setDraft({
-                          ...draft,
-                          items: [
-                            ...draft.items,
-                            { id: `li-${Date.now()}`, description: "", qty: 1, rate: 0 },
-                          ],
-                        })
-                      }
-                      className="inline-flex items-center gap-1 rounded bg-[#9056a2] px-2 py-1 text-[11px] font-medium text-white"
-                    >
-                      <Plus className="h-3 w-3" /> Add Row
-                    </button>
-                  </div>
+                <div className="space-y-4">
+                  {draft.items.map((item, idx) => {
+                    const rowAmt = (Number(item.qty) || 0) * (Number(item.rate) || 0);
+                    return (
+                      <div
+                        key={item.id}
+                        className="space-y-3 rounded-xl border border-[#9056a2]/25 bg-[#110c17] p-4"
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="text-xs font-bold text-[#c792da]">
+                            Item #{String(idx + 1).padStart(2, "0")}
+                          </span>
+                          <div className="flex items-center gap-3">
+                            <span className="text-sm font-bold text-white">
+                              {formatINR(rowAmt)}
+                            </span>
+                            {draft.items.length > 1 && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setDraft({
+                                    ...draft,
+                                    items: draft.items.filter((x) => x.id !== item.id),
+                                  })
+                                }
+                                className="rounded p-1 text-red-400/80 hover:bg-red-500/10 hover:text-red-300"
+                                title="Delete row"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
 
-                  {draft.items.map((item, idx) => (
-                    <div
-                      key={item.id}
-                      className="space-y-2 rounded-lg border border-[#9056a2]/20 bg-[#110c17] p-2.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[10px] font-semibold text-[#9056a2]">
-                          #{String(idx + 1).padStart(2, "0")}
-                        </span>
-                        {draft.items.length > 1 && (
-                          <button
-                            type="button"
-                            onClick={() =>
+                        <LabeledField label="Service / Item Description">
+                          <input
+                            type="text"
+                            value={item.description}
+                            onChange={(e) =>
                               setDraft({
                                 ...draft,
-                                items: draft.items.filter((x) => x.id !== item.id),
+                                items: draft.items.map((x) =>
+                                  x.id === item.id ? { ...x, description: e.target.value } : x,
+                                ),
                               })
                             }
-                            className="text-red-400/80 hover:text-red-300"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                      </div>
-                      <input
-                        type="text"
-                        placeholder="Service / Description"
-                        value={item.description}
-                        onChange={(e) =>
-                          setDraft({
-                            ...draft,
-                            items: draft.items.map((x) =>
-                              x.id === item.id ? { ...x, description: e.target.value } : x,
-                            ),
-                          })
-                        }
-                        className="w-full rounded border border-white/10 bg-[#160e1d] px-2.5 py-1.5 text-xs text-white focus:border-[#9056a2] focus:outline-none"
-                      />
-                      <div className="grid grid-cols-2 gap-2">
-                        <input
-                          type="number"
-                          min={0}
-                          placeholder="Qty"
-                          value={item.qty}
-                          onChange={(e) =>
-                            setDraft({
-                              ...draft,
-                              items: draft.items.map((x) =>
-                                x.id === item.id ? { ...x, qty: Number(e.target.value) || 0 } : x,
-                              ),
-                            })
-                          }
-                          className="w-full rounded border border-white/10 bg-[#160e1d] px-2.5 py-1.5 text-xs text-white focus:border-[#9056a2] focus:outline-none"
-                        />
-                        <input
-                          type="number"
-                          min={0}
-                          placeholder="Rate (₹)"
-                          value={item.rate}
-                          onChange={(e) =>
-                            setDraft({
-                              ...draft,
-                              items: draft.items.map((x) =>
-                                x.id === item.id ? { ...x, rate: Number(e.target.value) || 0 } : x,
-                              ),
-                            })
-                          }
-                          className="w-full rounded border border-white/10 bg-[#160e1d] px-2.5 py-1.5 text-xs text-white focus:border-[#9056a2] focus:outline-none"
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                            placeholder="e.g. Website development (portfolio)"
+                            className={inputCls}
+                          />
+                        </LabeledField>
 
-                {/* Discount / Tax / Advance */}
-                <div className="grid grid-cols-2 gap-2.5 border-t border-[#9056a2]/20 pt-3">
-                  <div>
-                    <label className="text-[11px] text-[#b6a3c2]">Discount (%)</label>
+                        <div className="grid grid-cols-2 gap-3">
+                          <LabeledField label="Quantity (Qty)">
+                            <input
+                              type="number"
+                              min={0}
+                              value={item.qty}
+                              onChange={(e) =>
+                                setDraft({
+                                  ...draft,
+                                  items: draft.items.map((x) =>
+                                    x.id === item.id ? { ...x, qty: Number(e.target.value) || 0 } : x,
+                                  ),
+                                })
+                              }
+                              className={inputCls}
+                            />
+                          </LabeledField>
+                          <LabeledField label="Rate per Unit (₹)">
+                            <input
+                              type="number"
+                              min={0}
+                              value={item.rate}
+                              onChange={(e) =>
+                                setDraft({
+                                  ...draft,
+                                  items: draft.items.map((x) =>
+                                    x.id === item.id ? { ...x, rate: Number(e.target.value) || 0 } : x,
+                                  ),
+                                })
+                              }
+                              className={inputCls}
+                            />
+                          </LabeledField>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Card 4: Pricing, Tax & Notes */}
+              <section className="space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#160e1d] p-5 md:p-6">
+                <h2 className="border-b border-[#9056a2]/20 pb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#c792da]">
+                  04 / Discount, Tax &amp; Notes
+                </h2>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <LabeledField label="Discount (%)" hint="Optional">
                     <input
                       type="number"
                       min={0}
@@ -721,11 +1112,10 @@ export function InvoiceStudio({
                       onChange={(e) =>
                         setDraft({ ...draft, discountPercent: Number(e.target.value) || 0 })
                       }
-                      className="mt-1 w-full rounded-md border border-[#9056a2]/30 bg-[#110c17] px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                      className={inputCls}
                     />
-                  </div>
-                  <div>
-                    <label className="text-[11px] text-[#b6a3c2]">GST / Tax (%)</label>
+                  </LabeledField>
+                  <LabeledField label="GST / Tax (%)" hint="Optional">
                     <input
                       type="number"
                       min={0}
@@ -734,12 +1124,11 @@ export function InvoiceStudio({
                       onChange={(e) =>
                         setDraft({ ...draft, taxPercent: Number(e.target.value) || 0 })
                       }
-                      className="mt-1 w-full rounded-md border border-[#9056a2]/30 bg-[#110c17] px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                      className={inputCls}
                     />
-                  </div>
+                  </LabeledField>
                   {draft.status === "PARTIAL" && (
-                    <div className="col-span-2">
-                      <label className="text-[11px] text-[#b6a3c2]">Advance / Paid (₹)</label>
+                    <LabeledField label="Amount Paid (₹)">
                       <input
                         type="number"
                         min={0}
@@ -747,72 +1136,173 @@ export function InvoiceStudio({
                         onChange={(e) =>
                           setDraft({ ...draft, amountPaid: Number(e.target.value) || 0 })
                         }
-                        className="mt-1 w-full rounded-md border border-[#9056a2]/30 bg-[#110c17] px-2.5 py-1.5 text-xs text-white focus:outline-none"
+                        className={inputCls}
                       />
-                    </div>
+                    </LabeledField>
                   )}
                 </div>
 
-                {/* Toggle Bank & Notes */}
-                <label className="flex items-center gap-2 text-xs text-[#d8cce0] cursor-pointer">
+                <label className="flex items-center gap-2.5 text-sm text-[#e6dceb] cursor-pointer pt-1">
                   <input
                     type="checkbox"
                     checked={draft.showBankDetails}
                     onChange={(e) => setDraft({ ...draft, showBankDetails: e.target.checked })}
-                    className="accent-[#9056a2]"
+                    className="h-4 w-4 accent-[#9056a2]"
                   />
-                  <span>Show bank details on invoice</span>
+                  <span>Include Bank &amp; UPI details on the printed invoice</span>
                 </label>
-                <textarea
-                  rows={2}
-                  placeholder="Optional payment notes or terms..."
-                  value={draft.notes}
-                  onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
-                  className="w-full rounded-md border border-[#9056a2]/30 bg-[#110c17] px-3 py-2 text-xs text-white placeholder-[#7d6c87] focus:border-[#9056a2] focus:outline-none"
-                />
-              </div>
-            )}
 
-            {/* HISTORY TAB */}
-            {tab === "history" && (
-              <div className="space-y-2.5 max-h-[70vh] overflow-y-auto pr-1">
-                {db.invoices.length === 0 ? (
-                  <p className="py-8 text-center text-xs text-[#8d7c98]">No saved invoices yet.</p>
-                ) : (
-                  db.invoices.map((inv) => {
+                <LabeledField label="Notes / Payment Terms" hint="Optional">
+                  <textarea
+                    rows={3}
+                    value={draft.notes}
+                    onChange={(e) => setDraft({ ...draft, notes: e.target.value })}
+                    placeholder="e.g. 50% advance before design kickoff, balance on final delivery."
+                    className={inputCls}
+                  />
+                </LabeledField>
+              </section>
+            </div>
+          )}
+
+          {/* ==========================================================
+              TAB 2: SALES & HISTORY DASHBOARD
+          ========================================================== */}
+          {tab === "sales" && (
+            <div className="space-y-6">
+              {/* Revenue KPI Cards */}
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                {[
+                  { label: "Total Billed", val: formatINR(salesStats.totalBilled), accent: "text-white" },
+                  { label: "Collected (Paid)", val: formatINR(salesStats.collected), accent: "text-emerald-300" },
+                  { label: "Pending Balance", val: formatINR(salesStats.pending), accent: "text-[#f0a8c8]" },
+                  { label: "Saved Docs", val: String(salesStats.count), accent: "text-[#c792da]" },
+                ].map((kpi) => (
+                  <div
+                    key={kpi.label}
+                    className="rounded-xl border border-[#9056a2]/25 bg-[#160e1d] p-4"
+                  >
+                    <p className="text-[11px] uppercase tracking-[0.14em] text-[#b6a3c2]">
+                      {kpi.label}
+                    </p>
+                    <p className={`mt-1.5 text-xl font-bold md:text-2xl ${kpi.accent}`}>
+                      {kpi.val}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Search & Status Filter */}
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="relative flex-1 max-w-md">
+                  <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9b88a7]" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search client or invoice number..."
+                    className="w-full rounded-lg border border-[#9056a2]/30 bg-[#160e1d] py-2.5 pl-10 pr-4 text-sm text-white placeholder-[#7d6c87] focus:border-[#c792da] focus:outline-none"
+                  />
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {(["ALL", "PAID", "PARTIAL", "UNPAID"] as const).map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => setStatusFilter(s)}
+                      className={`rounded-md px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider transition-colors ${
+                        statusFilter === s
+                          ? "bg-[#9056a2] text-white"
+                          : "border border-[#9056a2]/25 bg-[#160e1d] text-[#c2b2cc] hover:text-white"
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Saved Invoices List */}
+              {filteredHistory.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-[#9056a2]/30 bg-[#160e1d] py-14 text-center">
+                  <p className="text-sm text-[#c2b2cc]">No matching invoices found.</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {filteredHistory.map((inv) => {
                     const t = calcTotals(inv);
                     return (
                       <div
                         key={inv.id}
-                        className={`rounded-lg border p-3 transition-colors ${
-                          draft.id === inv.id
-                            ? "border-[#9056a2] bg-[#31122e]/40"
-                            : "border-white/10 bg-[#110c17] hover:border-[#9056a2]/50"
-                        }`}
+                        className="flex flex-col gap-4 rounded-xl border border-[#9056a2]/25 bg-[#160e1d] p-4 sm:flex-row sm:items-center sm:justify-between"
                       >
-                        <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[#c792da]">
+                              {inv.kind} · #{inv.number}
+                            </span>
+                            <span
+                              className={`rounded px-2 py-0.5 text-[10px] font-bold uppercase ${
+                                inv.status === "PAID"
+                                  ? "bg-emerald-500/20 text-emerald-300"
+                                  : inv.status === "PARTIAL"
+                                    ? "bg-amber-500/20 text-amber-300"
+                                    : "bg-[#9056a2]/25 text-[#e6c8f2]"
+                              }`}
+                            >
+                              {inv.status}
+                            </span>
+                          </div>
+                          <p className="truncate text-base font-semibold text-white">
+                            {inv.clientName || "Untitled Client"}
+                          </p>
+                          <p className="text-xs text-[#b6a3c2]">
+                            {inv.invoiceDate} · <strong className="text-white">{formatINR(t.grandTotal)}</strong>
+                            {inv.status === "PARTIAL" && ` (Balance: ${formatINR(t.balance)})`}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDraft(inv);
+                              setPreviewOpen(true);
+                            }}
+                            className="inline-flex items-center gap-1 rounded-md bg-[#fffbfc] px-3 py-1.5 text-xs font-semibold text-[#31122e]"
+                          >
+                            <Eye className="h-3.5 w-3.5" /> Preview
+                          </button>
                           <button
                             type="button"
                             onClick={() => {
                               setDraft(inv);
                               setTab("editor");
                             }}
-                            className="flex-1 text-left"
+                            className="rounded-md border border-[#9056a2]/35 px-3 py-1.5 text-xs text-white hover:bg-[#31122e]"
                           >
-                            <p className="text-[10px] font-semibold uppercase tracking-wider text-[#c792da]">
-                              {inv.kind} · #{inv.number}
-                            </p>
-                            <p className="text-sm font-semibold text-white">
-                              {inv.clientName || "Untitled Client"}
-                            </p>
-                            <p className="mt-0.5 text-xs text-[#b6a3c2]">
-                              {formatINR(t.grandTotal)} · {inv.status}
-                            </p>
+                            Edit
+                          </button>
+                          {inv.status !== "PAID" && (
+                            <button
+                              type="button"
+                              onClick={() => void handleMarkPaid(inv)}
+                              className="rounded-md border border-emerald-500/40 px-3 py-1.5 text-xs text-emerald-300 hover:bg-emerald-500/10"
+                            >
+                              Mark Paid
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleDuplicate(inv)}
+                            className="rounded-md border border-white/15 px-3 py-1.5 text-xs text-[#d8cce0] hover:text-white"
+                          >
+                            Duplicate
                           </button>
                           <button
                             type="button"
                             onClick={() => void handleDeleteInvoice(inv.id)}
-                            className="text-red-400/70 hover:text-red-300"
+                            className="rounded-md border border-red-500/25 p-1.5 text-red-400 hover:bg-red-500/10"
                             title="Delete"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
@@ -820,24 +1310,28 @@ export function InvoiceStudio({
                         </div>
                       </div>
                     );
-                  })
-                )}
-              </div>
-            )}
+                  })}
+                </div>
+              )}
+            </div>
+          )}
 
-            {/* SETTINGS TAB */}
-            {tab === "settings" && (
-              <div className="space-y-5">
-                <div className="space-y-2.5">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#c792da]">
-                    Studio &amp; Bank Details (Private)
-                  </p>
+          {/* ==========================================================
+              TAB 3: STUDIO, BANK & SEPARATE LOGIN SETTINGS
+          ========================================================== */}
+          {tab === "settings" && (
+            <div className="space-y-6">
+              <section className="space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#160e1d] p-5 md:p-6">
+                <h2 className="border-b border-[#9056a2]/20 pb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#c792da]">
+                  Studio &amp; Bank Details (Private)
+                </h2>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {(
                     [
                       ["senderName", "Sender Name"],
-                      ["address", "Studio Address"],
                       ["email", "Studio Email"],
-                      ["phone", "Phone"],
+                      ["phone", "Phone Number"],
+                      ["address", "Studio Address"],
                       ["bankBranch", "Bank Branch"],
                       ["accountNo", "Account Number"],
                       ["ifscCode", "IFSC Code"],
@@ -846,8 +1340,7 @@ export function InvoiceStudio({
                       ["footerMessage", "Footer Sign-off"],
                     ] as const
                   ).map(([key, label]) => (
-                    <div key={key}>
-                      <label className="text-[11px] text-[#b6a3c2]">{label}</label>
+                    <LabeledField key={key} label={label}>
                       <input
                         type="text"
                         value={db.settings[key]}
@@ -857,286 +1350,140 @@ export function InvoiceStudio({
                             settings: { ...db.settings, [key]: e.target.value },
                           })
                         }
-                        className="mt-0.5 w-full rounded-md border border-[#9056a2]/30 bg-[#110c17] px-2.5 py-1.5 text-xs text-white focus:border-[#9056a2] focus:outline-none"
+                        className={inputCls}
                       />
-                    </div>
+                    </LabeledField>
                   ))}
-                  <button
-                    type="button"
-                    onClick={() => void persistDb(db, "Studio & bank settings saved!")}
-                    className="w-full rounded-md bg-[#9056a2] py-2 text-xs font-semibold text-white hover:bg-[#a667ba]"
-                  >
-                    Save Studio Settings
-                  </button>
                 </div>
-
-                <form
-                  onSubmit={(e) => void handleUpdateCreds(e)}
-                  className="space-y-2.5 border-t border-[#9056a2]/20 pt-4"
+                <button
+                  type="button"
+                  onClick={() => void persistDb(db, "Studio & bank settings saved!")}
+                  className="rounded-lg bg-[#9056a2] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#a667ba]"
                 >
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#c792da]">
-                    Update Invoice Studio Login
-                  </p>
-                  <input
-                    type="password"
-                    required
-                    placeholder="Current password"
-                    value={curPw}
-                    onChange={(e) => setCurPw(e.target.value)}
-                    className="w-full rounded-md border border-[#9056a2]/30 bg-[#110c17] px-2.5 py-1.5 text-xs text-white"
-                  />
-                  <input
-                    type="text"
-                    placeholder="New Login ID (optional)"
-                    value={nextId}
-                    onChange={(e) => setNextId(e.target.value)}
-                    className="w-full rounded-md border border-[#9056a2]/30 bg-[#110c17] px-2.5 py-1.5 text-xs text-white"
-                  />
-                  <input
-                    type="password"
-                    placeholder="New password (optional)"
-                    value={nextPw}
-                    onChange={(e) => setNextPw(e.target.value)}
-                    className="w-full rounded-md border border-[#9056a2]/30 bg-[#110c17] px-2.5 py-1.5 text-xs text-white"
-                  />
-                  <button
-                    type="submit"
-                    className="w-full rounded-md border border-[#9056a2]/50 py-2 text-xs font-semibold text-white hover:bg-[#31122e]"
-                  >
-                    Update Login Credentials
-                  </button>
-                  {credMsg && <p className="text-[11px] text-[#c792da]">{credMsg}</p>}
-                </form>
-              </div>
-            )}
-          </aside>
+                  Save Studio Settings
+                </button>
+              </section>
 
-          {/* RIGHT: AUTHENTIC GRAPHNDO A4 INVOICE PREVIEW */}
-          <main className="flex justify-center overflow-x-auto pb-10 print:overflow-visible print:pb-0">
-            <div className="print-sheet relative flex min-h-[297mm] w-[210mm] shrink-0 flex-col justify-between overflow-hidden bg-[#fffbfc] px-[14mm] py-[14mm] text-[#110c17] shadow-2xl">
-              {/* Subtle Diagonal GD Watermark Pattern (Bottom Right) */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-16 -right-12 grid rotate-[-30deg] grid-cols-3 gap-6 opacity-[0.045]"
+              <form
+                onSubmit={(e) => void handleUpdateCreds(e)}
+                className="space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#160e1d] p-5 md:p-6"
               >
-                {Array.from({ length: 12 }).map((_, i) => (
-                  <GraphndoMark key={i} className="h-14 w-auto" color="#31122e" />
-                ))}
-              </div>
-
-              {/* TOP SECTION */}
-              <div className="relative z-10 space-y-8">
-                {/* Header Row: GD Mark + INVOICE */}
-                <div className="flex items-start justify-between">
-                  <div className="flex flex-col items-start">
-                    <GraphndoMark className="h-12 w-auto" color="#31122e" />
-                    <p className="mt-1 text-[11px] font-bold tracking-[0.22em] text-[#31122e]">
-                      GRAPHNDO
-                    </p>
-                  </div>
-
-                  <div className="text-right">
-                    <h2 className="text-[36px] font-bold leading-none tracking-[0.04em] text-[#31122e]">
-                      {draft.kind}
-                    </h2>
-                    <p className="mt-1.5 text-xs font-medium text-[#5e4d63]">
-                      #{draft.number}
-                    </p>
-                    <span
-                      className={`mt-2 inline-block rounded px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.14em] ${
-                        draft.status === "PAID"
-                          ? "bg-[#31122e] text-[#fffbfc]"
-                          : draft.status === "PARTIAL"
-                            ? "bg-[#9056a2]/20 text-[#31122e]"
-                            : "bg-[#f3edf6] text-[#9056a2]"
-                      }`}
-                    >
-                      {draft.status}
-                    </span>
-                  </div>
+                <h2 className="border-b border-[#9056a2]/20 pb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#c792da]">
+                  Update Separate Invoice Studio Login
+                </h2>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <LabeledField label="Current Password">
+                    <input
+                      type="password"
+                      required
+                      value={curPw}
+                      onChange={(e) => setCurPw(e.target.value)}
+                      className={inputCls}
+                    />
+                  </LabeledField>
+                  <LabeledField label="New Login ID" hint="Optional">
+                    <input
+                      type="text"
+                      value={nextId}
+                      onChange={(e) => setNextId(e.target.value)}
+                      className={inputCls}
+                    />
+                  </LabeledField>
+                  <LabeledField label="New Password" hint="Optional">
+                    <input
+                      type="password"
+                      value={nextPw}
+                      onChange={(e) => setNextPw(e.target.value)}
+                      className={inputCls}
+                    />
+                  </LabeledField>
                 </div>
-
-                {/* Sender Details */}
-                <div className="space-y-0.5">
-                  <p className="text-[28px] font-medium leading-tight text-[#110c17]">
-                    {db.settings.senderName}
-                  </p>
-                  <p className="text-xs text-[#645c67]">{db.settings.address}</p>
-                  <p className="text-xs text-[#645c67]">Email : {db.settings.email}</p>
-                  <p className="text-xs text-[#645c67]">Phone : {db.settings.phone}</p>
-                </div>
-
-                {/* BILL TO + DATES */}
-                <div className="flex items-start justify-between gap-6 pt-2">
-                  <div className="space-y-1">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#645c67]">
-                      Bill To
-                    </p>
-                    <p className="text-[26px] font-medium leading-tight text-[#110c17]">
-                      {draft.clientName || "Client Name"}
-                    </p>
-                    {draft.clientAddress && (
-                      <p className="whitespace-pre-line text-xs text-[#645c67] max-w-[260px]">
-                        {draft.clientAddress}
-                      </p>
-                    )}
-                    {draft.clientPhone && (
-                      <p className="text-xs text-[#645c67]">{draft.clientPhone}</p>
-                    )}
-                    {draft.clientEmail && (
-                      <p className="text-xs text-[#645c67]">{draft.clientEmail}</p>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-[auto_auto] gap-x-5 gap-y-2 text-xs">
-                    <span className="text-[#7e7282] text-right">Invoice Date :</span>
-                    <span className="font-semibold text-[#110c17]">{draft.invoiceDate}</span>
-                    <span className="text-[#7e7282] text-right">Due Date :</span>
-                    <span className="font-semibold text-[#110c17] max-w-[160px]">
-                      {draft.dueDate}
-                    </span>
-                  </div>
-                </div>
-
-                {/* LINE ITEMS TABLE — Exact Orchid/Plum Header */}
-                <div className="pt-2">
-                  <table className="w-full border-collapse text-left">
-                    <thead>
-                      <tr className="bg-gradient-to-r from-[#8e44a3] to-[#6d2d79] text-[11px] font-semibold uppercase tracking-[0.1em] text-white">
-                        <th className="w-16 px-4 py-3">S.No</th>
-                        <th className="px-4 py-3">Description</th>
-                        <th className="w-20 px-4 py-3 text-center">Qty</th>
-                        <th className="w-28 px-4 py-3 text-right">Rate</th>
-                        <th className="w-32 px-4 py-3 text-right">Amount</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#31122e]/10 border-b border-[#31122e]/25 text-[13px]">
-                      {draft.items.map((item, idx) => (
-                        <tr key={item.id}>
-                          <td className="px-4 py-3.5 font-semibold text-[#31122e]">
-                            {String(idx + 1).padStart(2, "0")}
-                          </td>
-                          <td className="px-4 py-3.5 font-medium text-[#110c17]">
-                            {item.description || "—"}
-                          </td>
-                          <td className="px-4 py-3.5 text-center font-medium text-[#110c17]">
-                            {item.qty}
-                          </td>
-                          <td className="px-4 py-3.5 text-right font-medium text-[#110c17]">
-                            {formatINR(item.rate)}
-                          </td>
-                          <td className="px-4 py-3.5 text-right font-semibold text-[#110c17]">
-                            {formatINR((Number(item.qty) || 0) * (Number(item.rate) || 0))}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-
-                  {/* TOTALS BLOCK */}
-                  <div className="mt-4 flex justify-end">
-                    <div className="w-64 space-y-2 text-sm">
-                      <div className="flex justify-between px-2 font-medium text-[#110c17]">
-                        <span>SubTotal</span>
-                        <span>{formatINR(totals.subtotal)}/-</span>
-                      </div>
-                      {totals.discount > 0 && (
-                        <div className="flex justify-between px-2 text-xs text-[#645c67]">
-                          <span>Discount ({draft.discountPercent}%)</span>
-                          <span>- {formatINR(totals.discount)}</span>
-                        </div>
-                      )}
-                      {totals.tax > 0 && (
-                        <div className="flex justify-between px-2 text-xs text-[#645c67]">
-                          <span>GST ({draft.taxPercent}%)</span>
-                          <span>+ {formatINR(totals.tax)}</span>
-                        </div>
-                      )}
-                      <div className="flex justify-between border-t border-[#31122e]/40 px-2 pt-2.5 text-base font-bold text-[#31122e]">
-                        <span>GrandTotal</span>
-                        <span className="text-[#9056a2]">{formatINR(totals.grandTotal)}/-</span>
-                      </div>
-                      {draft.status === "PARTIAL" && (
-                        <>
-                          <div className="flex justify-between px-2 text-xs text-[#645c67]">
-                            <span>Amount Paid</span>
-                            <span>{formatINR(totals.paid)}</span>
-                          </div>
-                          <div className="flex justify-between px-2 text-xs font-semibold text-[#31122e]">
-                            <span>Balance Due</span>
-                            <span>{formatINR(totals.balance)}</span>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* BOTTOM SECTION: Bank Details + Footer */}
-              <div className="relative z-10 mt-14 space-y-6">
-                {draft.notes && (
-                  <p className="rounded-md bg-[#f6f1f8] px-4 py-2.5 text-xs text-[#4b3f50]">
-                    <span className="font-semibold text-[#31122e]">Notes:</span> {draft.notes}
-                  </p>
-                )}
-
-                {draft.showBankDetails && (
-                  <div className="space-y-2.5 text-xs text-[#645c67]">
-                    {db.settings.bankBranch && (
-                      <div>
-                        <p className="text-[10px] uppercase tracking-wider text-[#928799]">
-                          Branch
-                        </p>
-                        <p className="text-sm font-medium text-[#110c17]">
-                          {db.settings.bankBranch}
-                        </p>
-                      </div>
-                    )}
-                    {db.settings.accountNo && (
-                      <div>
-                        <p className="text-[10px] uppercase tracking-wider text-[#928799]">
-                          Account No.
-                        </p>
-                        <p className="text-sm font-medium text-[#110c17]">
-                          {db.settings.accountNo}
-                        </p>
-                      </div>
-                    )}
-                    {db.settings.ifscCode && (
-                      <div>
-                        <p className="text-[10px] uppercase tracking-wider text-[#928799]">
-                          IFSC Code
-                        </p>
-                        <p className="text-sm font-medium text-[#110c17]">
-                          {db.settings.ifscCode}
-                        </p>
-                      </div>
-                    )}
-                    {db.settings.upiId && (
-                      <div>
-                        <p className="text-[10px] uppercase tracking-wider text-[#928799]">
-                          UPI ID
-                        </p>
-                        <p className="text-sm font-medium text-[#110c17]">
-                          {db.settings.upiId}
-                        </p>
-                      </div>
-                    )}
-                    {!db.settings.accountNo && !db.settings.ifscCode && (
-                      <p className="no-print text-[11px] italic text-[#9056a2]">
-                        Tip: Add your Bank Account No., IFSC &amp; UPI ID in the Settings tab.
-                      </p>
-                    )}
-                  </div>
-                )}
-
-                <div className="border-t border-[#31122e]/25 pt-4 text-center text-xs text-[#4b3f50]">
-                  {db.settings.footerMessage}
-                </div>
-              </div>
+                <button
+                  type="submit"
+                  className="rounded-lg border border-[#9056a2]/50 px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#31122e]"
+                >
+                  Update Login Credentials
+                </button>
+                {credMsg && <p className="text-xs text-[#c792da]">{credMsg}</p>}
+              </form>
             </div>
-          </main>
+          )}
+        </main>
+      )}
+
+      {/* Sticky Mobile Bottom Action Bar */}
+      {draft && (
+        <div className="no-print fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-[#9056a2]/30 bg-[#160e1d]/95 px-4 py-3 backdrop-blur-md md:hidden">
+          <button
+            type="button"
+            onClick={() => setPreviewOpen(true)}
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#fffbfc] py-2.5 text-xs font-bold text-[#31122e]"
+          >
+            <Eye className="h-4 w-4" /> Preview
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleSaveCurrent()}
+            disabled={saving}
+            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#9056a2] py-2.5 text-xs font-bold text-white"
+          >
+            <Save className="h-4 w-4" /> Save
+          </button>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="flex items-center justify-center rounded-lg border border-[#9056a2]/50 px-3.5 py-2.5 text-xs text-white"
+            title="Print / Save PDF"
+          >
+            <Printer className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      {/* FULL-SCREEN A4 INVOICE PREVIEW MODAL */}
+      {previewOpen && db && draft && totals && (
+        <div className="no-print fixed inset-0 z-50 flex flex-col bg-[#0d0812]/95 backdrop-blur-md">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#9056a2]/25 bg-[#160e1d] px-4 py-3 md:px-6">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#c792da]">
+                Live A4 Preview
+              </p>
+              <p className="text-sm font-semibold text-white">
+                {draft.kind} #{draft.number} — {draft.clientName || "Client"}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleCopySummary}
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#9056a2]/40 px-3 py-2 text-xs text-white hover:bg-[#31122e]"
+              >
+                {copiedSummary ? <Check className="h-3.5 w-3.5 text-[#c792da]" /> : <Copy className="h-3.5 w-3.5" />}
+                <span>{copiedSummary ? "Copied" : "WhatsApp"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#9056a2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#a667ba]"
+              >
+                <Printer className="h-3.5 w-3.5" /> Print / Save PDF
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewOpen(false)}
+                className="rounded-lg border border-white/20 p-2 text-white hover:border-[#c792da]"
+                aria-label="Close preview"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className="flex-1 overflow-auto p-4 md:p-8">
+            <div className="mx-auto flex justify-center">
+              <A4InvoiceSheet draft={draft} settings={db.settings} totals={totals} />
+            </div>
+          </div>
         </div>
       )}
     </div>
