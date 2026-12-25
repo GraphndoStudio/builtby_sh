@@ -585,6 +585,25 @@ export function InvoiceStudio({
     });
   }, [db, searchQuery, statusFilter]);
 
+  const handlePrint = useCallback(() => {
+    if (!draft) {
+      window.print();
+      return;
+    }
+    const prevTitle = document.title;
+    const safeNumber = (draft.number || "DRAFT").replace(/[\\/]/g, "-");
+    const safeClient = (draft.clientName || "Client").trim();
+    document.title = `${draft.kind} #${safeNumber} — ${safeClient}`;
+
+    const restore = () => {
+      document.title = prevTitle;
+      window.removeEventListener("afterprint", restore);
+    };
+    window.addEventListener("afterprint", restore);
+    window.print();
+    setTimeout(restore, 1500);
+  }, [draft]);
+
   const handleCopySummary = () => {
     if (!draft || !totals || !db) return;
     const lines = [
@@ -1431,7 +1450,7 @@ export function InvoiceStudio({
           </button>
           <button
             type="button"
-            onClick={() => window.print()}
+            onClick={handlePrint}
             className="flex items-center justify-center rounded-lg border border-[#9056a2]/50 px-3.5 py-2.5 text-xs text-white"
             title="Print / Save PDF"
           >
@@ -1463,7 +1482,7 @@ export function InvoiceStudio({
               </button>
               <button
                 type="button"
-                onClick={() => window.print()}
+                onClick={handlePrint}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-[#9056a2] px-4 py-2 text-xs font-semibold text-white hover:bg-[#a667ba]"
               >
                 <Printer className="h-3.5 w-3.5" /> Print / Save PDF
