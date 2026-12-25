@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -8,7 +7,6 @@ import { useGSAP } from "@gsap/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
 import {
-  ArrowDown,
   ArrowUpRight,
   Award,
   Check,
@@ -28,6 +26,7 @@ import { EASE_OUT_EXPO, GSAP_EASE } from "@/lib/motion-config";
 import { CustomCursor } from "./custom-cursor";
 import { Preloader } from "./preloader";
 import { Navigation } from "./navigation";
+import { ImmersiveHero } from "./immersive-hero";
 import { MediaThumb } from "./media-thumb";
 import { ShowcaseMarquee } from "./showcase-marquee";
 import {
@@ -42,12 +41,6 @@ import {
 } from "./text-effects";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
-
-// Client-only Three.js canvas to avoid SSR/hydration mismatches
-const HeroCanvas = dynamic(
-  () => import("./hero-canvas").then((mod) => mod.HeroCanvas),
-  { ssr: false },
-);
 
 interface PortfolioPageProps {
   content: PortfolioContent;
@@ -426,135 +419,17 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
 
       <main className="relative z-10">
         {/* ============================================================
-            02. HERO — Unforgettable Opening Sequence + Three.js Sculpture
+            02. HERO — Futuristic 5-Layer Immersive Experience
         ============================================================ */}
-        <section
-          id="hero"
-          className="relative flex min-h-screen flex-col justify-between px-5 pb-10 pt-28 md:px-10 md:pb-12 md:pt-32"
-        >
-          {/* Interactive WebGL Sculpture */}
-          <HeroCanvas />
-
-          {/* Subtle warm radial vignette so typography stays razor legible */}
-          <div
-            className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(circle_at_72%_45%,rgba(255,77,28,0.11),transparent_48%),linear-gradient(to_bottom,rgba(6,6,6,0.25),rgba(6,6,6,0.85))]"
-            aria-hidden="true"
-          />
-
-          {/* Top studio metadata bar */}
-          <div className="relative z-10 mx-auto flex w-full max-w-[1480px] flex-wrap items-center justify-between gap-4 font-mono-label text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-[#8C8A84]">
-            <span>Graphic Designer / Creative Developer</span>
-            <div className="flex items-center gap-6">
-              <span className="hidden sm:inline">{content.contact.location}</span>
-              <span className="tabular-nums text-[#F4F1EA]/80">{istTime || "IST"}</span>
-            </div>
-          </div>
-
-          {/* Center Monumental Typography */}
-          <div className="relative z-10 mx-auto my-auto w-full max-w-[1480px] py-10 md:py-16">
-            <h1 className="font-display text-[clamp(3.3rem,11.2vw,10.8rem)] font-medium uppercase leading-[0.87] tracking-[-0.04em] text-[#F4F1EA]">
-              <span className="block overflow-hidden">
-                <motion.span
-                  initial={{ y: "105%" }}
-                  animate={preloaderDone ? { y: "0%" } : { y: "105%" }}
-                  transition={{ duration: 0.9, ease: EASE_OUT_EXPO }}
-                  className="block"
-                >
-                  Designing
-                </motion.span>
-              </span>
-              <span className="block overflow-hidden">
-                <motion.span
-                  initial={{ y: "105%" }}
-                  animate={preloaderDone ? { y: "0%" } : { y: "105%" }}
-                  transition={{
-                    duration: 0.9,
-                    delay: 0.08,
-                    ease: EASE_OUT_EXPO,
-                  }}
-                  className="block font-editorial italic font-normal lowercase tracking-[-0.02em] text-[#FF4D1C] pl-[0.06em]"
-                >
-                  digital
-                </motion.span>
-              </span>
-              <span className="block overflow-hidden">
-                <motion.span
-                  initial={{ y: "105%" }}
-                  animate={preloaderDone ? { y: "0%" } : { y: "105%" }}
-                  transition={{
-                    duration: 0.9,
-                    delay: 0.16,
-                    ease: EASE_OUT_EXPO,
-                  }}
-                  className="block"
-                >
-                  Experiences<span className="text-[#FF4D1C]">.</span>
-                </motion.span>
-              </span>
-            </h1>
-
-            {/* Asymmetric bottom supporting row */}
-            <motion.div
-              initial={{ opacity: 0, y: 24 }}
-              animate={preloaderDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-              transition={{ duration: 0.8, delay: 0.35, ease: EASE_OUT_EXPO }}
-              className="mt-10 md:mt-14 grid gap-8 md:grid-cols-12 md:items-end"
-            >
-              <p className="md:col-span-6 lg:col-span-5 text-base md:text-lg leading-relaxed text-[#C9C5BC]">
-                I&apos;m Sharukh — a designer and creative developer focused on
-                creating distinctive visual identities and meaningful digital
-                experiences.
-              </p>
-
-              <div className="flex flex-wrap items-center gap-4 md:col-span-6 lg:col-span-7 md:justify-end">
-                <MagneticElement>
-                  <button
-                    type="button"
-                    onClick={() => handleNavigate("#selected-works")}
-                    onMouseEnter={() => setCursor("EXPLORE", "pointer")}
-                    onMouseLeave={() => setCursor("", "default")}
-                    className="group relative inline-flex items-center gap-3 bg-[#FF4D1C] px-7 py-4 font-mono-label text-[11px] font-medium uppercase tracking-[0.2em] text-[#060606] transition-colors hover:bg-[#F4F1EA]"
-                  >
-                    <ScrambleText text="Selected Work" />
-                    <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45" />
-                  </button>
-                </MagneticElement>
-
-                <MagneticElement>
-                  <button
-                    type="button"
-                    onClick={() => handleNavigate("#contact")}
-                    onMouseEnter={() => setCursor("HELLO", "pointer")}
-                    onMouseLeave={() => setCursor("", "default")}
-                    className="inline-flex items-center gap-3 border border-[#F4F1EA]/25 bg-[#060606]/40 px-7 py-4 font-mono-label text-[11px] uppercase tracking-[0.2em] text-[#F4F1EA] backdrop-blur-sm transition-colors hover:border-[#FF4D1C] hover:text-[#FF4D1C]"
-                  >
-                    <span>Start a Project</span>
-                  </button>
-                </MagneticElement>
-              </div>
-            </motion.div>
-          </div>
-
-          {/* Bottom Scroll Indicator */}
-          <div className="relative z-10 mx-auto flex w-full max-w-[1480px] items-center justify-between border-t border-[#F4F1EA]/12 pt-5 font-mono-label text-[10px] uppercase tracking-[0.2em] text-[#8C8A84]">
-            <span>{content.hero.locationText || "India · Worldwide"}</span>
-            <button
-              type="button"
-              onClick={() => handleNavigate("#about")}
-              onMouseEnter={() => setCursor("SCROLL", "pointer")}
-              onMouseLeave={() => setCursor("", "default")}
-              className="group flex items-center gap-2 text-[#F4F1EA] hover:text-[#FF4D1C] transition-colors"
-            >
-              <span>Scroll to Explore</span>
-              <motion.span
-                animate={{ y: [0, 4, 0] }}
-                transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-              >
-                <ArrowDown className="h-3.5 w-3.5" />
-              </motion.span>
-            </button>
-          </div>
-        </section>
+        <ImmersiveHero
+          preloaderDone={preloaderDone}
+          portraitUrl={content.hero.portraitUrl || content.about.imageUrl}
+          location={content.contact.location}
+          locationLine={content.hero.locationText || "India · Worldwide"}
+          istTime={istTime}
+          onNavigate={handleNavigate}
+          setCursor={setCursor}
+        />
 
         {/* ============================================================
             03. INTRODUCTION / ABOUT — Asymmetric Editorial Profile
