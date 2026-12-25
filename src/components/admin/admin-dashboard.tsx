@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useState } from "react";
+import Link from "next/link";
 import {
   ArrowDown,
   ArrowUp,
@@ -20,6 +21,7 @@ import {
   Mail,
   Menu,
   Plus,
+  ReceiptText,
   Save,
   Shield,
   Sparkles,
@@ -401,7 +403,19 @@ export function AdminDashboard({ initialContent }: AdminDashboardProps) {
           ))}
         </nav>
 
-        <div className="border-t border-white/[0.08] p-3">
+        <div className="border-t border-white/[0.08] p-3 space-y-1.5">
+          <Link
+            href="/admin/invoices"
+            className="flex w-full items-center justify-between gap-2 rounded-md border border-[#9056a2]/40 bg-[#31122e]/40 px-3 py-2.5 text-sm font-medium text-[#fffbfc] transition-colors hover:border-[#9056a2] hover:bg-[#31122e]"
+          >
+            <span className="flex items-center gap-2.5">
+              <ReceiptText className="h-4 w-4 text-[#c792da]" />
+              <span>Invoice Studio</span>
+            </span>
+            <span className="rounded bg-[#9056a2]/30 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-[#e2c2f0]">
+              Separate ID
+            </span>
+          </Link>
           <button
             type="button"
             onClick={() => void handleLogout()}
