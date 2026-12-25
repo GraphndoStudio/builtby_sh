@@ -203,7 +203,7 @@ async function readBlobCredentials() {
       (a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime(),
     )[0];
 
-    const response = await fetch(latest.url, { cache: "no-store" });
+    const response = await fetch(`${latest.url}?v=${latest.uploadedAt.getTime()}`, { cache: "no-store" });
     if (!response.ok) {
       return null;
     }

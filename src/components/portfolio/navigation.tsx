@@ -34,20 +34,44 @@ export function Navigation({
 }: NavigationProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeHref, setActiveHref] = useState("#hero");
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 48);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
-    if (menuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    const ids = [
+      "hero",
+      "about",
+      "selected-works",
+      "capabilities",
+      "journey",
+      "services",
+      "contact",
+    ];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveHref(`#${entry.target.id}`);
+          }
+        }
+      },
+      { rootMargin: "-40% 0px -50% 0px", threshold: 0 },
+    );
+    ids.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
     return () => {
       document.body.style.overflow = "";
     };
@@ -61,34 +85,33 @@ export function Navigation({
   return (
     <>
       <header
-        className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-          scrolled
-            ? "bg-[#060606]/85 backdrop-blur-md border-b border-[#F4F1EA]/10 py-4"
-            : "bg-transparent py-6"
+        className={`fixed inset-x-0 top-0 z-50 h-16 w-full border-b border-white/[0.08] transition-colors duration-300 ${
+          scrolled ? "bg-[#0A0A0A]/92 backdrop-blur-md" : "bg-[#0A0A0A]/95"
         }`}
       >
-        <div className="mx-auto flex max-w-[1480px] items-center justify-between px-5 md:px-10">
-          {/* Brand Logo */}
+        <div className="mx-auto flex h-full w-full max-w-[1480px] items-center justify-between px-5 md:px-10">
+          {/* Left: Brand mark */}
           <button
             type="button"
             onClick={() => handleNav("#hero")}
             onMouseEnter={() => setCursor("", "pointer")}
             onMouseLeave={() => setCursor("", "default")}
-            className="flex items-center gap-2.5 text-left group"
+            className="group flex items-center gap-2.5 text-left"
           >
-            <span className="h-2 w-2 bg-[#FF4D1C] transition-transform duration-300 group-hover:rotate-45" />
-            <span className="font-display text-sm md:text-base font-medium uppercase tracking-[0.06em] text-[#F4F1EA]">
+            <span className="h-2 w-2 bg-[#FF4D2A] transition-transform duration-300 group-hover:rotate-45" />
+            <span className="font-display text-sm md:text-[15px] font-bold uppercase tracking-[0.06em] text-[#F5F5F5]">
               {brandLabel}
             </span>
           </button>
 
-          {/* Desktop minimal nav */}
+          {/* Center: Minimal inline links on desktop only */}
           <nav
             aria-label="Primary"
-            className="hidden md:flex items-center gap-6 lg:gap-8"
+            className="hidden md:flex items-center gap-7 lg:gap-9"
           >
             {["Work", "About", "Services", "Contact"].map((name) => {
               const target = NAV_LINKS.find((l) => l.label === name)!;
+              const isActive = activeHref === target.href;
               return (
                 <button
                   key={target.href}
@@ -96,7 +119,11 @@ export function Navigation({
                   onClick={() => handleNav(target.href)}
                   onMouseEnter={() => setCursor("", "pointer")}
                   onMouseLeave={() => setCursor("", "default")}
-                  className="editorial-link font-mono-label text-[11px] uppercase tracking-[0.18em] text-[#F4F1EA]/80 hover:text-[#F4F1EA] transition-colors"
+                  className={`editorial-link font-mono-label text-[11px] uppercase tracking-[0.18em] transition-colors ${
+                    isActive
+                      ? "text-[#FF4D2A]"
+                      : "text-[#888888] hover:text-[#F5F5F5]"
+                  }`}
                 >
                   <ScrambleText text={target.label} />
                 </button>
@@ -104,12 +131,12 @@ export function Navigation({
             })}
           </nav>
 
-          {/* Right availability + menu toggle */}
-          <div className="flex items-center gap-4 md:gap-6">
-            <div className="hidden md:flex items-center gap-2 font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#8C8A84]">
+          {/* Right: Availability badge (desktop) / MENU button (mobile only) */}
+          <div className="flex items-center">
+            <div className="hidden md:flex items-center gap-2 font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#888888]">
               <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF4D1C] opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FF4D1C]" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF4D2A] opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FF4D2A]" />
               </span>
               <span>{availabilityText}</span>
             </div>
@@ -117,11 +144,9 @@ export function Navigation({
             <button
               type="button"
               onClick={() => setMenuOpen((prev) => !prev)}
-              onMouseEnter={() => setCursor(menuOpen ? "CLOSE" : "MENU", "pointer")}
-              onMouseLeave={() => setCursor("", "default")}
               aria-expanded={menuOpen}
               aria-label={menuOpen ? "Close menu" : "Open menu"}
-              className="flex items-center gap-2 border border-[#F4F1EA]/20 bg-[#0E0E0E]/60 px-3.5 py-2 font-mono-label text-[11px] uppercase tracking-[0.18em] text-[#F4F1EA] transition-colors hover:border-[#FF4D1C] hover:text-[#FF4D1C]"
+              className="flex md:hidden items-center gap-2 border border-white/[0.14] px-3 py-1.5 font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#F5F5F5] transition-colors hover:border-[#FF4D2A] hover:text-[#FF4D2A]"
             >
               <span>{menuOpen ? "Close" : "Menu"}</span>
               {menuOpen ? (
@@ -134,7 +159,7 @@ export function Navigation({
         </div>
       </header>
 
-      {/* Full-screen editorial menu overlay */}
+      {/* Mobile Full-screen Menu Overlay */}
       <AnimatePresence>
         {menuOpen && (
           <motion.div
@@ -142,50 +167,46 @@ export function Navigation({
             initial={{ clipPath: "inset(0% 0% 100% 0%)" }}
             animate={{ clipPath: "inset(0% 0% 0% 0%)" }}
             exit={{ clipPath: "inset(0% 0% 100% 0%)" }}
-            transition={{ duration: 0.65, ease: EASE_IN_OUT_QUART }}
-            className="fixed inset-0 z-40 flex flex-col justify-between bg-[#080808] px-6 pb-10 pt-28 md:px-14 md:pt-32"
+            transition={{ duration: 0.6, ease: EASE_IN_OUT_QUART }}
+            className="fixed inset-0 z-40 flex flex-col justify-between bg-[#0A0A0A] px-6 pb-10 pt-24 md:hidden"
             role="dialog"
             aria-modal="true"
             aria-label="Site navigation"
           >
-            <div className="mx-auto w-full max-w-[1480px] my-auto">
-              <ul className="divide-y divide-[#F4F1EA]/10 border-y border-[#F4F1EA]/10">
-                {NAV_LINKS.map((item, idx) => (
-                  <li key={item.href} className="overflow-hidden">
-                    <motion.button
-                      type="button"
-                      initial={{ y: "100%", opacity: 0 }}
-                      animate={{ y: "0%", opacity: 1 }}
-                      exit={{ y: "50%", opacity: 0 }}
-                      transition={{
-                        duration: 0.5,
-                        delay: 0.08 + idx * 0.05,
-                        ease: EASE_OUT_EXPO,
-                      }}
-                      onClick={() => handleNav(item.href)}
-                      onMouseEnter={() => setCursor("GO", "pointer")}
-                      onMouseLeave={() => setCursor("", "default")}
-                      className="group flex w-full items-baseline justify-between py-4 md:py-5 text-left transition-colors"
-                    >
-                      <div className="flex items-baseline gap-4 md:gap-8">
-                        <span className="font-mono-label text-xs text-[#FF4D1C]">
-                          {item.index}
-                        </span>
-                        <span className="font-display text-[clamp(2.2rem,6.5vw,5.4rem)] font-medium uppercase leading-none tracking-[-0.03em] text-[#F4F1EA] transition-all duration-300 group-hover:translate-x-3 group-hover:text-[#FF4D1C]">
-                          {item.label}
-                        </span>
-                      </div>
-                      <ArrowUpRight className="h-6 w-6 md:h-8 md:w-8 text-[#8C8A84] transition-all duration-300 group-hover:rotate-45 group-hover:text-[#FF4D1C]" />
-                    </motion.button>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ul className="my-auto divide-y divide-white/[0.08] border-y border-white/[0.08]">
+              {NAV_LINKS.map((item, idx) => (
+                <li key={item.href} className="overflow-hidden">
+                  <motion.button
+                    type="button"
+                    initial={{ y: "100%", opacity: 0 }}
+                    animate={{ y: "0%", opacity: 1 }}
+                    exit={{ y: "40%", opacity: 0 }}
+                    transition={{
+                      duration: 0.45,
+                      delay: 0.05 + idx * 0.04,
+                      ease: EASE_OUT_EXPO,
+                    }}
+                    onClick={() => handleNav(item.href)}
+                    className="group flex w-full items-baseline justify-between py-4 text-left"
+                  >
+                    <div className="flex items-baseline gap-4">
+                      <span className="font-mono-label text-[11px] text-[#FF4D2A]">
+                        {item.index}
+                      </span>
+                      <span className="font-display text-3xl font-medium uppercase leading-none tracking-[-0.03em] text-[#F5F5F5] group-hover:text-[#FF4D2A]">
+                        {item.label}
+                      </span>
+                    </div>
+                    <ArrowUpRight className="h-5 w-5 text-[#888888] group-hover:text-[#FF4D2A]" />
+                  </motion.button>
+                </li>
+              ))}
+            </ul>
 
-            <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-3 md:flex-row md:items-center md:justify-between font-mono-label text-[11px] uppercase tracking-[0.18em] text-[#8C8A84]">
-              <span>{email}</span>
-              <span>{location}</span>
-              <span className="text-[#FF4D1C]">{availabilityText}</span>
+            <div className="space-y-1.5 font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#888888]">
+              <p>{email}</p>
+              <p>{location}</p>
+              <p className="text-[#FF4D2A]">{availabilityText}</p>
             </div>
           </motion.div>
         )}

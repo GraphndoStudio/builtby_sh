@@ -1,8 +1,33 @@
 "use client";
 
-import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
-import type { MediaKind, PortfolioContent } from "@/types/portfolio";
+import { FormEvent, useCallback, useState } from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpRight,
+  Award,
+  BarChart3,
+  Briefcase,
+  Check,
+  Code2,
+  FolderKanban,
+  GraduationCap,
+  LayoutTemplate,
+  Loader2,
+  LogOut,
+  Mail,
+  Menu,
+  Plus,
+  Save,
+  Shield,
+  Sparkles,
+  Trash2,
+  User,
+  Wrench,
+  X,
+} from "lucide-react";
+import type { PortfolioContent } from "@/types/portfolio";
+import { DropzoneMediaField } from "./dropzone-media-field";
 
 interface AdminDashboardProps {
   initialContent: PortfolioContent;
@@ -10,277 +35,153 @@ interface AdminDashboardProps {
 
 type SectionId =
   | "brand"
-  | "loading"
   | "hero"
   | "about"
+  | "featured"
   | "experience"
   | "education"
-  | "featured"
   | "services"
   | "toolbox"
-  | "why"
   | "numbers"
   | "contact"
   | "footer"
   | "settings";
 
-interface SidebarCategory {
-  title: string;
-  items: Array<{
-    id: SectionId;
-    label: string;
-    icon: string;
-    description: string;
-  }>;
-}
-
-const sidebarCategories: SidebarCategory[] = [
-  {
-    title: "Identity & Header",
-    items: [
-      { id: "brand", label: "Brand & Navigation", icon: "💎", description: "Logo, tagline & menu links" },
-      { id: "loading", label: "Loading Screen", icon: "⏳", description: "Name & splash text" },
-      { id: "hero", label: "Hero Section", icon: "🚀", description: "Headline, roles & mockup media" },
-    ],
-  },
-  {
-    title: "Story & Profile",
-    items: [
-      { id: "about", label: "About Me", icon: "👤", description: "Bio, story & main portrait" },
-      { id: "experience", label: "Experience Timeline", icon: "💼", description: "Roles, history & galleries" },
-      { id: "education", label: "Education & Credentials", icon: "🎓", description: "Degrees, training & certifications" },
-      { id: "why", label: "Why Work With Me", icon: "⭐", description: "Core values & strengths" },
-    ],
-  },
-  {
-    title: "Showcase & Skills",
-    items: [
-      { id: "featured", label: "Featured Works", icon: "🎨", description: "Case studies & projects" },
-      { id: "services", label: "Services", icon: "🛠️", description: "Offerings & capabilities" },
-      { id: "toolbox", label: "Toolbox & Tech", icon: "⚡", description: "Design & dev stack" },
-      { id: "numbers", label: "Stats & Numbers", icon: "📊", description: "Impact counters" },
-    ],
-  },
-  {
-    title: "Contact & Footer",
-    items: [
-      { id: "contact", label: "Contact & Social", icon: "📬", description: "Email, phone & social handles" },
-      { id: "footer", label: "Footer", icon: "📄", description: "Copyright & bottom text" },
-    ],
-  },
-  {
-    title: "Admin Account",
-    items: [
-      { id: "settings", label: "Security & Settings", icon: "🔒", description: "Credentials & account email" },
-    ],
-  },
+const SECTIONS: Array<{
+  id: SectionId;
+  label: string;
+  desc: string;
+  icon: typeof LayoutTemplate;
+  group: string;
+}> = [
+  { id: "brand", label: "Brand & Navigation", desc: "Logo, tagline & top links", icon: LayoutTemplate, group: "Identity" },
+  { id: "hero", label: "Hero & Archive", desc: "Headline, availability & marquee media", icon: Sparkles, group: "Identity" },
+  { id: "about", label: "About & Portrait", desc: "Bio, pillars & profile photo", icon: User, group: "Profile" },
+  { id: "experience", label: "Experience & Galleries", desc: "Work history & image archives", icon: Briefcase, group: "Profile" },
+  { id: "education", label: "Education & Certs", desc: "Degrees & certificates", icon: GraduationCap, group: "Profile" },
+  { id: "featured", label: "Featured Works", desc: "Case studies, links & screenshots", icon: FolderKanban, group: "Showcase" },
+  { id: "toolbox", label: "Skills & Disciplines", desc: "Design, dev & creative tech tags", icon: Code2, group: "Showcase" },
+  { id: "services", label: "Services", desc: "Offerings & descriptions", icon: Wrench, group: "Showcase" },
+  { id: "numbers", label: "Stats & Numbers", desc: "Counters & impact metrics", icon: BarChart3, group: "Showcase" },
+  { id: "contact", label: "Contact & Socials", desc: "Email, phone & social URLs", icon: Mail, group: "Footer" },
+  { id: "footer", label: "Footer", desc: "Bottom credit lines", icon: LayoutTemplate, group: "Footer" },
+  { id: "settings", label: "Security & Account", desc: "Password, email & sign out", icon: Shield, group: "Account" },
 ];
 
-/* Reusable Media Preview Card with Live Upload */
-function MediaField({
+const GROUPS = ["Identity", "Profile", "Showcase", "Footer", "Account"];
+
+function Field({
   label,
-  url,
-  mediaKind = "image",
-  helperText,
-  onUrlChange,
-  onKindChange,
-  onUpload,
-  isUploading,
+  hint,
+  value,
+  onChange,
+  placeholder,
+  multiline = false,
+  rows = 3,
 }: {
   label: string;
-  url: string;
-  mediaKind?: MediaKind;
-  helperText?: string;
-  onUrlChange: (url: string) => void;
-  onKindChange?: (kind: MediaKind) => void;
-  onUpload: (file: File) => Promise<void>;
-  isUploading: boolean;
+  hint?: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  multiline?: boolean;
+  rows?: number;
 }) {
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [previewError, setPreviewError] = useState(false);
-
-  useEffect(() => {
-    setPreviewError(false);
-  }, [url]);
-
   return (
-    <div className="space-y-2 rounded-2xl border border-white/10 bg-black/40 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <label className="text-xs font-semibold uppercase tracking-wider text-brand-text">
-            {label}
-          </label>
-          {helperText ? <p className="text-xs text-brand-muted">{helperText}</p> : null}
-        </div>
-        {onKindChange ? (
-          <div className="flex items-center gap-1 rounded-lg border border-white/10 bg-black/60 p-1 text-xs">
-            <button
-              type="button"
-              onClick={() => onKindChange("image")}
-              className={`rounded px-2 py-0.5 transition ${
-                mediaKind === "image"
-                  ? "bg-brand-accent text-black font-semibold"
-                  : "text-brand-muted hover:text-white"
-              }`}
-            >
-              Image
-            </button>
-            <button
-              type="button"
-              onClick={() => onKindChange("video")}
-              className={`rounded px-2 py-0.5 transition ${
-                mediaKind === "video"
-                  ? "bg-brand-accent text-black font-semibold"
-                  : "text-brand-muted hover:text-white"
-              }`}
-            >
-              Video
-            </button>
-          </div>
-        ) : null}
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-[1fr_auto]">
+    <div className="space-y-1.5">
+      <label className="block text-xs font-semibold uppercase tracking-[0.12em] text-[#D4D4D4]">
+        {label}
+      </label>
+      {hint && <p className="text-xs text-[#888888]">{hint}</p>}
+      {multiline ? (
+        <textarea
+          rows={rows}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className="w-full rounded-md border border-white/12 bg-[#0A0A0A] px-3.5 py-2.5 text-sm leading-relaxed text-[#F5F5F5] placeholder-[#555555] focus:border-[#FF4D2A] focus:outline-none"
+        />
+      ) : (
         <input
           type="text"
-          value={url}
-          onChange={(e) => onUrlChange(e.target.value)}
-          placeholder="Paste media URL or upload file below..."
-          className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 transition focus:border-brand-accent focus:outline-none"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          className="w-full rounded-md border border-white/12 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-[#F5F5F5] placeholder-[#555555] focus:border-[#FF4D2A] focus:outline-none"
         />
-        <div className="flex items-center gap-2">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept={mediaKind === "video" ? "video/*" : "image/*,video/*"}
-            className="hidden"
-            onChange={async (e) => {
-              const file = e.target.files?.[0];
-              if (file) {
-                await onUpload(file);
-                e.target.value = "";
-              }
-            }}
-          />
-          <button
-            type="button"
-            disabled={isUploading}
-            onClick={() => fileInputRef.current?.click()}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-brand-accent/40 bg-brand-accent/10 px-4 py-2.5 text-xs font-semibold text-brand-accent transition hover:bg-brand-accent/20 disabled:opacity-50"
-          >
-            {isUploading ? (
-              <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-brand-accent border-t-transparent" />
-            ) : (
-              <span>↑ Upload</span>
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* Live Preview Box */}
-      {url ? (
-        <div className="relative mt-2 overflow-hidden rounded-xl border border-white/10 bg-zinc-950">
-          {mediaKind === "video" ? (
-            <video
-              src={url}
-              controls
-              className="max-h-56 w-full object-contain"
-              onError={() => setPreviewError(true)}
-            />
-          ) : !previewError ? (
-            <div className="relative h-44 w-full">
-              <Image
-                src={url}
-                alt="Preview"
-                fill
-                sizes="(max-width: 768px) 100vw, 400px"
-                className="object-contain"
-                onError={() => setPreviewError(true)}
-              />
-            </div>
-          ) : (
-            <div className="flex h-32 items-center justify-center p-3 text-center text-xs text-red-400">
-              Could not load image preview. Check that the URL is valid.
-            </div>
-          )}
-          <div className="flex items-center justify-between border-t border-white/5 bg-black/60 px-3 py-1.5 text-[11px] text-brand-muted">
-            <span className="truncate max-w-[80%]">{url}</span>
-            <button
-              type="button"
-              onClick={() => onUrlChange("")}
-              className="text-red-400 hover:underline"
-            >
-              Clear
-            </button>
-          </div>
-        </div>
-      ) : null}
+      )}
     </div>
   );
 }
 
-/* Tag Editor for Tools/Skills */
-function TagListEditor({
-  title,
-  tags,
+function ChipEditor({
+  label,
+  hint,
+  items,
   onChange,
 }: {
-  title: string;
-  tags: string[];
-  onChange: (tags: string[]) => void;
+  label: string;
+  hint?: string;
+  items: string[];
+  onChange: (next: string[]) => void;
 }) {
-  const [inputVal, setInputVal] = useState("");
+  const [draft, setDraft] = useState("");
 
-  const addTag = () => {
-    const trimmed = inputVal.trim();
-    if (trimmed && !tags.includes(trimmed)) {
-      onChange([...tags, trimmed]);
-      setInputVal("");
+  const add = () => {
+    const clean = draft.trim();
+    if (!clean) return;
+    if (!items.includes(clean)) {
+      onChange([...items, clean]);
     }
+    setDraft("");
   };
 
   return (
-    <div className="space-y-2 rounded-xl border border-white/10 bg-black/30 p-3.5">
-      <label className="text-xs font-semibold uppercase tracking-wider text-brand-muted">
-        {title}
-      </label>
+    <div className="space-y-3 rounded-lg border border-white/[0.08] bg-[#111111] p-5">
+      <div>
+        <h3 className="text-sm font-semibold text-[#F5F5F5]">{label}</h3>
+        {hint && <p className="text-xs text-[#888888]">{hint}</p>}
+      </div>
+
       <div className="flex flex-wrap gap-2">
-        {tags.map((tag, index) => (
+        {items.map((item, idx) => (
           <span
-            key={`${tag}-${index}`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-brand-accent/30 bg-brand-accent/10 px-3 py-1 text-xs text-brand-text"
+            key={`${item}-${idx}`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#FF4D2A]/50 bg-[#FF4D2A]/15 px-3 py-1 font-mono text-xs text-[#F5F5F5]"
           >
-            {tag}
+            <span>{item}</span>
             <button
               type="button"
-              onClick={() => onChange(tags.filter((_, i) => i !== index))}
-              className="text-brand-muted hover:text-red-400 font-bold"
+              onClick={() => onChange(items.filter((_, i) => i !== idx))}
+              aria-label={`Remove ${item}`}
+              className="text-[#FF4D2A] hover:text-white"
             >
-              ✕
+              <X className="h-3 w-3" />
             </button>
           </span>
         ))}
       </div>
-      <div className="flex gap-2 pt-1">
+
+      <div className="flex gap-2">
         <input
           type="text"
-          value={inputVal}
-          onChange={(e) => setInputVal(e.target.value)}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
-              addTag();
+              add();
             }
           }}
-          placeholder="Type tool name and press Enter..."
-          className="flex-1 rounded-lg border border-white/10 bg-black/50 px-3 py-1.5 text-xs text-white placeholder-zinc-500 focus:border-brand-accent focus:outline-none"
+          placeholder="Type a skill or tool and press Enter..."
+          className="flex-1 rounded-md border border-white/12 bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] placeholder-[#666666] focus:border-[#FF4D2A] focus:outline-none"
         />
         <button
           type="button"
-          onClick={addTag}
-          className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-medium text-white hover:bg-white/10"
+          onClick={add}
+          className="inline-flex items-center gap-1.5 rounded-md bg-[#FF4D2A] px-3.5 py-2 text-xs font-semibold text-[#0A0A0A] hover:bg-[#F5F5F5]"
         >
-          Add
+          <Plus className="h-3.5 w-3.5" /> Add
         </button>
       </div>
     </div>
@@ -289,2785 +190,1528 @@ function TagListEditor({
 
 export function AdminDashboard({ initialContent }: AdminDashboardProps) {
   const [content, setContent] = useState<PortfolioContent>(initialContent);
-  const [activeSection, setActiveSection] = useState<SectionId>("brand");
-  const [isDirty, setIsDirty] = useState(false);
+  const [activeSection, setActiveSection] = useState<SectionId>("featured");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [dirty, setDirty] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [statusNotification, setStatusNotification] = useState<{
-    type: "success" | "error" | "info";
-    message: string;
-  } | null>(null);
+  const [toast, setToast] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [uploadingKey, setUploadingKey] = useState<string | null>(null);
 
-  // Expanded card tracking
-  const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({
-    "work-0": true,
-    "exp-0": true,
-    "mockup-0": true,
-  });
-
-  // Settings states
-  const [accountEmail, setAccountEmail] = useState("");
-  const [emailLocked, setEmailLocked] = useState(true);
-  const [otpConfigured, setOtpConfigured] = useState(false);
+  // Account settings state
   const [currentPassword, setCurrentPassword] = useState("");
-  const [newLoginPassword, setNewLoginPassword] = useState("");
-  const [confirmNewLoginPassword, setConfirmNewLoginPassword] = useState("");
-  const [passwordState, setPasswordState] = useState("");
-  const [emailChangeCurrentPassword, setEmailChangeCurrentPassword] = useState("");
-  const [pendingNewEmail, setPendingNewEmail] = useState("");
-  const [emailOtpCode, setEmailOtpCode] = useState("");
-  const [emailChangeState, setEmailChangeState] = useState("");
-  const [uploadingField, setUploadingField] = useState<string | null>(null);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordMsg, setPasswordMsg] = useState("");
 
-  // Auto-dismiss notifications after 4 seconds
-  useEffect(() => {
-    if (statusNotification) {
-      const t = setTimeout(() => setStatusNotification(null), 4000);
-      return () => clearTimeout(t);
-    }
-  }, [statusNotification]);
+  const [emailPassword, setEmailPassword] = useState("");
+  const [nextEmail, setNextEmail] = useState("");
+  const [emailOtp, setEmailOtp] = useState("");
+  const [emailMsg, setEmailMsg] = useState("");
 
-  // Load account settings
-  useEffect(() => {
-    let active = true;
-    async function loadSettings() {
-      try {
-        const response = await fetch("/api/admin/settings/credentials", {
-          cache: "no-store",
-        });
-        if (!response.ok) return;
-
-        const data = (await response.json()) as {
-          email?: string;
-          emailLocked?: boolean;
-          otpConfigured?: boolean;
-        };
-        if (!active) return;
-
-        setAccountEmail(data.email ?? "");
-        setEmailLocked(data.emailLocked ?? true);
-        setOtpConfigured(Boolean(data.otpConfigured));
-      } catch {
-        // Ignored
-      }
-    }
-
-    void loadSettings();
-    return () => {
-      active = false;
-    };
+  const showToast = useCallback((type: "ok" | "err", text: string) => {
+    setToast({ type, text });
+    setTimeout(() => {
+      setToast((prev) => (prev?.text === text ? null : prev));
+    }, 3500);
   }, []);
 
-  // Keyboard shortcut Ctrl+S or Cmd+S to save
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key === "s") {
-        event.preventDefault();
-        void saveContent();
+  const update = useCallback((updater: (prev: PortfolioContent) => PortfolioContent) => {
+    setContent((prev) => updater(prev));
+    setDirty(true);
+  }, []);
+
+  const uploadFile = useCallback(
+    async (key: string, file: File) => {
+      setUploadingKey(key);
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+        const res = await fetch("/api/admin/upload", {
+          method: "POST",
+          body: formData,
+        });
+        const data = (await res.json()) as {
+          url?: string;
+          kind?: "image" | "video";
+          message?: string;
+        };
+        if (!res.ok || !data.url) {
+          throw new Error(data.message ?? "Upload failed.");
+        }
+        showToast("ok", "Uploaded! Remember to click Save Changes.");
+        return { url: data.url, kind: data.kind ?? "image" };
+      } finally {
+        setUploadingKey(null);
       }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [content]);
+    },
+    [showToast],
+  );
 
-  function editContent(mutator: (draft: PortfolioContent) => void) {
-    const next = structuredClone(content);
-    mutator(next);
-    setContent(next);
-    setIsDirty(true);
-  }
-
-  function toggleCard(cardKey: string) {
-    setExpandedCards((prev) => ({
-      ...prev,
-      [cardKey]: !prev[cardKey],
-    }));
-  }
-
-  async function uploadMedia(file: File): Promise<{ url: string; kind: MediaKind }> {
-    const formData = new FormData();
-    formData.append("file", file);
-
-    const response = await fetch("/api/admin/upload", {
-      method: "POST",
-      body: formData,
-    });
-
-    const data = (await response.json()) as {
-      url?: string;
-      kind?: MediaKind;
-      message?: string;
-    };
-
-    if (!response.ok || !data.url) {
-      throw new Error(data.message ?? "Upload failed");
-    }
-
-    return {
-      url: data.url,
-      kind: data.kind ?? (file.type.startsWith("video/") ? "video" : "image"),
-    };
-  }
-
-  async function handleMediaUpload(
-    file: File,
-    fieldKey: string,
-    onSuccess: (url: string, kind: MediaKind) => void,
-  ) {
-    setUploadingField(fieldKey);
-    try {
-      const { url, kind } = await uploadMedia(file);
-      onSuccess(url, kind);
-      setStatusNotification({
-        type: "success",
-        message: "File uploaded successfully!",
-      });
-      setIsDirty(true);
-    } catch (err) {
-      setStatusNotification({
-        type: "error",
-        message: err instanceof Error ? err.message : "Upload failed",
-      });
-    } finally {
-      setUploadingField(null);
-    }
-  }
-
-  async function saveContent() {
+  const saveChanges = async () => {
     setIsSaving(true);
     try {
-      const response = await fetch("/api/admin/content", {
+      const res = await fetch("/api/admin/content", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(content),
       });
-
-      const data = (await response.json()) as {
-        message?: string;
-        content?: PortfolioContent;
-      };
-
-      if (!response.ok) {
-        setStatusNotification({
-          type: "error",
-          message: data.message ?? "Failed to save changes.",
-        });
+      const data = (await res.json()) as { message?: string; content?: PortfolioContent };
+      if (!res.ok) {
+        showToast("err", data.message ?? "Failed to save changes.");
         return;
       }
-
-      if (data.content) {
-        setContent(data.content);
-      }
-      setIsDirty(false);
-      setStatusNotification({
-        type: "success",
-        message: "All changes saved successfully! Live site updated.",
-      });
-    } catch (err) {
-      setStatusNotification({
-        type: "error",
-        message: err instanceof Error ? err.message : "Save failed.",
-      });
+      if (data.content) setContent(data.content);
+      setDirty(false);
+      showToast("ok", "All changes saved and live on your website!");
+    } catch {
+      showToast("err", "Network error while saving.");
     } finally {
       setIsSaving(false);
     }
-  }
+  };
 
-  async function logout() {
-    await fetch("/api/admin/logout", { method: "POST" });
-    window.location.href = "/admin/login";
-  }
-
-  async function resetCredentials(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setPasswordState("Updating password...");
-
-    const response = await fetch("/api/admin/settings/credentials", {
+  const handlePasswordSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setPasswordMsg("Updating password...");
+    const res = await fetch("/api/admin/settings/credentials", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         currentPassword,
-        password: newLoginPassword,
-        confirmPassword: confirmNewLoginPassword,
+        password: newPassword,
+        confirmPassword,
       }),
     });
-
-    const data = (await response.json()) as { message?: string };
-    if (!response.ok) {
-      setPasswordState(data.message ?? "Could not update password.");
-      return;
+    const data = (await res.json()) as { message?: string };
+    setPasswordMsg(data.message ?? (res.ok ? "Password updated!" : "Failed."));
+    if (res.ok) {
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
     }
+  };
 
-    setCurrentPassword("");
-    setNewLoginPassword("");
-    setConfirmNewLoginPassword("");
-    setPasswordState(data.message ?? "Password updated successfully!");
-  }
-
-  async function changeEmailWithOtp(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setEmailChangeState("Processing email change...");
-
-    const response = await fetch("/api/admin/settings/email", {
+  const handleEmailSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setEmailMsg("Updating email...");
+    const res = await fetch("/api/admin/settings/email", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        currentPassword: emailChangeCurrentPassword,
-        nextEmail: pendingNewEmail,
-        otpCode: emailOtpCode,
+        currentPassword: emailPassword,
+        nextEmail,
+        otpCode: emailOtp,
       }),
     });
-
-    const data = (await response.json()) as { message?: string };
-    if (!response.ok) {
-      setEmailChangeState(data.message ?? "Could not change email.");
-      return;
+    const data = (await res.json()) as { message?: string };
+    setEmailMsg(data.message ?? (res.ok ? "Email updated!" : "Failed."));
+    if (res.ok) {
+      setEmailPassword("");
+      setNextEmail("");
+      setEmailOtp("");
     }
+  };
 
-    setAccountEmail(pendingNewEmail.trim().toLowerCase());
-    setEmailChangeCurrentPassword("");
-    setPendingNewEmail("");
-    setEmailOtpCode("");
-    setEmailChangeState(data.message ?? "Admin email updated successfully.");
-  }
+  const handleLogout = async () => {
+    await fetch("/api/admin/logout", { method: "POST" });
+    window.location.href = "/admin/login";
+  };
 
-  const activeSectionInfo = useMemo(() => {
-    for (const cat of sidebarCategories) {
-      const match = cat.items.find((i) => i.id === activeSection);
-      if (match) return match;
-    }
-    return { id: activeSection, label: "Editor", icon: "✏️", description: "" };
-  }, [activeSection]);
+  const moveItem = <T,>(arr: T[], idx: number, dir: -1 | 1): T[] => {
+    const nextIdx = idx + dir;
+    if (nextIdx < 0 || nextIdx >= arr.length) return arr;
+    const copy = [...arr];
+    [copy[idx], copy[nextIdx]] = [copy[nextIdx], copy[idx]];
+    return copy;
+  };
 
-  const fieldClass =
-    "w-full rounded-xl border border-white/10 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder-zinc-500 transition focus:border-brand-accent focus:outline-none focus:ring-1 focus:ring-brand-accent";
+  const currentMeta = SECTIONS.find((s) => s.id === activeSection)!;
 
   return (
-    <div className="min-h-screen bg-[#070709] text-brand-text">
-      {/* Top Header Bar */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0c0d12]/90 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-accent text-black font-bold text-base shadow-[0_0_20px_rgba(42,250,223,0.3)]">
-              SH
-            </div>
+    <div className="min-h-screen bg-[#0A0A0A] text-[#F5F5F5] flex">
+      {/* Sidebar (desktop fixed, mobile drawer) */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-40 w-72 shrink-0 flex-col border-r border-white/[0.08] bg-[#0D0D0D] transition-transform duration-300 lg:static lg:flex lg:translate-x-0 ${
+          mobileMenuOpen ? "flex translate-x-0" : "hidden -translate-x-full"
+        }`}
+      >
+        <div className="flex h-16 items-center justify-between border-b border-white/[0.08] px-5">
+          <div className="flex items-center gap-2.5">
+            <span className="h-2.5 w-2.5 bg-[#FF4D2A]" />
             <div>
-              <div className="flex items-center gap-2">
-                <span className="font-display text-sm font-semibold tracking-wide text-white">
-                  PORTFOLIO ADMIN
-                </span>
-                <span className="rounded-full bg-brand-accent/15 px-2 py-0.5 text-[10px] font-medium text-brand-accent">
-                  v2.0
-                </span>
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.18em]">
+                BUILTBYSH
+              </p>
+              <p className="text-[10px] uppercase tracking-[0.14em] text-[#888888]">
+                Content Studio
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(false)}
+            className="lg:hidden text-[#888888] hover:text-white"
+            aria-label="Close sidebar"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
+          {GROUPS.map((group) => (
+            <div key={group}>
+              <p className="mb-1.5 px-3 font-mono text-[10px] uppercase tracking-[0.2em] text-[#666666]">
+                {group}
+              </p>
+              <div className="space-y-0.5">
+                {SECTIONS.filter((s) => s.group === group).map((sec) => {
+                  const Icon = sec.icon;
+                  const active = sec.id === activeSection;
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      onClick={() => {
+                        setActiveSection(sec.id);
+                        setMobileMenuOpen(false);
+                      }}
+                      className={`flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left text-sm transition-colors ${
+                        active
+                          ? "bg-[#FF4D2A] text-[#0A0A0A] font-semibold"
+                          : "text-[#B5B5B5] hover:bg-white/[0.05] hover:text-[#F5F5F5]"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{sec.label}</span>
+                    </button>
+                  );
+                })}
               </div>
-              <p className="text-xs text-brand-muted hidden sm:block">
-                Editing: <span className="text-brand-text font-medium">{activeSectionInfo.label}</span>
+            </div>
+          ))}
+        </nav>
+
+        <div className="border-t border-white/[0.08] p-3">
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            className="flex w-full items-center gap-2.5 rounded-md px-3 py-2.5 text-sm text-[#888888] transition-colors hover:bg-red-500/10 hover:text-red-400"
+          >
+            <LogOut className="h-4 w-4" />
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Sticky Top Action Bar */}
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-white/[0.08] bg-[#0A0A0A]/92 px-4 backdrop-blur-md md:px-8">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              className="lg:hidden rounded-md border border-white/15 p-2 text-[#F5F5F5]"
+              aria-label="Open menu"
+            >
+              <Menu className="h-4 w-4" />
+            </button>
+            <div className="min-w-0">
+              <h1 className="truncate text-base font-semibold text-[#F5F5F5] md:text-lg">
+                {currentMeta.label}
+              </h1>
+              <p className="hidden truncate text-xs text-[#888888] sm:block">
+                {currentMeta.desc}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 shrink-0">
+            {dirty && (
+              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-[#FF4D2A]/40 bg-[#FF4D2A]/10 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-[#FF4D2A]">
+                Unsaved
+              </span>
+            )}
             <a
               href="/"
               target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3.5 py-1.5 text-xs text-zinc-300 transition hover:bg-white/10 hover:text-white"
+              rel="noreferrer"
+              className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-white/15 px-3 py-2 text-xs font-medium text-[#D4D4D4] hover:border-white/40 hover:text-white"
             >
-              <span>↗</span>
-              <span className="hidden sm:inline">View Live Site</span>
+              <span>View Site</span>
+              <ArrowUpRight className="h-3.5 w-3.5" />
             </a>
-
             <button
               type="button"
-              onClick={saveContent}
+              onClick={() => void saveChanges()}
               disabled={isSaving}
-              className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold shadow-md transition ${
-                isDirty
-                  ? "bg-gradient-accent text-black shadow-[0_0_22px_rgba(42,250,223,0.4)] hover:brightness-110"
-                  : "bg-white/10 text-zinc-300 hover:bg-white/15"
-              }`}
+              className="inline-flex items-center gap-2 rounded-md bg-[#FF4D2A] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#0A0A0A] transition-colors hover:bg-[#F5F5F5] disabled:opacity-60"
             >
               {isSaving ? (
-                <>
-                  <span className="h-3 w-3 animate-spin rounded-full border-2 border-black border-t-transparent" />
-                  Saving...
-                </>
-              ) : isDirty ? (
-                <>
-                  <span className="h-2 w-2 rounded-full bg-black animate-pulse" />
-                  Save Changes (Ctrl+S)
-                </>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <>
-                  <span className="text-brand-accent">✓</span>
-                  Saved
-                </>
+                <Save className="h-3.5 w-3.5" />
               )}
-            </button>
-
-            <button
-              type="button"
-              onClick={logout}
-              title="Sign out of admin"
-              className="rounded-full border border-white/10 p-2 text-xs text-zinc-400 transition hover:border-red-400/40 hover:text-red-400"
-            >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-              </svg>
+              <span>{isSaving ? "Saving..." : "Save Changes"}</span>
             </button>
           </div>
-        </div>
-      </header>
+        </header>
 
-      {/* Status Banner */}
-      {statusNotification ? (
-        <div
-          className={`fixed bottom-6 right-6 z-50 flex items-center gap-3 rounded-2xl border px-4 py-3 text-xs shadow-2xl backdrop-blur-xl transition-all ${
-            statusNotification.type === "success"
-              ? "border-brand-accent/40 bg-zinc-900/95 text-brand-accent"
-              : statusNotification.type === "error"
-              ? "border-red-500/40 bg-zinc-900/95 text-red-400"
-              : "border-white/20 bg-zinc-900/95 text-white"
-          }`}
-        >
-          <span>
-            {statusNotification.type === "success" ? "✓" : statusNotification.type === "error" ? "⚠️" : "ℹ"}
-          </span>
-          <span className="font-medium text-white">{statusNotification.message}</span>
-          <button
-            type="button"
-            onClick={() => setStatusNotification(null)}
-            className="ml-2 text-zinc-400 hover:text-white"
-          >
-            ✕
-          </button>
-        </div>
-      ) : null}
-
-      {/* Floating Save Bar when dirty */}
-      {isDirty ? (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 flex items-center gap-4 rounded-full border border-brand-accent/40 bg-black/90 px-5 py-2.5 shadow-[0_10px_35px_rgba(0,0,0,0.8)] backdrop-blur-xl">
-          <div className="flex items-center gap-2">
-            <span className="h-2 w-2 rounded-full bg-amber-400 animate-ping" />
-            <span className="text-xs text-zinc-200">Unsaved edits</span>
+        {/* Feedback Toast */}
+        {toast && (
+          <div className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-lg border px-4 py-3 text-sm font-medium shadow-2xl transition-all bg-[#141414] border-[#FF4D2A]/60 text-[#F5F5F5]">
+            {toast.type === "ok" ? (
+              <Check className="h-4 w-4 text-[#FF4D2A]" />
+            ) : (
+              <X className="h-4 w-4 text-red-400" />
+            )}
+            <span>{toast.text}</span>
           </div>
-          <button
-            type="button"
-            onClick={saveContent}
-            disabled={isSaving}
-            className="rounded-full bg-gradient-accent px-4 py-1.5 text-xs font-semibold text-black transition hover:brightness-110"
-          >
-            {isSaving ? "Saving..." : "Save Now"}
-          </button>
-        </div>
-      ) : null}
+        )}
 
-      {/* Main Workspace Layout */}
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        <div className="grid gap-6 lg:grid-cols-[280px_1fr]">
-          {/* Navigation Sidebar */}
-          <aside className="space-y-6">
-            <div className="rounded-3xl border border-white/10 bg-[#111218]/80 p-3 backdrop-blur-xl lg:sticky lg:top-20">
-              <div className="space-y-5">
-                {sidebarCategories.map((category) => (
-                  <div key={category.title} className="space-y-1">
-                    <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500">
-                      {category.title}
+        {/* Section Body */}
+        <main className="mx-auto w-full max-w-5xl flex-1 space-y-6 p-4 md:p-8">
+          {/* BRAND & NAV */}
+          {activeSection === "brand" && (
+            <div className="space-y-5 rounded-lg border border-white/[0.08] bg-[#111111] p-6">
+              <div className="grid gap-4 md:grid-cols-2">
+                <Field
+                  label="Brand Name"
+                  value={content.brand.name}
+                  onChange={(v) => update((p) => ({ ...p, brand: { ...p.brand, name: v } }))}
+                />
+                <Field
+                  label="Tagline"
+                  value={content.brand.tagline}
+                  onChange={(v) => update((p) => ({ ...p, brand: { ...p.brand, tagline: v } }))}
+                />
+                <Field
+                  label="Loading Screen Name"
+                  value={content.loading.displayName}
+                  onChange={(v) => update((p) => ({ ...p, loading: { ...p.loading, displayName: v } }))}
+                />
+                <Field
+                  label="Loading Status Text"
+                  value={content.loading.statusText}
+                  onChange={(v) => update((p) => ({ ...p, loading: { ...p.loading, statusText: v } }))}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* HERO & ARCHIVE MARQUEE */}
+          {activeSection === "hero" && (
+            <div className="space-y-6">
+              <div className="grid gap-4 rounded-lg border border-white/[0.08] bg-[#111111] p-6 md:grid-cols-2">
+                <Field
+                  label="Display Name"
+                  value={content.hero.displayName}
+                  onChange={(v) => update((p) => ({ ...p, hero: { ...p.hero, displayName: v } }))}
+                />
+                <Field
+                  label="Availability Badge"
+                  value={content.hero.availabilityText ?? ""}
+                  onChange={(v) => update((p) => ({ ...p, hero: { ...p.hero, availabilityText: v } }))}
+                />
+                <Field
+                  label="Primary Role"
+                  value={content.hero.rolePrimary}
+                  onChange={(v) => update((p) => ({ ...p, hero: { ...p.hero, rolePrimary: v } }))}
+                />
+                <Field
+                  label="Secondary Role"
+                  value={content.hero.roleSecondary}
+                  onChange={(v) => update((p) => ({ ...p, hero: { ...p.hero, roleSecondary: v } }))}
+                />
+                <Field
+                  label="Location Metadata"
+                  value={content.hero.locationText ?? ""}
+                  onChange={(v) => update((p) => ({ ...p, hero: { ...p.hero, locationText: v } }))}
+                />
+                <Field
+                  label="Primary CTA Label"
+                  value={content.hero.primaryCtaLabel}
+                  onChange={(v) => update((p) => ({ ...p, hero: { ...p.hero, primaryCtaLabel: v } }))}
+                />
+                <div className="md:col-span-2">
+                  <Field
+                    label="Subheadline / Bio"
+                    multiline
+                    rows={2}
+                    value={content.hero.subheadline}
+                    onChange={(v) => update((p) => ({ ...p, hero: { ...p.hero, subheadline: v } }))}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-4 rounded-lg border border-white/[0.08] bg-[#111111] p-6">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-sm font-semibold text-[#F5F5F5]">
+                      Visual Archive Marquee Images ({content.hero.mockupMedia.length})
+                    </h2>
+                    <p className="text-xs text-[#888888]">
+                      Drag &amp; drop designs displayed in the bottom showcase marquee.
                     </p>
-                    {category.items.map((item) => {
-                      const isActive = activeSection === item.id;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => setActiveSection(item.id)}
-                          className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition ${
-                            isActive
-                              ? "border border-brand-accent/30 bg-brand-accent/15 text-brand-accent shadow-[0_0_20px_rgba(42,250,223,0.15)]"
-                              : "text-zinc-300 hover:bg-white/5 hover:text-white"
-                          }`}
-                        >
-                          <span className="text-base">{item.icon}</span>
-                          <div className="min-w-0 flex-1">
-                            <p className="truncate text-xs font-medium">{item.label}</p>
-                            <p className="truncate text-[10px] text-zinc-500">{item.description}</p>
-                          </div>
-                        </button>
-                      );
-                    })}
                   </div>
-                ))}
-              </div>
-
-              {accountEmail ? (
-                <div className="mt-4 border-t border-white/10 pt-3 px-2 text-[11px] text-zinc-500">
-                  Signed in as: <span className="text-zinc-300 font-medium truncate block">{accountEmail}</span>
-                </div>
-              ) : null}
-            </div>
-          </aside>
-
-          {/* Section Editor Area */}
-          <main className="space-y-6 rounded-3xl border border-white/10 bg-[#111218]/70 p-5 md:p-8 backdrop-blur-xl">
-            {/* Header info for currently active section */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-5">
-              <div className="flex items-center gap-3">
-                <span className="text-2xl">{activeSectionInfo.icon}</span>
-                <div>
-                  <h2 className="font-display text-2xl text-white">{activeSectionInfo.label}</h2>
-                  <p className="text-xs text-brand-muted">{activeSectionInfo.description}</p>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                onClick={saveContent}
-                disabled={isSaving}
-                className="rounded-full bg-brand-accent/10 border border-brand-accent/30 px-4 py-2 text-xs font-semibold text-brand-accent hover:bg-brand-accent/20"
-              >
-                Save {activeSectionInfo.label}
-              </button>
-            </div>
-
-            {/* SECTION: BRAND & NAVIGATION */}
-            {activeSection === "brand" ? (
-              <div className="space-y-6">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Brand Name</label>
-                    <input
-                      value={content.brand.name}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.brand.name = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="e.g. THE CREATIVE ENGINE"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Brand Tagline</label>
-                    <input
-                      value={content.brand.tagline}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.brand.tagline = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="e.g. Design. Build. Elevate."
-                    />
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      update((p) => ({
+                        ...p,
+                        hero: {
+                          ...p.hero,
+                          mockupMedia: [
+                            {
+                              id: `mockup-${Date.now()}`,
+                              mediaKind: "image",
+                              mediaUrl: "",
+                              caption: "New Design Plate",
+                              category: "Showcase",
+                            },
+                            ...p.hero.mockupMedia,
+                          ],
+                        },
+                      }))
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-md bg-[#FF4D2A] px-3 py-2 text-xs font-semibold text-[#0A0A0A]"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Add Slide
+                  </button>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-3">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Short Navbar Brand Name</label>
-                    <input
-                      value={content.brand.shortName ?? ""}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.brand.shortName = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="e.g. BuiltBy.sh"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Navbar CTA Button Label</label>
-                    <input
-                      value={content.brand.navCtaLabel ?? ""}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.brand.navCtaLabel = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="e.g. Say Hello"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Navbar CTA Button Target</label>
-                    <input
-                      value={content.brand.navCtaHref ?? ""}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.brand.navCtaHref = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="e.g. #contact"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-3 pt-2">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-sm font-semibold text-white">Header Navigation Links</h3>
-                      <p className="text-xs text-brand-muted">Items shown in the floating desktop and mobile nav.</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        editContent((d) => {
-                          d.navigation.push({ label: "New Link", href: "#" });
-                        })
-                      }
-                      className="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-brand-accent hover:bg-white/10"
+                <div className="space-y-4">
+                  {content.hero.mockupMedia.map((m, idx) => (
+                    <div
+                      key={m.id}
+                      className="space-y-3 rounded-lg border border-white/[0.08] bg-[#0C0C0C] p-4"
                     >
-                      + Add Menu Link
-                    </button>
-                  </div>
-
-                  <div className="space-y-2">
-                    {content.navigation.map((item, index) => (
-                      <div
-                        key={`nav-${index}`}
-                        className="flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-black/30 p-2.5 sm:flex-nowrap"
-                      >
-                        <input
-                          value={item.label}
-                          onChange={(e) =>
-                            editContent((d) => {
-                              d.navigation[index].label = e.target.value;
-                            })
-                          }
-                          placeholder="Link Label"
-                          className="flex-1 rounded-lg border border-white/10 bg-black/50 px-3 py-1.5 text-xs text-white focus:border-brand-accent focus:outline-none"
-                        />
-                        <input
-                          value={item.href}
-                          onChange={(e) =>
-                            editContent((d) => {
-                              d.navigation[index].href = e.target.value;
-                            })
-                          }
-                          placeholder="Anchor e.g. #hero"
-                          className="flex-1 rounded-lg border border-white/10 bg-black/50 px-3 py-1.5 text-xs text-white focus:border-brand-accent focus:outline-none"
-                        />
+                      <div className="flex items-center justify-between">
+                        <span className="font-mono text-xs text-[#FF4D2A]">
+                          Slide {String(idx + 1).padStart(2, "0")}
+                        </span>
                         <button
                           type="button"
                           onClick={() =>
-                            editContent((d) => {
-                              d.navigation.splice(index, 1);
-                            })
+                            update((p) => ({
+                              ...p,
+                              hero: {
+                                ...p.hero,
+                                mockupMedia: p.hero.mockupMedia.filter((x) => x.id !== m.id),
+                              },
+                            }))
                           }
-                          className="rounded-lg p-2 text-xs text-zinc-500 hover:bg-red-500/20 hover:text-red-400"
+                          className="text-xs text-[#888888] hover:text-red-400"
                         >
-                          ✕
+                          Remove
                         </button>
                       </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ) : null}
-
-            {/* SECTION: LOADING SCREEN */}
-            {activeSection === "loading" ? (
-              <div className="max-w-xl space-y-4">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-brand-muted">Display Name on Splash</label>
-                  <input
-                    value={content.loading.displayName}
-                    onChange={(e) =>
-                      editContent((d) => {
-                        d.loading.displayName = e.target.value;
-                      })
-                    }
-                    className={fieldClass}
-                    placeholder="e.g. SHARUKH"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-brand-muted">Splash Status Subtitle</label>
-                  <input
-                    value={content.loading.statusText}
-                    onChange={(e) =>
-                      editContent((d) => {
-                        d.loading.statusText = e.target.value;
-                      })
-                    }
-                    className={fieldClass}
-                    placeholder="e.g. Initializing Portfolio..."
-                  />
-                </div>
-              </div>
-            ) : null}
-
-            {/* SECTION: HERO */}
-            {activeSection === "hero" ? (
-              <div className="space-y-6">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Full Display Name</label>
-                    <input
-                      value={content.hero.displayName}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.hero.displayName = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="e.g. SHARUKH"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Primary Role</label>
-                    <input
-                      value={content.hero.rolePrimary}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.hero.rolePrimary = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="e.g. Frontend Developer"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Secondary Role</label>
-                    <input
-                      value={content.hero.roleSecondary}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.hero.roleSecondary = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="e.g. Graphic Designer"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Third Role / Specialty</label>
-                    <input
-                      value={content.hero.roleMorph}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.hero.roleMorph = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="e.g. Motion UI"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Live Availability Status</label>
-                    <input
-                      value={content.hero.availabilityText ?? ""}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.hero.availabilityText = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="e.g. Available for Select Projects"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Location / Scope</label>
-                    <input
-                      value={content.hero.locationText ?? ""}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.hero.locationText = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="e.g. India · Worldwide"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-brand-muted">Editorial Main Headline</label>
-                  <input
-                    value={content.hero.headline ?? ""}
-                    onChange={(e) =>
-                      editContent((d) => {
-                        d.hero.headline = e.target.value;
-                      })
-                    }
-                    className={fieldClass}
-                    placeholder="e.g. Designing products that shape experiences. Engineering code that connects."
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-brand-muted">Connecting Human Story / Bio Paragraph</label>
-                  <textarea
-                    rows={3}
-                    value={content.hero.story ?? ""}
-                    onChange={(e) =>
-                      editContent((d) => {
-                        d.hero.story = e.target.value;
-                      })
-                    }
-                    className={fieldClass}
-                    placeholder="e.g. From concept to creation. I combine intentional graphic design with modern frontend engineering..."
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-brand-muted">Short Subheadline (Secondary)</label>
-                  <textarea
-                    rows={2}
-                    value={content.hero.subheadline}
-                    onChange={(e) =>
-                      editContent((d) => {
-                        d.hero.subheadline = e.target.value;
-                      })
-                    }
-                    className={fieldClass}
-                    placeholder="Short punchy bio"
-                  />
-                </div>
-
-                {/* CTA Action Buttons */}
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Primary CTA Label</label>
-                    <input
-                      value={content.hero.primaryCtaLabel}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.hero.primaryCtaLabel = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="e.g. See My Work"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Primary CTA Target</label>
-                    <input
-                      value={content.hero.primaryCtaHref}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.hero.primaryCtaHref = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="e.g. #featured-works"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Secondary CTA Label</label>
-                    <input
-                      value={content.hero.secondaryCtaLabel}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.hero.secondaryCtaLabel = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="e.g. Start a Project"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Secondary CTA Target</label>
-                    <input
-                      value={content.hero.secondaryCtaHref}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.hero.secondaryCtaHref = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="e.g. #contact"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-brand-muted">Resume URL / File</label>
-                  <input
-                    value={content.hero.resumeUrl}
-                    onChange={(e) =>
-                      editContent((d) => {
-                        d.hero.resumeUrl = e.target.value;
-                      })
-                    }
-                    className={fieldClass}
-                    placeholder="Link or PDF path"
-                  />
-                </div>
-
-                {/* Hero Media: Dedicated Portrait & Floating Card Image */}
-                <div className="grid gap-4 sm:grid-cols-2 pt-2 border-t border-white/10">
-                  <MediaField
-                    label="Hero Centerpiece Portrait"
-                    url={content.hero.portraitUrl || content.about.imageUrl}
-                    mediaKind="image"
-                    helperText="Portrait displayed on the hero stage (overrides about portrait if set)"
-                    isUploading={uploadingField === "hero-portrait"}
-                    onUrlChange={(url) =>
-                      editContent((d) => {
-                        d.hero.portraitUrl = url;
-                      })
-                    }
-                    onUpload={(file) =>
-                      handleMediaUpload(file, "hero-portrait", (url) => {
-                        editContent((d) => {
-                          d.hero.portraitUrl = url;
-                        });
-                      })
-                    }
-                  />
-
-                  <MediaField
-                    label="Studio Archive Card Thumbnail"
-                    url={content.hero.archiveThumbnailUrl || content.about.posterImageUrl || "/uploads/1781775293542-artboard-1-300x.png"}
-                    mediaKind="image"
-                    helperText="Artwork shown in the floating Studio Archive badge"
-                    isUploading={uploadingField === "hero-archive-thumb"}
-                    onUrlChange={(url) =>
-                      editContent((d) => {
-                        d.hero.archiveThumbnailUrl = url;
-                      })
-                    }
-                    onUpload={(file) =>
-                      handleMediaUpload(file, "hero-archive-thumb", (url) => {
-                        editContent((d) => {
-                          d.hero.archiveThumbnailUrl = url;
-                        });
-                      })
-                    }
-                  />
-                </div>
-
-                {/* Hero Mockup Media Cards */}
-                <div className="space-y-3 pt-4 border-t border-white/10">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-sm font-semibold text-white">Hero Mockup Carousel</h3>
-                      <p className="text-xs text-brand-muted">Visuals displayed in the 3D hero frame.</p>
+                      <DropzoneMediaField
+                        label="Slide Image / Video"
+                        url={m.mediaUrl}
+                        mediaKind={m.mediaKind}
+                        allowVideo
+                        isUploading={uploadingKey === m.id}
+                        onUrlChange={(url) =>
+                          update((p) => ({
+                            ...p,
+                            hero: {
+                              ...p.hero,
+                              mockupMedia: p.hero.mockupMedia.map((x) =>
+                                x.id === m.id ? { ...x, mediaUrl: url } : x,
+                              ),
+                            },
+                          }))
+                        }
+                        onKindChange={(kind) =>
+                          update((p) => ({
+                            ...p,
+                            hero: {
+                              ...p.hero,
+                              mockupMedia: p.hero.mockupMedia.map((x) =>
+                                x.id === m.id ? { ...x, mediaKind: kind } : x,
+                              ),
+                            },
+                          }))
+                        }
+                        onUpload={async (file) => {
+                          const res = await uploadFile(m.id, file);
+                          update((p) => ({
+                            ...p,
+                            hero: {
+                              ...p.hero,
+                              mockupMedia: p.hero.mockupMedia.map((x) =>
+                                x.id === m.id ? { ...x, mediaUrl: res.url, mediaKind: res.kind } : x,
+                              ),
+                            },
+                          }));
+                        }}
+                      />
+                      <div className="grid gap-3 md:grid-cols-2">
+                        <Field
+                          label="Caption"
+                          value={m.caption}
+                          onChange={(v) =>
+                            update((p) => ({
+                              ...p,
+                              hero: {
+                                ...p.hero,
+                                mockupMedia: p.hero.mockupMedia.map((x) =>
+                                  x.id === m.id ? { ...x, caption: v } : x,
+                                ),
+                              },
+                            }))
+                          }
+                        />
+                        <Field
+                          label="Category"
+                          value={m.category ?? ""}
+                          onChange={(v) =>
+                            update((p) => ({
+                              ...p,
+                              hero: {
+                                ...p.hero,
+                                mockupMedia: p.hero.mockupMedia.map((x) =>
+                                  x.id === m.id ? { ...x, category: v } : x,
+                                ),
+                              },
+                            }))
+                          }
+                        />
+                      </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        editContent((d) => {
-                          d.hero.mockupMedia.push({
-                            id: `mockup-${Date.now()}`,
-                            mediaKind: "image",
-                            mediaUrl: "",
-                            caption: "Showcase asset",
-                          });
-                        })
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ABOUT & PORTRAIT */}
+          {activeSection === "about" && (
+            <div className="space-y-5 rounded-lg border border-white/[0.08] bg-[#111111] p-6">
+              <DropzoneMediaField
+                label="Personal Portrait Photo"
+                helperText="Displayed in your About section. Drag & drop your portrait or upload from device."
+                url={content.about.imageUrl}
+                isUploading={uploadingKey === "about-portrait"}
+                onUrlChange={(url) =>
+                  update((p) => ({ ...p, about: { ...p.about, imageUrl: url } }))
+                }
+                onUpload={async (file) => {
+                  const res = await uploadFile("about-portrait", file);
+                  update((p) => ({
+                    ...p,
+                    about: { ...p.about, imageUrl: res.url },
+                    hero: { ...p.hero, portraitUrl: res.url },
+                  }));
+                }}
+              />
+
+              <Field
+                label="Main Heading"
+                value={content.about.heading}
+                onChange={(v) => update((p) => ({ ...p, about: { ...p.about, heading: v } }))}
+              />
+              <Field
+                label="Paragraph One"
+                multiline
+                value={content.about.description}
+                onChange={(v) => update((p) => ({ ...p, about: { ...p.about, description: v } }))}
+              />
+              <Field
+                label="Paragraph Two"
+                multiline
+                value={content.about.storyParagraphTwo ?? ""}
+                onChange={(v) =>
+                  update((p) => ({ ...p, about: { ...p.about, storyParagraphTwo: v } }))
+                }
+              />
+
+              <div className="grid gap-4 md:grid-cols-3 pt-2">
+                <Field
+                  label="Pillar 01 Title"
+                  value={content.about.pillarOneTitle ?? ""}
+                  onChange={(v) => update((p) => ({ ...p, about: { ...p.about, pillarOneTitle: v } }))}
+                />
+                <Field
+                  label="Pillar 02 Title"
+                  value={content.about.pillarTwoTitle ?? ""}
+                  onChange={(v) => update((p) => ({ ...p, about: { ...p.about, pillarTwoTitle: v } }))}
+                />
+                <Field
+                  label="Pillar 03 Title"
+                  value={content.about.pillarThreeTitle ?? ""}
+                  onChange={(v) => update((p) => ({ ...p, about: { ...p.about, pillarThreeTitle: v } }))}
+                />
+                <Field
+                  label="Pillar 01 Label"
+                  value={content.about.pillarOneDesc ?? ""}
+                  onChange={(v) => update((p) => ({ ...p, about: { ...p.about, pillarOneDesc: v } }))}
+                />
+                <Field
+                  label="Pillar 02 Label"
+                  value={content.about.pillarTwoDesc ?? ""}
+                  onChange={(v) => update((p) => ({ ...p, about: { ...p.about, pillarTwoDesc: v } }))}
+                />
+                <Field
+                  label="Pillar 03 Label"
+                  value={content.about.pillarThreeDesc ?? ""}
+                  onChange={(v) => update((p) => ({ ...p, about: { ...p.about, pillarThreeDesc: v } }))}
+                />
+              </div>
+            </div>
+          )}
+
+          {/* FEATURED WORKS */}
+          {activeSection === "featured" && (
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm text-[#A3A3A3]">
+                  Add, reorder, edit, or drag-and-drop screenshots for your Featured Case Studies.
+                </p>
+                <button
+                  type="button"
+                  onClick={() =>
+                    update((p) => ({
+                      ...p,
+                      featuredWorks: [
+                        {
+                          id: `work-${Date.now()}`,
+                          title: "New Project Title",
+                          subtitle: "Project Subtitle",
+                          mediaKind: "image",
+                          mediaUrl: "",
+                          challenge: "Describe the problem or brief...",
+                          research: "Describe your research and discovery...",
+                          design: "Describe the design and engineering...",
+                          result: "Describe the outcome...",
+                          tools: ["Next.js", "TypeScript"],
+                          liveUrl: "",
+                          githubUrl: "",
+                        },
+                        ...p.featuredWorks,
+                      ],
+                    }))
+                  }
+                  className="inline-flex items-center gap-2 rounded-md bg-[#FF4D2A] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#0A0A0A] hover:bg-[#F5F5F5]"
+                >
+                  <Plus className="h-4 w-4" /> Add Project
+                </button>
+              </div>
+
+              {content.featuredWorks.map((work, idx) => (
+                <div
+                  key={work.id}
+                  className="space-y-4 rounded-lg border border-white/[0.1] bg-[#111111] p-5 md:p-6"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
+                    <span className="font-mono text-xs font-semibold uppercase tracking-[0.18em] text-[#FF4D2A]">
+                      Project {String(idx + 1).padStart(2, "0")} — {work.title}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() =>
+                          update((p) => ({ ...p, featuredWorks: moveItem(p.featuredWorks, idx, -1) }))
+                        }
+                        className="rounded border border-white/15 p-1.5 text-[#A3A3A3] hover:text-white disabled:opacity-30"
+                        title="Move up"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === content.featuredWorks.length - 1}
+                        onClick={() =>
+                          update((p) => ({ ...p, featuredWorks: moveItem(p.featuredWorks, idx, 1) }))
+                        }
+                        className="rounded border border-white/15 p-1.5 text-[#A3A3A3] hover:text-white disabled:opacity-30"
+                        title="Move down"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          update((p) => ({
+                            ...p,
+                            featuredWorks: p.featuredWorks.filter((w) => w.id !== work.id),
+                          }))
+                        }
+                        className="ml-2 inline-flex items-center gap-1 rounded border border-red-500/30 px-2.5 py-1.5 text-xs text-red-400 hover:bg-red-500/10"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" /> Delete
+                      </button>
+                    </div>
+                  </div>
+
+                  <DropzoneMediaField
+                    label="Project Screenshot / Cover Image"
+                    allowVideo
+                    url={work.mediaUrl}
+                    mediaKind={work.mediaKind}
+                    isUploading={uploadingKey === work.id}
+                    onUrlChange={(url) =>
+                      update((p) => ({
+                        ...p,
+                        featuredWorks: p.featuredWorks.map((w) =>
+                          w.id === work.id ? { ...w, mediaUrl: url } : w,
+                        ),
+                      }))
+                    }
+                    onKindChange={(kind) =>
+                      update((p) => ({
+                        ...p,
+                        featuredWorks: p.featuredWorks.map((w) =>
+                          w.id === work.id ? { ...w, mediaKind: kind } : w,
+                        ),
+                      }))
+                    }
+                    onUpload={async (file) => {
+                      const res = await uploadFile(work.id, file);
+                      update((p) => ({
+                        ...p,
+                        featuredWorks: p.featuredWorks.map((w) =>
+                          w.id === work.id ? { ...w, mediaUrl: res.url, mediaKind: res.kind } : w,
+                        ),
+                      }));
+                    }}
+                  />
+
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <Field
+                      label="Project Title"
+                      value={work.title}
+                      onChange={(v) =>
+                        update((p) => ({
+                          ...p,
+                          featuredWorks: p.featuredWorks.map((w) =>
+                            w.id === work.id ? { ...w, title: v } : w,
+                          ),
+                        }))
                       }
-                      className="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-brand-accent hover:bg-white/10"
-                    >
-                      + Add Slide
-                    </button>
+                    />
+                    <Field
+                      label="Subtitle"
+                      value={work.subtitle}
+                      onChange={(v) =>
+                        update((p) => ({
+                          ...p,
+                          featuredWorks: p.featuredWorks.map((w) =>
+                            w.id === work.id ? { ...w, subtitle: v } : w,
+                          ),
+                        }))
+                      }
+                    />
+                    <Field
+                      label="Live Website URL"
+                      placeholder="https://..."
+                      value={work.liveUrl ?? ""}
+                      onChange={(v) =>
+                        update((p) => ({
+                          ...p,
+                          featuredWorks: p.featuredWorks.map((w) =>
+                            w.id === work.id ? { ...w, liveUrl: v } : w,
+                          ),
+                        }))
+                      }
+                    />
+                    <Field
+                      label="GitHub Repo URL"
+                      placeholder="https://github.com/..."
+                      value={work.githubUrl ?? ""}
+                      onChange={(v) =>
+                        update((p) => ({
+                          ...p,
+                          featuredWorks: p.featuredWorks.map((w) =>
+                            w.id === work.id ? { ...w, githubUrl: v } : w,
+                          ),
+                        }))
+                      }
+                    />
                   </div>
 
                   <div className="grid gap-4 md:grid-cols-2">
-                    {content.hero.mockupMedia.map((mockup, index) => (
-                      <div
-                        key={mockup.id}
-                        className="space-y-3 rounded-2xl border border-white/10 bg-black/30 p-4"
+                    <Field
+                      label="01 / Challenge"
+                      multiline
+                      value={work.challenge}
+                      onChange={(v) =>
+                        update((p) => ({
+                          ...p,
+                          featuredWorks: p.featuredWorks.map((w) =>
+                            w.id === work.id ? { ...w, challenge: v } : w,
+                          ),
+                        }))
+                      }
+                    />
+                    <Field
+                      label="02 / Research"
+                      multiline
+                      value={work.research}
+                      onChange={(v) =>
+                        update((p) => ({
+                          ...p,
+                          featuredWorks: p.featuredWorks.map((w) =>
+                            w.id === work.id ? { ...w, research: v } : w,
+                          ),
+                        }))
+                      }
+                    />
+                    <Field
+                      label="03 / Design & Build"
+                      multiline
+                      value={work.design}
+                      onChange={(v) =>
+                        update((p) => ({
+                          ...p,
+                          featuredWorks: p.featuredWorks.map((w) =>
+                            w.id === work.id ? { ...w, design: v } : w,
+                          ),
+                        }))
+                      }
+                    />
+                    <Field
+                      label="04 / Result"
+                      multiline
+                      value={work.result}
+                      onChange={(v) =>
+                        update((p) => ({
+                          ...p,
+                          featuredWorks: p.featuredWorks.map((w) =>
+                            w.id === work.id ? { ...w, result: v } : w,
+                          ),
+                        }))
+                      }
+                    />
+                  </div>
+
+                  <Field
+                    label="Tools / Tech Stack (comma-separated)"
+                    value={work.tools.join(", ")}
+                    onChange={(v) =>
+                      update((p) => ({
+                        ...p,
+                        featuredWorks: p.featuredWorks.map((w) =>
+                          w.id === work.id
+                            ? {
+                                ...w,
+                                tools: v
+                                  .split(",")
+                                  .map((t) => t.trim())
+                                  .filter(Boolean),
+                              }
+                            : w,
+                        ),
+                      }))
+                    }
+                  />
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* EXPERIENCE & GALLERIES */}
+          {activeSection === "experience" && (
+            <div className="space-y-6">
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() =>
+                    update((p) => ({
+                      ...p,
+                      experience: [
+                        {
+                          id: `exp-${Date.now()}`,
+                          year: "2026",
+                          title: "New Role",
+                          organization: "Organization Name",
+                          summary: "Describe your work and impact...",
+                          gallery: [],
+                        },
+                        ...p.experience,
+                      ],
+                    }))
+                  }
+                  className="inline-flex items-center gap-2 rounded-md bg-[#FF4D2A] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#0A0A0A]"
+                >
+                  <Plus className="h-4 w-4" /> Add Role
+                </button>
+              </div>
+
+              {content.experience.map((exp, idx) => (
+                <div
+                  key={exp.id}
+                  className="space-y-4 rounded-lg border border-white/[0.1] bg-[#111111] p-5 md:p-6"
+                >
+                  <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+                    <span className="font-mono text-xs text-[#FF4D2A]">
+                      {String(idx + 1).padStart(2, "0")} / {exp.organization}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        update((p) => ({
+                          ...p,
+                          experience: p.experience.filter((e) => e.id !== exp.id),
+                        }))
+                      }
+                      className="text-xs text-red-400 hover:underline"
+                    >
+                      Remove Role
+                    </button>
+                  </div>
+
+                  <div className="grid gap-4 md:grid-cols-3">
+                    <Field
+                      label="Date Range"
+                      value={exp.year}
+                      onChange={(v) =>
+                        update((p) => ({
+                          ...p,
+                          experience: p.experience.map((e) =>
+                            e.id === exp.id ? { ...e, year: v } : e,
+                          ),
+                        }))
+                      }
+                    />
+                    <Field
+                      label="Role Title"
+                      value={exp.title}
+                      onChange={(v) =>
+                        update((p) => ({
+                          ...p,
+                          experience: p.experience.map((e) =>
+                            e.id === exp.id ? { ...e, title: v } : e,
+                          ),
+                        }))
+                      }
+                    />
+                    <Field
+                      label="Organization"
+                      value={exp.organization}
+                      onChange={(v) =>
+                        update((p) => ({
+                          ...p,
+                          experience: p.experience.map((e) =>
+                            e.id === exp.id ? { ...e, organization: v } : e,
+                          ),
+                        }))
+                      }
+                    />
+                  </div>
+
+                  <Field
+                    label="Summary"
+                    multiline
+                    value={exp.summary}
+                    onChange={(v) =>
+                      update((p) => ({
+                        ...p,
+                        experience: p.experience.map((e) =>
+                          e.id === exp.id ? { ...e, summary: v } : e,
+                        ),
+                      }))
+                    }
+                  />
+
+                  <div className="space-y-3 border-t border-white/[0.08] pt-4">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[#D4D4D4]">
+                        Work Gallery ({exp.gallery.length} items)
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          update((p) => ({
+                            ...p,
+                            experience: p.experience.map((e) =>
+                              e.id === exp.id
+                                ? {
+                                    ...e,
+                                    gallery: [
+                                      {
+                                        id: `gal-${Date.now()}`,
+                                        mediaKind: "image",
+                                        mediaUrl: "",
+                                        caption: "New Artwork",
+                                        category: "Client Designs",
+                                      },
+                                      ...e.gallery,
+                                    ],
+                                  }
+                                : e,
+                            ),
+                          }))
+                        }
+                        className="inline-flex items-center gap-1 rounded border border-[#FF4D2A]/50 px-2.5 py-1 text-xs text-[#FF4D2A] hover:bg-[#FF4D2A] hover:text-[#0A0A0A]"
                       >
-                        <div className="flex items-center justify-between">
-                          <span className="text-xs font-semibold text-brand-accent">
-                            Slide #{index + 1}
-                          </span>
+                        <Plus className="h-3 w-3" /> Add Gallery Image
+                      </button>
+                    </div>
+
+                    {exp.gallery.slice(0, 6).map((g) => (
+                      <div
+                        key={g.id}
+                        className="space-y-2 rounded-md border border-white/[0.08] bg-[#0A0A0A] p-3"
+                      >
+                        <DropzoneMediaField
+                          label={g.caption || "Gallery Asset"}
+                          url={g.mediaUrl}
+                          mediaKind={g.mediaKind}
+                          allowVideo
+                          isUploading={uploadingKey === g.id}
+                          onUrlChange={(url) =>
+                            update((p) => ({
+                              ...p,
+                              experience: p.experience.map((e) =>
+                                e.id === exp.id
+                                  ? {
+                                      ...e,
+                                      gallery: e.gallery.map((x) =>
+                                        x.id === g.id ? { ...x, mediaUrl: url } : x,
+                                      ),
+                                    }
+                                  : e,
+                              ),
+                            }))
+                          }
+                          onUpload={async (file) => {
+                            const res = await uploadFile(g.id, file);
+                            update((p) => ({
+                              ...p,
+                              experience: p.experience.map((e) =>
+                                e.id === exp.id
+                                  ? {
+                                      ...e,
+                                      gallery: e.gallery.map((x) =>
+                                        x.id === g.id
+                                          ? { ...x, mediaUrl: res.url, mediaKind: res.kind }
+                                          : x,
+                                      ),
+                                    }
+                                  : e,
+                              ),
+                            }))
+                          }}
+                        />
+                        <div className="grid gap-2 md:grid-cols-[1fr_1fr_auto]">
+                          <Field
+                            label="Caption"
+                            value={g.caption}
+                            onChange={(v) =>
+                              update((p) => ({
+                                ...p,
+                                experience: p.experience.map((e) =>
+                                  e.id === exp.id
+                                    ? {
+                                        ...e,
+                                        gallery: e.gallery.map((x) =>
+                                          x.id === g.id ? { ...x, caption: v } : x,
+                                        ),
+                                      }
+                                    : e,
+                                ),
+                              }))
+                            }
+                          />
+                          <Field
+                            label="Category"
+                            value={g.category ?? ""}
+                            onChange={(v) =>
+                              update((p) => ({
+                                ...p,
+                                experience: p.experience.map((e) =>
+                                  e.id === exp.id
+                                    ? {
+                                        ...e,
+                                        gallery: e.gallery.map((x) =>
+                                          x.id === g.id ? { ...x, category: v } : x,
+                                        ),
+                                      }
+                                    : e,
+                                ),
+                              }))
+                            }
+                          />
                           <button
                             type="button"
                             onClick={() =>
-                              editContent((d) => {
-                                d.hero.mockupMedia.splice(index, 1);
-                              })
+                              update((p) => ({
+                                ...p,
+                                experience: p.experience.map((e) =>
+                                  e.id === exp.id
+                                    ? { ...e, gallery: e.gallery.filter((x) => x.id !== g.id) }
+                                    : e,
+                                ),
+                              }))
                             }
-                            className="text-xs text-zinc-500 hover:text-red-400"
+                            className="self-end rounded-md border border-red-500/30 px-3 py-2.5 text-xs text-red-400 hover:bg-red-500/10"
                           >
                             Remove
                           </button>
                         </div>
-
-                        <MediaField
-                          label="Mockup Asset"
-                          url={mockup.mediaUrl}
-                          mediaKind={mockup.mediaKind}
-                          isUploading={uploadingField === `hero-${index}`}
-                          onUrlChange={(url) =>
-                            editContent((d) => {
-                              d.hero.mockupMedia[index].mediaUrl = url;
-                            })
-                          }
-                          onKindChange={(kind) =>
-                            editContent((d) => {
-                              d.hero.mockupMedia[index].mediaKind = kind;
-                            })
-                          }
-                          onUpload={(file) =>
-                            handleMediaUpload(file, `hero-${index}`, (url, kind) => {
-                              editContent((d) => {
-                                d.hero.mockupMedia[index].mediaUrl = url;
-                                d.hero.mockupMedia[index].mediaKind = kind;
-                              });
-                            })
-                          }
-                        />
-
-                        <input
-                          value={mockup.caption}
-                          onChange={(e) =>
-                            editContent((d) => {
-                              d.hero.mockupMedia[index].caption = e.target.value;
-                            })
-                          }
-                          className={fieldClass}
-                          placeholder="Caption / Tagline"
-                        />
                       </div>
                     ))}
-                  </div>
-                </div>
-              </div>
-            ) : null}
-
-            {/* SECTION: ABOUT */}
-            {activeSection === "about" ? (
-              <div className="space-y-6">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Section Tag</label>
-                    <input
-                      value={content.about.title}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.about.title = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="e.g. WHO I AM"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Main Statement Heading</label>
-                    <input
-                      value={content.about.heading}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.about.heading = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="e.g. A designer-developer crafting memorable digital experiences."
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-brand-muted">Primary Story / Paragraph 1 (Design Roots)</label>
-                  <textarea
-                    rows={3}
-                    value={content.about.description}
-                    onChange={(e) =>
-                      editContent((d) => {
-                        d.about.description = e.target.value;
-                      })
-                    }
-                    className={fieldClass}
-                    placeholder="My creative foundation started in graphic design—obsessing over composition..."
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-brand-muted">Evolution Story / Paragraph 2 (Frontend Engineering)</label>
-                  <textarea
-                    rows={3}
-                    value={content.about.storyParagraphTwo ?? ""}
-                    onChange={(e) =>
-                      editContent((d) => {
-                        d.about.storyParagraphTwo = e.target.value;
-                      })
-                    }
-                    className={fieldClass}
-                    placeholder="To bring those designs to life, I expanded into modern frontend engineering..."
-                  />
-                </div>
-
-                {/* Media Showcase: Headshot & Graphic Design Poster */}
-                <div className="grid gap-4 sm:grid-cols-2 pt-2 border-t border-white/10">
-                  <MediaField
-                    label="Creator Portrait Image"
-                    url={content.about.imageUrl}
-                    mediaKind="image"
-                    helperText="Primary high-resolution portrait or workspace photo"
-                    isUploading={uploadingField === "about-portrait"}
-                    onUrlChange={(url) =>
-                      editContent((d) => {
-                        d.about.imageUrl = url;
-                      })
-                    }
-                    onUpload={(file) =>
-                      handleMediaUpload(file, "about-portrait", (url) => {
-                        editContent((d) => {
-                          d.about.imageUrl = url;
-                        });
-                      })
-                    }
-                  />
-
-                  <MediaField
-                    label="Visual Archive Graphic Poster Artwork"
-                    url={content.about.posterImageUrl || "/uploads/1781775293542-artboard-1-300x.png"}
-                    mediaKind="image"
-                    helperText="Graphic design showcase artwork displayed in the About section"
-                    isUploading={uploadingField === "about-poster"}
-                    onUrlChange={(url) =>
-                      editContent((d) => {
-                        d.about.posterImageUrl = url;
-                      })
-                    }
-                    onUpload={(file) =>
-                      handleMediaUpload(file, "about-poster", (url) => {
-                        editContent((d) => {
-                          d.about.posterImageUrl = url;
-                        });
-                      })
-                    }
-                  />
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Poster Archive Tag</label>
-                    <input
-                      value={content.about.posterTag ?? ""}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.about.posterTag = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="e.g. Visual Archive 01 / Graphic Poster System"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Poster Attribution / Studio</label>
-                    <input
-                      value={content.about.posterCredit ?? ""}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.about.posterCredit = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="e.g. Graphndo Studio"
-                    />
-                  </div>
-                </div>
-
-                {/* 3 Pillars Editor */}
-                <div className="space-y-3 pt-3 border-t border-white/10">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
-                    Core Craft Pillars (3-Column Showcase)
-                  </h3>
-                  <div className="grid gap-4 sm:grid-cols-3">
-                    <div className="space-y-2 rounded-xl border border-white/10 bg-black/30 p-3">
-                      <label className="text-[11px] font-semibold text-white">Pillar 1</label>
-                      <input
-                        value={content.about.pillarOneTitle ?? ""}
-                        onChange={(e) =>
-                          editContent((d) => {
-                            d.about.pillarOneTitle = e.target.value;
-                          })
-                        }
-                        className={fieldClass}
-                        placeholder="e.g. 01 / Visual Heritage"
-                      />
-                      <input
-                        value={content.about.pillarOneDesc ?? ""}
-                        onChange={(e) =>
-                          editContent((d) => {
-                            d.about.pillarOneDesc = e.target.value;
-                          })
-                        }
-                        className={fieldClass}
-                        placeholder="e.g. Brand & Typography"
-                      />
-                    </div>
-
-                    <div className="space-y-2 rounded-xl border border-white/10 bg-black/30 p-3">
-                      <label className="text-[11px] font-semibold text-white">Pillar 2</label>
-                      <input
-                        value={content.about.pillarTwoTitle ?? ""}
-                        onChange={(e) =>
-                          editContent((d) => {
-                            d.about.pillarTwoTitle = e.target.value;
-                          })
-                        }
-                        className={fieldClass}
-                        placeholder="e.g. 02 / Technical Craft"
-                      />
-                      <input
-                        value={content.about.pillarTwoDesc ?? ""}
-                        onChange={(e) =>
-                          editContent((d) => {
-                            d.about.pillarTwoDesc = e.target.value;
-                          })
-                        }
-                        className={fieldClass}
-                        placeholder="e.g. Next.js & TypeScript"
-                      />
-                    </div>
-
-                    <div className="space-y-2 rounded-xl border border-white/10 bg-black/30 p-3">
-                      <label className="text-[11px] font-semibold text-white">Pillar 3</label>
-                      <input
-                        value={content.about.pillarThreeTitle ?? ""}
-                        onChange={(e) =>
-                          editContent((d) => {
-                            d.about.pillarThreeTitle = e.target.value;
-                          })
-                        }
-                        className={fieldClass}
-                        placeholder="e.g. 03 / Fluid Motion"
-                      />
-                      <input
-                        value={content.about.pillarThreeDesc ?? ""}
-                        onChange={(e) =>
-                          editContent((d) => {
-                            d.about.pillarThreeDesc = e.target.value;
-                          })
-                        }
-                        className={fieldClass}
-                        placeholder="e.g. GSAP & Interaction"
-                      />
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ) : null}
-
-            {/* SECTION: EXPERIENCE */}
-            {activeSection === "experience" ? (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between pb-2">
-                  <p className="text-xs text-brand-muted">
-                    Work history timeline. Each experience item can hold its own gallery showcase.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const newId = `exp-${Date.now()}`;
-                      editContent((d) => {
-                        d.experience.unshift({
-                          id: newId,
-                          year: new Date().getFullYear().toString(),
-                          title: "New Role",
-                          organization: "Company or Client",
-                          summary: "Overview of responsibilities and achievements.",
-                          gallery: [],
-                        });
-                      });
-                      setExpandedCards((prev) => ({ ...prev, [newId]: true }));
-                    }}
-                    className="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-brand-accent hover:bg-white/10"
-                  >
-                    + Add Experience Role
-                  </button>
-                </div>
-
-                <div className="space-y-4">
-                  {content.experience.map((exp, expIndex) => {
-                    const isExpanded = expandedCards[exp.id] ?? false;
-                    return (
-                      <div
-                        key={exp.id}
-                        className="rounded-2xl border border-white/10 bg-black/35 overflow-hidden transition"
-                      >
-                        {/* Header bar of experience card */}
-                        <div
-                          className="flex items-center justify-between p-4 cursor-pointer hover:bg-white/5 select-none"
-                          onClick={() => toggleCard(exp.id)}
-                        >
-                          <div className="flex items-center gap-3">
-                            <span className="rounded-lg bg-brand-accent/20 px-2 py-1 font-numbers text-xs font-semibold text-brand-accent">
-                              {exp.year}
-                            </span>
-                            <div>
-                              <h4 className="text-sm font-semibold text-white">{exp.title}</h4>
-                              <p className="text-xs text-brand-muted">{exp.organization}</p>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-                            <button
-                              type="button"
-                              disabled={expIndex === 0}
-                              onClick={() =>
-                                editContent((d) => {
-                                  const [moved] = d.experience.splice(expIndex, 1);
-                                  d.experience.splice(expIndex - 1, 0, moved);
-                                })
-                              }
-                              className="rounded p-1 text-xs text-zinc-500 hover:text-white disabled:opacity-30"
-                              title="Move Up"
-                            >
-                              ▲
-                            </button>
-                            <button
-                              type="button"
-                              disabled={expIndex === content.experience.length - 1}
-                              onClick={() =>
-                                editContent((d) => {
-                                  const [moved] = d.experience.splice(expIndex, 1);
-                                  d.experience.splice(expIndex + 1, 0, moved);
-                                })
-                              }
-                              className="rounded p-1 text-xs text-zinc-500 hover:text-white disabled:opacity-30"
-                              title="Move Down"
-                            >
-                              ▼
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (confirm(`Delete "${exp.title}"?`)) {
-                                  editContent((d) => {
-                                    d.experience.splice(expIndex, 1);
-                                  });
-                                }
-                              }}
-                              className="rounded p-1 text-xs text-red-400 hover:bg-red-500/20"
-                              title="Delete"
-                            >
-                              ✕
-                            </button>
-                            <span className="text-zinc-500 text-xs px-1">
-                              {isExpanded ? "Collapse ▲" : "Edit ▼"}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Collapsible content */}
-                        {isExpanded ? (
-                          <div className="p-4 pt-0 space-y-4 border-t border-white/5">
-                            <div className="grid gap-3 sm:grid-cols-3 pt-3">
-                              <div className="space-y-1">
-                                <label className="text-[11px] font-medium text-brand-muted">Year / Period</label>
-                                <input
-                                  value={exp.year}
-                                  onChange={(e) =>
-                                    editContent((d) => {
-                                      d.experience[expIndex].year = e.target.value;
-                                    })
-                                  }
-                                  className={fieldClass}
-                                />
-                              </div>
-                              <div className="space-y-1">
-                                <label className="text-[11px] font-medium text-brand-muted">Job Title</label>
-                                <input
-                                  value={exp.title}
-                                  onChange={(e) =>
-                                    editContent((d) => {
-                                      d.experience[expIndex].title = e.target.value;
-                                    })
-                                  }
-                                  className={fieldClass}
-                                />
-                              </div>
-                              <div className="space-y-1">
-                                <label className="text-[11px] font-medium text-brand-muted">Company / Org</label>
-                                <input
-                                  value={exp.organization}
-                                  onChange={(e) =>
-                                    editContent((d) => {
-                                      d.experience[expIndex].organization = e.target.value;
-                                    })
-                                  }
-                                  className={fieldClass}
-                                />
-                              </div>
-                            </div>
-
-                            <div className="space-y-1">
-                              <label className="text-[11px] font-medium text-brand-muted">Summary Description</label>
-                              <textarea
-                                rows={2}
-                                value={exp.summary}
-                                onChange={(e) =>
-                                  editContent((d) => {
-                                    d.experience[expIndex].summary = e.target.value;
-                                  })
-                                }
-                                className={fieldClass}
-                              />
-                            </div>
-
-                            {/* Experience Gallery */}
-                            <div className="space-y-2 rounded-xl border border-white/5 bg-black/40 p-3">
-                              <div className="flex items-center justify-between">
-                                <label className="text-xs font-semibold text-brand-muted uppercase">
-                                  Gallery Items ({exp.gallery.length})
-                                </label>
-                                <button
-                                  type="button"
-                                  onClick={() =>
-                                    editContent((d) => {
-                                      d.experience[expIndex].gallery.push({
-                                        id: `gal-${Date.now()}`,
-                                        mediaKind: "image",
-                                        mediaUrl: "",
-                                        caption: "Project snapshot",
-                                        category: "Client Designs",
-                                      });
-                                    })
-                                  }
-                                  className="text-xs text-brand-accent hover:underline"
-                                >
-                                  + Add Media Image
-                                </button>
-                              </div>
-
-                              <div className="space-y-3">
-                                {exp.gallery.map((item, galIndex) => (
-                                  <div
-                                    key={item.id}
-                                    className="rounded-xl border border-white/10 bg-black/40 p-3 space-y-3"
-                                  >
-                                    <div className="flex justify-between items-center">
-                                      <div className="flex items-center gap-2">
-                                        <span className="text-[11px] font-medium text-brand-muted">Image #{galIndex + 1}</span>
-                                        {item.category ? (
-                                          <span className="rounded-full bg-[#FF77B8]/20 border border-[#FF77B8]/30 px-2 py-0.5 text-[10px] text-[#FF77B8] font-medium">
-                                            {item.category}
-                                          </span>
-                                        ) : null}
-                                      </div>
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          editContent((d) => {
-                                            d.experience[expIndex].gallery.splice(galIndex, 1);
-                                          })
-                                        }
-                                        className="text-xs text-red-400 hover:underline"
-                                      >
-                                        Remove
-                                      </button>
-                                    </div>
-                                    <MediaField
-                                      label="Image File or URL"
-                                      url={item.mediaUrl}
-                                      mediaKind={item.mediaKind}
-                                      isUploading={uploadingField === `exp-${expIndex}-gal-${galIndex}`}
-                                      onUrlChange={(url) =>
-                                        editContent((d) => {
-                                          d.experience[expIndex].gallery[galIndex].mediaUrl = url;
-                                        })
-                                      }
-                                      onKindChange={(kind) =>
-                                        editContent((d) => {
-                                          d.experience[expIndex].gallery[galIndex].mediaKind = kind;
-                                        })
-                                      }
-                                      onUpload={(file) =>
-                                        handleMediaUpload(
-                                          file,
-                                          `exp-${expIndex}-gal-${galIndex}`,
-                                          (url, kind) => {
-                                            editContent((d) => {
-                                              d.experience[expIndex].gallery[galIndex].mediaUrl = url;
-                                              d.experience[expIndex].gallery[galIndex].mediaKind = kind;
-                                            });
-                                          },
-                                        )
-                                      }
-                                    />
-                                    {/* Category / Section Field */}
-                                    <div className="space-y-1.5">
-                                      <div className="flex items-center justify-between">
-                                        <label className="text-[11px] font-medium text-brand-muted">
-                                          Section / Category
-                                        </label>
-                                        <span className="text-[10px] text-brand-muted/60">Organizes items into sections</span>
-                                      </div>
-                                      <input
-                                        value={item.category || ""}
-                                        onChange={(e) =>
-                                          editContent((d) => {
-                                            d.experience[expIndex].gallery[galIndex].category = e.target.value;
-                                          })
-                                        }
-                                        className={fieldClass}
-                                        placeholder="e.g. Client Designs, Random Designs, Social Media Creatives"
-                                      />
-                                      <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                                        <span className="text-[10px] text-brand-muted/70">Quick Select:</span>
-                                        {["Client Designs", "Random Designs", "Social Media Creatives", "UI / Web", "Branding & Posters"].map((preset) => (
-                                          <button
-                                            key={preset}
-                                            type="button"
-                                            onClick={() =>
-                                              editContent((d) => {
-                                                d.experience[expIndex].gallery[galIndex].category = preset;
-                                              })
-                                            }
-                                            className={`rounded-md border px-2 py-0.5 text-[10px] transition ${
-                                              item.category === preset
-                                                ? "border-[#FF77B8] bg-[#FF77B8]/20 text-[#FF77B8] font-medium"
-                                                : "border-white/10 bg-white/5 text-brand-muted hover:border-white/20 hover:text-white"
-                                            }`}
-                                          >
-                                            + {preset}
-                                          </button>
-                                        ))}
-                                      </div>
-                                    </div>
-
-                                    {/* Caption Field */}
-                                    <div className="space-y-1">
-                                      <label className="text-[11px] font-medium text-brand-muted">
-                                        Artwork / Project Caption
-                                      </label>
-                                      <input
-                                        value={item.caption}
-                                        onChange={(e) =>
-                                          editContent((d) => {
-                                            d.experience[expIndex].gallery[galIndex].caption = e.target.value;
-                                          })
-                                        }
-                                        className={fieldClass}
-                                        placeholder="Image caption"
-                                      />
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            </div>
-                          </div>
-                        ) : null}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
-
-            {/* SECTION: EDUCATION & CREDENTIALS */}
-            {activeSection === "education" ? (
-              <div className="space-y-8">
-                {/* Degrees & Programs */}
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-white/10">
-                    <div>
-                      <h3 className="text-sm font-semibold text-white">Degrees &amp; Formal Programs</h3>
-                      <p className="text-xs text-brand-muted">
-                        Academic degrees and professional training programs.
+                    {exp.gallery.length > 6 && (
+                      <p className="text-xs text-[#888888]">
+                        Showing first 6 of {exp.gallery.length} gallery images to keep the editor snappy. Newly added items always appear at the top.
                       </p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* EDUCATION & CERTIFICATIONS */}
+          {activeSection === "education" && (
+            <div className="space-y-6">
+              <div className="space-y-4 rounded-lg border border-white/[0.08] bg-[#111111] p-6">
+                <h2 className="text-sm font-semibold text-[#F5F5F5]">Education Entries</h2>
+                {content.education.map((edu) => (
+                  <div key={edu.id} className="space-y-3 rounded-md border border-white/[0.08] bg-[#0C0C0C] p-4">
+                    <div className="grid gap-3 md:grid-cols-3">
+                      <Field
+                        label="Year"
+                        value={edu.year}
+                        onChange={(v) =>
+                          update((p) => ({
+                            ...p,
+                            education: p.education.map((x) =>
+                              x.id === edu.id ? { ...x, year: v } : x,
+                            ),
+                          }))
+                        }
+                      />
+                      <Field
+                        label="Degree / Program"
+                        value={edu.degree}
+                        onChange={(v) =>
+                          update((p) => ({
+                            ...p,
+                            education: p.education.map((x) =>
+                              x.id === edu.id ? { ...x, degree: v } : x,
+                            ),
+                          }))
+                        }
+                      />
+                      <Field
+                        label="Institution"
+                        value={edu.institution}
+                        onChange={(v) =>
+                          update((p) => ({
+                            ...p,
+                            education: p.education.map((x) =>
+                              x.id === edu.id ? { ...x, institution: v } : x,
+                            ),
+                          }))
+                        }
+                      />
                     </div>
+                    <Field
+                      label="Summary"
+                      multiline
+                      rows={2}
+                      value={edu.summary}
+                      onChange={(v) =>
+                        update((p) => ({
+                          ...p,
+                          education: p.education.map((x) =>
+                            x.id === edu.id ? { ...x, summary: v } : x,
+                          ),
+                        }))
+                      }
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-4 rounded-lg border border-white/[0.08] bg-[#111111] p-6">
+                <div className="flex items-center gap-2">
+                  <Award className="h-4 w-4 text-[#FF4D2A]" />
+                  <h2 className="text-sm font-semibold text-[#F5F5F5]">
+                    Certifications ({content.certifications.length})
+                  </h2>
+                </div>
+                {content.certifications.map((cert) => (
+                  <div key={cert.id} className="space-y-3 rounded-md border border-white/[0.08] bg-[#0C0C0C] p-4">
+                    <DropzoneMediaField
+                      label={`Certificate Image — ${cert.name}`}
+                      url={cert.imageUrl ?? ""}
+                      isUploading={uploadingKey === cert.id}
+                      onUrlChange={(url) =>
+                        update((p) => ({
+                          ...p,
+                          certifications: p.certifications.map((c) =>
+                            c.id === cert.id ? { ...c, imageUrl: url } : c,
+                          ),
+                        }))
+                      }
+                      onUpload={async (file) => {
+                        const res = await uploadFile(cert.id, file);
+                        update((p) => ({
+                          ...p,
+                          certifications: p.certifications.map((c) =>
+                            c.id === cert.id ? { ...c, imageUrl: res.url } : c,
+                          ),
+                        }));
+                      }}
+                    />
+                    <div className="grid gap-3 md:grid-cols-3">
+                      <Field
+                        label="Certificate Name"
+                        value={cert.name}
+                        onChange={(v) =>
+                          update((p) => ({
+                            ...p,
+                            certifications: p.certifications.map((c) =>
+                              c.id === cert.id ? { ...c, name: v } : c,
+                            ),
+                          }))
+                        }
+                      />
+                      <Field
+                        label="Issuer"
+                        value={cert.issuer}
+                        onChange={(v) =>
+                          update((p) => ({
+                            ...p,
+                            certifications: p.certifications.map((c) =>
+                              c.id === cert.id ? { ...c, issuer: v } : c,
+                            ),
+                          }))
+                        }
+                      />
+                      <Field
+                        label="Year"
+                        value={cert.year}
+                        onChange={(v) =>
+                          update((p) => ({
+                            ...p,
+                            certifications: p.certifications.map((c) =>
+                              c.id === cert.id ? { ...c, year: v } : c,
+                            ),
+                          }))
+                        }
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* TOOLBOX & SKILLS */}
+          {activeSection === "toolbox" && (
+            <div className="space-y-5">
+              <ChipEditor
+                label="01 / Visual Design"
+                hint="Identity, typography, design tools & art direction skills."
+                items={content.toolbox.design}
+                onChange={(items) => update((p) => ({ ...p, toolbox: { ...p.toolbox, design: items } }))}
+              />
+              <ChipEditor
+                label="02 / Development"
+                hint="Languages, frameworks, databases & architecture."
+                items={content.toolbox.development}
+                onChange={(items) =>
+                  update((p) => ({ ...p, toolbox: { ...p.toolbox, development: items } }))
+                }
+              />
+              <ChipEditor
+                label="03 / Creative Technology"
+                hint="Motion, interaction libraries & AI workflows."
+                items={content.toolbox.learning}
+                onChange={(items) =>
+                  update((p) => ({ ...p, toolbox: { ...p.toolbox, learning: items } }))
+                }
+              />
+            </div>
+          )}
+
+          {/* SERVICES */}
+          {activeSection === "services" && (
+            <div className="space-y-4">
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={() =>
+                    update((p) => ({
+                      ...p,
+                      services: [
+                        ...p.services,
+                        { id: `srv-${Date.now()}`, title: "New Service", description: "Describe what you deliver." },
+                      ],
+                    }))
+                  }
+                  className="inline-flex items-center gap-2 rounded-md bg-[#FF4D2A] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#0A0A0A]"
+                >
+                  <Plus className="h-4 w-4" /> Add Service
+                </button>
+              </div>
+              {content.services.map((srv, idx) => (
+                <div key={srv.id} className="space-y-3 rounded-lg border border-white/[0.1] bg-[#111111] p-5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs text-[#FF4D2A]">
+                      Service {String(idx + 1).padStart(2, "0")}
+                    </span>
                     <button
                       type="button"
-                      onClick={() => {
-                        const newId = `edu-${Date.now()}`;
-                        editContent((d) => {
-                          if (!d.education) d.education = [];
-                          d.education.unshift({
-                            id: newId,
-                            year: `${new Date().getFullYear()} – Present`,
-                            degree: "New Degree or Program",
-                            institution: "Institution / University",
-                            summary: "Overview of studies, projects, and learning focus.",
-                            honors: "Degree / Specialization",
-                          });
-                        });
-                        setExpandedCards((prev) => ({ ...prev, [newId]: true }));
-                      }}
-                      className="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-brand-accent hover:bg-white/10"
+                      onClick={() =>
+                        update((p) => ({
+                          ...p,
+                          services: p.services.filter((s) => s.id !== srv.id),
+                        }))
+                      }
+                      className="text-xs text-red-400 hover:underline"
                     >
-                      + Add Education Entry
+                      Remove
                     </button>
                   </div>
-
-                  <div className="space-y-4">
-                    {(content.education ?? []).map((edu, eduIndex) => {
-                      const isExpanded = expandedCards[edu.id] ?? false;
-                      return (
-                        <div
-                          key={edu.id}
-                          className="rounded-2xl border border-white/10 bg-black/35 overflow-hidden transition"
-                        >
-                          <div
-                            className="flex items-center justify-between p-4 cursor-pointer hover:bg-white/5 select-none"
-                            onClick={() => toggleCard(edu.id)}
-                          >
-                            <div className="flex items-center gap-3">
-                              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#FF77B8]/20 text-[#FF77B8] text-xs font-bold font-numbers">
-                                {eduIndex + 1}
-                              </span>
-                              <div>
-                                <h4 className="text-sm font-semibold text-white">{edu.degree}</h4>
-                                <p className="text-xs text-brand-muted">
-                                  {edu.institution} · <span className="font-mono text-[#FF77B8]">{edu.year}</span>
-                                </p>
-                              </div>
-                            </div>
-
-                            <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-                              <button
-                                type="button"
-                                disabled={eduIndex === 0}
-                                onClick={() =>
-                                  editContent((d) => {
-                                    if (!d.education) return;
-                                    const [moved] = d.education.splice(eduIndex, 1);
-                                    d.education.splice(eduIndex - 1, 0, moved);
-                                  })
-                                }
-                                className="rounded p-1 text-xs text-zinc-500 hover:text-white disabled:opacity-30"
-                                title="Move Up"
-                              >
-                                ▲
-                              </button>
-                              <button
-                                type="button"
-                                disabled={eduIndex === (content.education?.length ?? 1) - 1}
-                                onClick={() =>
-                                  editContent((d) => {
-                                    if (!d.education) return;
-                                    const [moved] = d.education.splice(eduIndex, 1);
-                                    d.education.splice(eduIndex + 1, 0, moved);
-                                  })
-                                }
-                                className="rounded p-1 text-xs text-zinc-500 hover:text-white disabled:opacity-30"
-                                title="Move Down"
-                              >
-                                ▼
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  if (confirm(`Delete education entry "${edu.degree}"?`)) {
-                                    editContent((d) => {
-                                      d.education?.splice(eduIndex, 1);
-                                    });
-                                  }
-                                }}
-                                className="rounded p-1 text-xs text-red-400 hover:bg-red-500/20"
-                                title="Delete"
-                              >
-                                ✕
-                              </button>
-                              <span className="text-zinc-500 text-xs px-1">
-                                {isExpanded ? "Collapse ▲" : "Edit ▼"}
-                              </span>
-                            </div>
-                          </div>
-
-                          {isExpanded ? (
-                            <div className="p-5 pt-0 space-y-4 border-t border-white/5">
-                              <div className="grid gap-3 sm:grid-cols-2 pt-4">
-                                <div className="space-y-1">
-                                  <label className="text-[11px] font-medium text-brand-muted">Degree / Program Title</label>
-                                  <input
-                                    value={edu.degree}
-                                    onChange={(e) =>
-                                      editContent((d) => {
-                                        if (d.education) d.education[eduIndex].degree = e.target.value;
-                                      })
-                                    }
-                                    className={fieldClass}
-                                    placeholder="e.g. Master of Science in Computer Science (M.Sc.)"
-                                  />
-                                </div>
-                                <div className="space-y-1">
-                                  <label className="text-[11px] font-medium text-brand-muted">Institution / University</label>
-                                  <input
-                                    value={edu.institution}
-                                    onChange={(e) =>
-                                      editContent((d) => {
-                                        if (d.education) d.education[eduIndex].institution = e.target.value;
-                                      })
-                                    }
-                                    className={fieldClass}
-                                    placeholder="e.g. Nilgiri College of Arts and Science, Tamil Nadu"
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="grid gap-3 sm:grid-cols-2">
-                                <div className="space-y-1">
-                                  <label className="text-[11px] font-medium text-brand-muted">Years / Timeframe</label>
-                                  <input
-                                    value={edu.year}
-                                    onChange={(e) =>
-                                      editContent((d) => {
-                                        if (d.education) d.education[eduIndex].year = e.target.value;
-                                      })
-                                    }
-                                    className={fieldClass}
-                                    placeholder="e.g. 2022 – 2025"
-                                  />
-                                </div>
-                                <div className="space-y-1">
-                                  <label className="text-[11px] font-medium text-brand-muted">Honors / Tag (Optional)</label>
-                                  <input
-                                    value={edu.honors ?? ""}
-                                    onChange={(e) =>
-                                      editContent((d) => {
-                                        if (d.education) d.education[eduIndex].honors = e.target.value;
-                                      })
-                                    }
-                                    className={fieldClass}
-                                    placeholder="e.g. Winner of Media Supporter Award"
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="space-y-1">
-                                <label className="text-[11px] font-medium text-brand-muted">Academic Summary &amp; Focus</label>
-                                <textarea
-                                  rows={3}
-                                  value={edu.summary}
-                                  onChange={(e) =>
-                                    editContent((d) => {
-                                      if (d.education) d.education[eduIndex].summary = e.target.value;
-                                    })
-                                  }
-                                  className={fieldClass}
-                                  placeholder="Overview of learning and technical focus..."
-                                />
-                              </div>
-                            </div>
-                          ) : null}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Professional Certifications & Accolades */}
-                <div className="space-y-4 pt-6 border-t border-white/10">
-                  <div className="flex items-center justify-between pb-2 border-b border-white/10">
-                    <div>
-                      <h3 className="text-sm font-semibold text-white">Certifications &amp; Accolades</h3>
-                      <p className="text-xs text-brand-muted">
-                        Verified professional certificates, workshops, and recognition awards with image scans.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const newId = `cert-${Date.now()}`;
-                        editContent((d) => {
-                          if (!d.certifications) d.certifications = [];
-                          d.certifications.unshift({
-                            id: newId,
-                            name: "New Certificate",
-                            issuer: "Issuing Organization",
-                            year: new Date().getFullYear().toString(),
-                            credentialUrl: "",
-                            imageUrl: "",
-                          });
-                        });
-                        setExpandedCards((prev) => ({ ...prev, [newId]: true }));
-                      }}
-                      className="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-brand-accent hover:bg-white/10"
-                    >
-                      + Add Certificate
-                    </button>
-                  </div>
-
-                  <div className="space-y-4">
-                    {(content.certifications ?? []).map((cert, certIndex) => {
-                      const isExpanded = expandedCards[cert.id] ?? false;
-                      return (
-                        <div
-                          key={cert.id}
-                          className="rounded-2xl border border-white/10 bg-black/35 overflow-hidden transition"
-                        >
-                          <div
-                            className="flex items-center justify-between p-4 cursor-pointer hover:bg-white/5 select-none"
-                            onClick={() => toggleCard(cert.id)}
-                          >
-                            <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1 pr-2">
-                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#FF77B8]/20 text-[#FF77B8] text-xs font-bold font-numbers">
-                                {certIndex + 1}
-                              </span>
-                              <div className="min-w-0">
-                                <h4 className="text-sm font-semibold text-white flex flex-wrap items-center gap-1.5 truncate">
-                                  <span className="truncate">{cert.name}</span>
-                                  {cert.imageUrl ? (
-                                    <span className="rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] px-2 py-0.5 font-mono shrink-0">
-                                      Image
-                                    </span>
-                                  ) : null}
-                                </h4>
-                                <p className="text-xs text-brand-muted truncate">
-                                  {cert.issuer} · <span className="font-mono text-[#FF77B8]">{cert.year}</span>
-                                </p>
-                              </div>
-                            </div>
-
-                            <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-                              <button
-                                type="button"
-                                disabled={certIndex === 0}
-                                onClick={() =>
-                                  editContent((d) => {
-                                    if (!d.certifications) return;
-                                    const [moved] = d.certifications.splice(certIndex, 1);
-                                    d.certifications.splice(certIndex - 1, 0, moved);
-                                  })
-                                }
-                                className="rounded p-1 text-xs text-zinc-500 hover:text-white disabled:opacity-30"
-                                title="Move Up"
-                              >
-                                ▲
-                              </button>
-                              <button
-                                type="button"
-                                disabled={certIndex === (content.certifications?.length ?? 1) - 1}
-                                onClick={() =>
-                                  editContent((d) => {
-                                    if (!d.certifications) return;
-                                    const [moved] = d.certifications.splice(certIndex, 1);
-                                    d.certifications.splice(certIndex + 1, 0, moved);
-                                  })
-                                }
-                                className="rounded p-1 text-xs text-zinc-500 hover:text-white disabled:opacity-30"
-                                title="Move Down"
-                              >
-                                ▼
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  if (confirm(`Delete certificate "${cert.name}"?`)) {
-                                    editContent((d) => {
-                                      d.certifications?.splice(certIndex, 1);
-                                    });
-                                  }
-                                }}
-                                className="rounded p-1 text-xs text-red-400 hover:bg-red-500/20"
-                                title="Delete"
-                              >
-                                ✕
-                              </button>
-                              <span className="text-zinc-500 text-xs px-1">
-                                {isExpanded ? "Collapse ▲" : "Edit ▼"}
-                              </span>
-                            </div>
-                          </div>
-
-                          {isExpanded ? (
-                            <div className="p-5 pt-0 space-y-4 border-t border-white/5">
-                              <div className="grid gap-3 sm:grid-cols-2 pt-4">
-                                <div className="space-y-1">
-                                  <label className="text-[11px] font-medium text-brand-muted">Certificate Name</label>
-                                  <input
-                                    value={cert.name}
-                                    onChange={(e) =>
-                                      editContent((d) => {
-                                        if (d.certifications) d.certifications[certIndex].name = e.target.value;
-                                      })
-                                    }
-                                    className={fieldClass}
-                                    placeholder="e.g. Certified Graphic Designer"
-                                  />
-                                </div>
-                                <div className="space-y-1">
-                                  <label className="text-[11px] font-medium text-brand-muted">Issuing Organization</label>
-                                  <input
-                                    value={cert.issuer}
-                                    onChange={(e) =>
-                                      editContent((d) => {
-                                        if (d.certifications) d.certifications[certIndex].issuer = e.target.value;
-                                      })
-                                    }
-                                    className={fieldClass}
-                                    placeholder="e.g. Artisto Picasso E-Learning Pvt. Ltd."
-                                  />
-                                </div>
-                              </div>
-
-                              <div className="grid gap-3 sm:grid-cols-2">
-                                <div className="space-y-1">
-                                  <label className="text-[11px] font-medium text-brand-muted">Year Issued</label>
-                                  <input
-                                    value={cert.year}
-                                    onChange={(e) =>
-                                      editContent((d) => {
-                                        if (d.certifications) d.certifications[certIndex].year = e.target.value;
-                                      })
-                                    }
-                                    className={fieldClass}
-                                    placeholder="e.g. 2024"
-                                  />
-                                </div>
-                                <div className="space-y-1">
-                                  <label className="text-[11px] font-medium text-brand-muted">Verification Link (Optional)</label>
-                                  <input
-                                    value={cert.credentialUrl ?? ""}
-                                    onChange={(e) =>
-                                      editContent((d) => {
-                                        if (d.certifications) d.certifications[certIndex].credentialUrl = e.target.value;
-                                      })
-                                    }
-                                    className={fieldClass}
-                                    placeholder="https://..."
-                                  />
-                                </div>
-                              </div>
-
-                              {/* Certificate Image Scan Upload */}
-                              <MediaField
-                                label="Certificate Image Scan / Document"
-                                url={cert.imageUrl ?? ""}
-                                helperText="Upload or paste the certificate image. Clicking this certificate on your portfolio opens this in a high-resolution popup window."
-                                onUrlChange={(url) => {
-                                  editContent((d) => {
-                                    if (d.certifications) d.certifications[certIndex].imageUrl = url;
-                                  });
-                                }}
-                                isUploading={uploadingField === `cert-${certIndex}`}
-                                onUpload={(file) =>
-                                  handleMediaUpload(file, `cert-${certIndex}`, (url) => {
-                                    editContent((d) => {
-                                      if (d.certifications) d.certifications[certIndex].imageUrl = url;
-                                    });
-                                  })
-                                }
-                              />
-                            </div>
-                          ) : null}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            ) : null}
-
-            {/* SECTION: FEATURED WORKS */}
-            {activeSection === "featured" ? (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between pb-2">
-                  <p className="text-xs text-brand-muted">
-                    Showcase projects with deep case study breakdown (challenge, research, design, outcome).
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const newId = `work-${Date.now()}`;
-                      editContent((d) => {
-                        d.featuredWorks.push({
-                          id: newId,
-                          title: "New Featured Project",
-                          subtitle: "Category / Client",
-                          mediaKind: "image",
-                          mediaUrl: "",
-                          challenge: "Describe client or product challenge.",
-                          research: "Describe research and discovery.",
-                          design: "Describe creative design approach.",
-                          result: "Describe measurable metrics and impact.",
-                          tools: ["Figma", "Next.js"],
-                          caseStudyUrl: "#",
-                        });
-                      });
-                      setExpandedCards((prev) => ({ ...prev, [newId]: true }));
-                    }}
-                    className="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-brand-accent hover:bg-white/10"
-                  >
-                    + Add Featured Project
-                  </button>
-                </div>
-
-                <div className="space-y-4">
-                  {content.featuredWorks.map((work, workIndex) => {
-                    const isExpanded = expandedCards[work.id] ?? false;
-                    return (
-                      <div
-                        key={work.id}
-                        className="rounded-2xl border border-white/10 bg-black/35 overflow-hidden transition"
-                      >
-                        {/* Header bar */}
-                        <div
-                          className="flex items-center justify-between p-4 cursor-pointer hover:bg-white/5 select-none"
-                          onClick={() => toggleCard(work.id)}
-                        >
-                          <div className="flex items-center gap-3">
-                            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-brand-accent/20 text-brand-accent text-xs font-bold font-numbers">
-                              {workIndex + 1}
-                            </span>
-                            <div>
-                              <h4 className="text-sm font-semibold text-white">{work.title}</h4>
-                              <p className="text-xs text-brand-muted">{work.subtitle}</p>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
-                            <button
-                              type="button"
-                              disabled={workIndex === 0}
-                              onClick={() =>
-                                editContent((d) => {
-                                  const [moved] = d.featuredWorks.splice(workIndex, 1);
-                                  d.featuredWorks.splice(workIndex - 1, 0, moved);
-                                })
-                              }
-                              className="rounded p-1 text-xs text-zinc-500 hover:text-white disabled:opacity-30"
-                              title="Move Up"
-                            >
-                              ▲
-                            </button>
-                            <button
-                              type="button"
-                              disabled={workIndex === content.featuredWorks.length - 1}
-                              onClick={() =>
-                                editContent((d) => {
-                                  const [moved] = d.featuredWorks.splice(workIndex, 1);
-                                  d.featuredWorks.splice(workIndex + 1, 0, moved);
-                                })
-                              }
-                              className="rounded p-1 text-xs text-zinc-500 hover:text-white disabled:opacity-30"
-                              title="Move Down"
-                            >
-                              ▼
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (confirm(`Delete project "${work.title}"?`)) {
-                                  editContent((d) => {
-                                    d.featuredWorks.splice(workIndex, 1);
-                                  });
-                                }
-                              }}
-                              className="rounded p-1 text-xs text-red-400 hover:bg-red-500/20"
-                              title="Delete"
-                            >
-                              ✕
-                            </button>
-                            <span className="text-zinc-500 text-xs px-1">
-                              {isExpanded ? "Collapse ▲" : "Edit ▼"}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Collapsible form */}
-                        {isExpanded ? (
-                          <div className="p-5 pt-0 space-y-4 border-t border-white/5">
-                            <div className="grid gap-3 sm:grid-cols-2 pt-4">
-                              <div className="space-y-1">
-                                <label className="text-[11px] font-medium text-brand-muted">Project Title</label>
-                                <input
-                                  value={work.title}
-                                  onChange={(e) =>
-                                    editContent((d) => {
-                                      d.featuredWorks[workIndex].title = e.target.value;
-                                    })
-                                  }
-                                  className={fieldClass}
-                                />
-                              </div>
-                              <div className="space-y-1">
-                                <label className="text-[11px] font-medium text-brand-muted">Category / Subtitle</label>
-                                <input
-                                  value={work.subtitle}
-                                  onChange={(e) =>
-                                    editContent((d) => {
-                                      d.featuredWorks[workIndex].subtitle = e.target.value;
-                                    })
-                                  }
-                                  className={fieldClass}
-                                />
-                              </div>
-                            </div>
-
-                            <MediaField
-                              label="Project Cover Media"
-                              url={work.mediaUrl}
-                              mediaKind={work.mediaKind}
-                              isUploading={uploadingField === `work-${workIndex}`}
-                              onUrlChange={(url) =>
-                                editContent((d) => {
-                                  d.featuredWorks[workIndex].mediaUrl = url;
-                                })
-                              }
-                              onKindChange={(kind) =>
-                                editContent((d) => {
-                                  d.featuredWorks[workIndex].mediaKind = kind;
-                                })
-                              }
-                              onUpload={(file) =>
-                                handleMediaUpload(file, `work-${workIndex}`, (url, kind) => {
-                                  editContent((d) => {
-                                    d.featuredWorks[workIndex].mediaUrl = url;
-                                    d.featuredWorks[workIndex].mediaKind = kind;
-                                  });
-                                })
-                              }
-                            />
-
-                            <div className="grid gap-3 sm:grid-cols-2">
-                              <div className="space-y-1">
-                                <label className="text-[11px] font-medium text-brand-muted">1. The Challenge</label>
-                                <textarea
-                                  rows={3}
-                                  value={work.challenge}
-                                  onChange={(e) =>
-                                    editContent((d) => {
-                                      d.featuredWorks[workIndex].challenge = e.target.value;
-                                    })
-                                  }
-                                  className={fieldClass}
-                                />
-                              </div>
-                              <div className="space-y-1">
-                                <label className="text-[11px] font-medium text-brand-muted">2. Research & Discovery</label>
-                                <textarea
-                                  rows={3}
-                                  value={work.research}
-                                  onChange={(e) =>
-                                    editContent((d) => {
-                                      d.featuredWorks[workIndex].research = e.target.value;
-                                    })
-                                  }
-                                  className={fieldClass}
-                                />
-                              </div>
-                              <div className="space-y-1">
-                                <label className="text-[11px] font-medium text-brand-muted">3. Creative Design Approach</label>
-                                <textarea
-                                  rows={3}
-                                  value={work.design}
-                                  onChange={(e) =>
-                                    editContent((d) => {
-                                      d.featuredWorks[workIndex].design = e.target.value;
-                                    })
-                                  }
-                                  className={fieldClass}
-                                />
-                              </div>
-                              <div className="space-y-1">
-                                <label className="text-[11px] font-medium text-brand-muted">4. Result & Impact</label>
-                                <textarea
-                                  rows={3}
-                                  value={work.result}
-                                  onChange={(e) =>
-                                    editContent((d) => {
-                                      d.featuredWorks[workIndex].result = e.target.value;
-                                    })
-                                  }
-                                  className={fieldClass}
-                                />
-                              </div>
-                            </div>
-
-                            <TagListEditor
-                              title="Tools & Technologies Used"
-                              tags={work.tools}
-                              onChange={(tags) =>
-                                editContent((d) => {
-                                  d.featuredWorks[workIndex].tools = tags;
-                                })
-                              }
-                            />
-
-                            <div className="grid gap-3 sm:grid-cols-3">
-                              <div className="space-y-1">
-                                <label className="text-[11px] font-medium text-brand-muted">Case Study URL (Behance / Article)</label>
-                                <input
-                                  value={work.caseStudyUrl ?? ""}
-                                  onChange={(e) =>
-                                    editContent((d) => {
-                                      d.featuredWorks[workIndex].caseStudyUrl = e.target.value;
-                                    })
-                                  }
-                                  placeholder="https://behance.net/..."
-                                  className={fieldClass}
-                                />
-                              </div>
-                              <div className="space-y-1">
-                                <label className="text-[11px] font-medium text-brand-muted">Live Project URL</label>
-                                <input
-                                  value={work.liveUrl ?? ""}
-                                  onChange={(e) =>
-                                    editContent((d) => {
-                                      d.featuredWorks[workIndex].liveUrl = e.target.value;
-                                    })
-                                  }
-                                  placeholder="https://example.com"
-                                  className={fieldClass}
-                                />
-                              </div>
-                              <div className="space-y-1">
-                                <label className="text-[11px] font-medium text-brand-muted">GitHub Repository URL</label>
-                                <input
-                                  value={work.githubUrl ?? ""}
-                                  onChange={(e) =>
-                                    editContent((d) => {
-                                      d.featuredWorks[workIndex].githubUrl = e.target.value;
-                                    })
-                                  }
-                                  placeholder="https://github.com/..."
-                                  className={fieldClass}
-                                />
-                              </div>
-                            </div>
-                          </div>
-                        ) : null}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : null}
-
-            {/* SECTION: SERVICES */}
-            {activeSection === "services" ? (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between pb-2">
-                  <p className="text-xs text-brand-muted">Capabilities offered to clients.</p>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      editContent((d) => {
-                        d.services.push({
-                          id: `svc-${Date.now()}`,
-                          title: "New Capability",
-                          description: "Description of what this service covers.",
-                        });
-                      })
+                  <Field
+                    label="Title"
+                    value={srv.title}
+                    onChange={(v) =>
+                      update((p) => ({
+                        ...p,
+                        services: p.services.map((s) => (s.id === srv.id ? { ...s, title: v } : s)),
+                      }))
                     }
-                    className="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-brand-accent hover:bg-white/10"
-                  >
-                    + Add Service
-                  </button>
-                </div>
-
-                <div className="grid gap-4 md:grid-cols-2">
-                  {content.services.map((service, index) => (
-                    <div
-                      key={service.id}
-                      className="rounded-2xl border border-white/10 bg-black/30 p-4 space-y-3"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-brand-accent">
-                          Service #{index + 1}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            editContent((d) => {
-                              d.services.splice(index, 1);
-                            })
-                          }
-                          className="text-xs text-zinc-500 hover:text-red-400"
-                        >
-                          ✕
-                        </button>
-                      </div>
-
-                      <input
-                        value={service.title}
-                        onChange={(e) =>
-                          editContent((d) => {
-                            d.services[index].title = e.target.value;
-                          })
-                        }
-                        className={fieldClass}
-                        placeholder="Service Title"
-                      />
-
-                      <textarea
-                        rows={3}
-                        value={service.description}
-                        onChange={(e) =>
-                          editContent((d) => {
-                            d.services[index].description = e.target.value;
-                          })
-                        }
-                        className={fieldClass}
-                        placeholder="Service Description"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-
-            {/* SECTION: TOOLBOX */}
-            {activeSection === "toolbox" ? (
-              <div className="space-y-6">
-                <p className="text-xs text-brand-muted">
-                  Software, languages, and frameworks categorized by purpose.
-                </p>
-
-                <TagListEditor
-                  title="Design Stack & Tools"
-                  tags={content.toolbox.design}
-                  onChange={(tags) =>
-                    editContent((d) => {
-                      d.toolbox.design = tags;
-                    })
-                  }
-                />
-
-                <TagListEditor
-                  title="Development Stack & Frameworks"
-                  tags={content.toolbox.development}
-                  onChange={(tags) =>
-                    editContent((d) => {
-                      d.toolbox.development = tags;
-                    })
-                  }
-                />
-
-                <TagListEditor
-                  title="Currently Learning & Exploring"
-                  tags={content.toolbox.learning}
-                  onChange={(tags) =>
-                    editContent((d) => {
-                      d.toolbox.learning = tags;
-                    })
-                  }
-                />
-              </div>
-            ) : null}
-
-            {/* SECTION: WHY WORK WITH ME */}
-            {activeSection === "why" ? (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between pb-2">
-                  <p className="text-xs text-brand-muted">Your core values and strengths.</p>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      editContent((d) => {
-                        d.whyWorkWithMe.push({
-                          id: `why-${Date.now()}`,
-                          title: "Core Value",
-                          description: "Why this matters to clients.",
-                        });
-                      })
-                    }
-                    className="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-brand-accent hover:bg-white/10"
-                  >
-                    + Add Value
-                  </button>
-                </div>
-
-                <div className="grid gap-4 md:grid-cols-3">
-                  {content.whyWorkWithMe.map((item, index) => (
-                    <div
-                      key={item.id}
-                      className="rounded-2xl border border-white/10 bg-black/30 p-4 space-y-3"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-brand-accent">
-                          Card #{index + 1}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            editContent((d) => {
-                              d.whyWorkWithMe.splice(index, 1);
-                            })
-                          }
-                          className="text-xs text-zinc-500 hover:text-red-400"
-                        >
-                          ✕
-                        </button>
-                      </div>
-
-                      <input
-                        value={item.title}
-                        onChange={(e) =>
-                          editContent((d) => {
-                            d.whyWorkWithMe[index].title = e.target.value;
-                          })
-                        }
-                        className={fieldClass}
-                        placeholder="Value Title"
-                      />
-
-                      <textarea
-                        rows={3}
-                        value={item.description}
-                        onChange={(e) =>
-                          editContent((d) => {
-                            d.whyWorkWithMe[index].description = e.target.value;
-                          })
-                        }
-                        className={fieldClass}
-                        placeholder="Value Description"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-
-            {/* SECTION: NUMBERS */}
-            {activeSection === "numbers" ? (
-              <div className="space-y-4">
-                <div className="flex items-center justify-between pb-2">
-                  <p className="text-xs text-brand-muted">
-                    Animated statistical counters (years of experience, projects delivered, etc.).
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      editContent((d) => {
-                        d.numbers.push({
-                          id: `stat-${Date.now()}`,
-                          value: 10,
-                          suffix: "+",
-                          label: "Projects Completed",
-                        });
-                      })
-                    }
-                    className="rounded-xl border border-white/15 bg-white/5 px-3 py-1.5 text-xs text-brand-accent hover:bg-white/10"
-                  >
-                    + Add Counter
-                  </button>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-                  {content.numbers.map((stat, index) => (
-                    <div
-                      key={stat.id}
-                      className="rounded-2xl border border-white/10 bg-black/30 p-4 space-y-3"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-brand-accent">
-                          Stat #{index + 1}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            editContent((d) => {
-                              d.numbers.splice(index, 1);
-                            })
-                          }
-                          className="text-xs text-zinc-500 hover:text-red-400"
-                        >
-                          ✕
-                        </button>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2">
-                        <div>
-                          <label className="text-[10px] text-brand-muted">Value</label>
-                          <input
-                            type="number"
-                            value={stat.value}
-                            onChange={(e) =>
-                              editContent((d) => {
-                                d.numbers[index].value = Number(e.target.value) || 0;
-                              })
-                            }
-                            className={fieldClass}
-                          />
-                        </div>
-                        <div>
-                          <label className="text-[10px] text-brand-muted">Suffix</label>
-                          <input
-                            value={stat.suffix ?? ""}
-                            onChange={(e) =>
-                              editContent((d) => {
-                                d.numbers[index].suffix = e.target.value;
-                              })
-                            }
-                            className={fieldClass}
-                            placeholder="e.g. +"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="text-[10px] text-brand-muted">Label</label>
-                        <input
-                          value={stat.label}
-                          onChange={(e) =>
-                            editContent((d) => {
-                              d.numbers[index].label = e.target.value;
-                            })
-                          }
-                          className={fieldClass}
-                          placeholder="Label"
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-
-            {/* SECTION: CONTACT & SOCIAL */}
-            {activeSection === "contact" ? (
-              <div className="space-y-6">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Contact Section Title</label>
-                    <input
-                      value={content.contact.title}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.contact.title = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Location</label>
-                    <input
-                      value={content.contact.location}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.contact.location = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                      placeholder="City, Country"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-brand-muted">Description / Prompt</label>
-                  <textarea
+                  />
+                  <Field
+                    label="Description"
+                    multiline
                     rows={2}
-                    value={content.contact.description}
-                    onChange={(e) =>
-                      editContent((d) => {
-                        d.contact.description = e.target.value;
-                      })
+                    value={srv.description}
+                    onChange={(v) =>
+                      update((p) => ({
+                        ...p,
+                        services: p.services.map((s) =>
+                          s.id === srv.id ? { ...s, description: v } : s,
+                        ),
+                      }))
                     }
-                    className={fieldClass}
                   />
                 </div>
+              ))}
+            </div>
+          )}
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Email Address</label>
-                    <input
-                      type="email"
-                      value={content.contact.email}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.contact.email = e.target.value;
-                        })
+          {/* STATS & NUMBERS */}
+          {activeSection === "numbers" && (
+            <div className="grid gap-4 rounded-lg border border-white/[0.08] bg-[#111111] p-6 sm:grid-cols-2">
+              {content.numbers.map((num) => (
+                <div key={num.id} className="space-y-3 rounded-md border border-white/[0.08] bg-[#0C0C0C] p-4">
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-semibold uppercase tracking-wider text-[#D4D4D4]">
+                        Value
+                      </label>
+                      <input
+                        type="number"
+                        value={num.value}
+                        onChange={(e) =>
+                          update((p) => ({
+                            ...p,
+                            numbers: p.numbers.map((n) =>
+                              n.id === num.id ? { ...n, value: Number(e.target.value) || 0 } : n,
+                            ),
+                          }))
+                        }
+                        className="w-full rounded-md border border-white/12 bg-[#0A0A0A] px-3 py-2 text-sm text-[#F5F5F5] focus:border-[#FF4D2A] focus:outline-none"
+                      />
+                    </div>
+                    <Field
+                      label="Suffix"
+                      placeholder="+ or %"
+                      value={num.suffix ?? ""}
+                      onChange={(v) =>
+                        update((p) => ({
+                          ...p,
+                          numbers: p.numbers.map((n) => (n.id === num.id ? { ...n, suffix: v } : n)),
+                        }))
                       }
-                      className={fieldClass}
                     />
                   </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Phone Number</label>
-                    <input
-                      value={content.contact.phone}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.contact.phone = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                    />
-                  </div>
+                  <Field
+                    label="Label"
+                    value={num.label}
+                    onChange={(v) =>
+                      update((p) => ({
+                        ...p,
+                        numbers: p.numbers.map((n) => (n.id === num.id ? { ...n, label: v } : n)),
+                      }))
+                    }
+                  />
                 </div>
+              ))}
+            </div>
+          )}
 
-                <div className="space-y-3 pt-3 border-t border-white/10">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-brand-accent">
-                    Social &amp; Professional Channels
-                  </h3>
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-brand-muted">Instagram URL</label>
-                      <input
-                        value={content.contact.instagramUrl}
-                        onChange={(e) =>
-                          editContent((d) => {
-                            d.contact.instagramUrl = e.target.value;
-                          })
-                        }
-                        className={fieldClass}
-                        placeholder="https://instagram.com/..."
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-brand-muted">LinkedIn URL</label>
-                      <input
-                        value={content.contact.linkedinUrl}
-                        onChange={(e) =>
-                          editContent((d) => {
-                            d.contact.linkedinUrl = e.target.value;
-                          })
-                        }
-                        className={fieldClass}
-                        placeholder="https://linkedin.com/in/..."
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-brand-muted">WhatsApp URL</label>
-                      <input
-                        value={content.contact.whatsappUrl}
-                        onChange={(e) =>
-                          editContent((d) => {
-                            d.contact.whatsappUrl = e.target.value;
-                          })
-                        }
-                        className={fieldClass}
-                        placeholder="https://wa.me/..."
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-brand-muted">GitHub Profile URL</label>
-                      <input
-                        value={content.contact.githubUrl ?? ""}
-                        onChange={(e) =>
-                          editContent((d) => {
-                            d.contact.githubUrl = e.target.value;
-                          })
-                        }
-                        className={fieldClass}
-                        placeholder="https://github.com/..."
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-brand-muted">Behance / Dribbble Portfolio URL</label>
-                      <input
-                        value={content.contact.behanceUrl ?? ""}
-                        onChange={(e) =>
-                          editContent((d) => {
-                            d.contact.behanceUrl = e.target.value;
-                          })
-                        }
-                        className={fieldClass}
-                        placeholder="https://behance.net/..."
-                      />
-                    </div>
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-brand-muted">Availability Status Badge</label>
-                      <input
-                        value={content.contact.availabilityStatus ?? ""}
-                        onChange={(e) =>
-                          editContent((d) => {
-                            d.contact.availabilityStatus = e.target.value;
-                          })
-                        }
-                        className={fieldClass}
-                        placeholder="e.g. Available for select projects"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2 pt-2">
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Bottom Project CTA Button Label</label>
-                    <input
-                      value={content.contact.projectCtaLabel}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.contact.projectCtaLabel = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-brand-muted">Bottom Project CTA Target</label>
-                    <input
-                      value={content.contact.projectCtaHref}
-                      onChange={(e) =>
-                        editContent((d) => {
-                          d.contact.projectCtaHref = e.target.value;
-                        })
-                      }
-                      className={fieldClass}
-                    />
-                  </div>
-                </div>
+          {/* CONTACT & SOCIALS */}
+          {activeSection === "contact" && (
+            <div className="space-y-4 rounded-lg border border-white/[0.08] bg-[#111111] p-6">
+              <Field
+                label="Headline"
+                value={content.contact.title}
+                onChange={(v) => update((p) => ({ ...p, contact: { ...p.contact, title: v } }))}
+              />
+              <Field
+                label="Description"
+                multiline
+                rows={2}
+                value={content.contact.description}
+                onChange={(v) => update((p) => ({ ...p, contact: { ...p.contact, description: v } }))}
+              />
+              <div className="grid gap-4 md:grid-cols-2">
+                <Field
+                  label="Email"
+                  value={content.contact.email}
+                  onChange={(v) => update((p) => ({ ...p, contact: { ...p.contact, email: v } }))}
+                />
+                <Field
+                  label="Phone"
+                  value={content.contact.phone}
+                  onChange={(v) => update((p) => ({ ...p, contact: { ...p.contact, phone: v } }))}
+                />
+                <Field
+                  label="Location"
+                  value={content.contact.location}
+                  onChange={(v) => update((p) => ({ ...p, contact: { ...p.contact, location: v } }))}
+                />
+                <Field
+                  label="Instagram URL"
+                  value={content.contact.instagramUrl ?? ""}
+                  onChange={(v) => update((p) => ({ ...p, contact: { ...p.contact, instagramUrl: v } }))}
+                />
+                <Field
+                  label="LinkedIn URL"
+                  value={content.contact.linkedinUrl ?? ""}
+                  onChange={(v) => update((p) => ({ ...p, contact: { ...p.contact, linkedinUrl: v } }))}
+                />
+                <Field
+                  label="WhatsApp URL"
+                  value={content.contact.whatsappUrl ?? ""}
+                  onChange={(v) => update((p) => ({ ...p, contact: { ...p.contact, whatsappUrl: v } }))}
+                />
+                <Field
+                  label="GitHub URL"
+                  value={content.contact.githubUrl ?? ""}
+                  onChange={(v) => update((p) => ({ ...p, contact: { ...p.contact, githubUrl: v } }))}
+                />
+                <Field
+                  label="Behance URL"
+                  value={content.contact.behanceUrl ?? ""}
+                  onChange={(v) => update((p) => ({ ...p, contact: { ...p.contact, behanceUrl: v } }))}
+                />
               </div>
-            ) : null}
+            </div>
+          )}
 
-            {/* SECTION: FOOTER */}
-            {activeSection === "footer" ? (
-              <div className="space-y-4 max-w-xl">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-brand-muted">Headline (Line One)</label>
-                  <input
-                    value={content.footer.lineOne}
-                    onChange={(e) =>
-                      editContent((d) => {
-                        d.footer.lineOne = e.target.value;
-                      })
-                    }
-                    className={fieldClass}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-brand-muted">Subtext (Line Two)</label>
-                  <input
-                    value={content.footer.lineTwo}
-                    onChange={(e) =>
-                      editContent((d) => {
-                        d.footer.lineTwo = e.target.value;
-                      })
-                    }
-                    className={fieldClass}
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-brand-muted">Credit Badge</label>
-                  <input
-                    value={content.footer.credit}
-                    onChange={(e) =>
-                      editContent((d) => {
-                        d.footer.credit = e.target.value;
-                      })
-                    }
-                    className={fieldClass}
-                  />
-                </div>
-              </div>
-            ) : null}
+          {/* FOOTER */}
+          {activeSection === "footer" && (
+            <div className="space-y-4 rounded-lg border border-white/[0.08] bg-[#111111] p-6">
+              <Field
+                label="Footer Line One"
+                value={content.footer.lineOne}
+                onChange={(v) => update((p) => ({ ...p, footer: { ...p.footer, lineOne: v } }))}
+              />
+              <Field
+                label="Footer Line Two"
+                value={content.footer.lineTwo}
+                onChange={(v) => update((p) => ({ ...p, footer: { ...p.footer, lineTwo: v } }))}
+              />
+              <Field
+                label="Footer Credit"
+                value={content.footer.credit}
+                onChange={(v) => update((p) => ({ ...p, footer: { ...p.footer, credit: v } }))}
+              />
+            </div>
+          )}
 
-            {/* SECTION: SETTINGS & SECURITY */}
-            {activeSection === "settings" ? (
-              <div className="space-y-8 max-w-2xl">
-                {/* Account details */}
-                <div className="rounded-2xl border border-white/10 bg-black/30 p-5 space-y-2">
-                  <h3 className="text-sm font-semibold text-white">Current Admin Account</h3>
-                  <div className="flex items-center gap-2 text-xs text-brand-muted">
-                    <span>Registered Email:</span>
-                    <span className="font-mono text-brand-accent">{accountEmail || "Loading..."}</span>
-                  </div>
-                </div>
+          {/* SECURITY & ACCOUNT */}
+          {activeSection === "settings" && (
+            <div className="grid gap-6 md:grid-cols-2">
+              <form
+                onSubmit={(e) => void handlePasswordSubmit(e)}
+                className="space-y-4 rounded-lg border border-white/[0.08] bg-[#111111] p-6"
+              >
+                <h2 className="text-sm font-semibold text-[#F5F5F5]">Change Password</h2>
+                <input
+                  type="password"
+                  required
+                  placeholder="Current password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  className="w-full rounded-md border border-white/12 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-[#F5F5F5] focus:border-[#FF4D2A] focus:outline-none"
+                />
+                <input
+                  type="password"
+                  required
+                  placeholder="New password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="w-full rounded-md border border-white/12 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-[#F5F5F5] focus:border-[#FF4D2A] focus:outline-none"
+                />
+                <input
+                  type="password"
+                  required
+                  placeholder="Confirm new password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="w-full rounded-md border border-white/12 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-[#F5F5F5] focus:border-[#FF4D2A] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="w-full rounded-md bg-[#FF4D2A] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#0A0A0A]"
+                >
+                  Update Password
+                </button>
+                {passwordMsg && <p className="text-xs text-[#A3A3A3]">{passwordMsg}</p>}
+              </form>
 
-                {/* Change Password */}
-                <form onSubmit={resetCredentials} className="rounded-2xl border border-white/10 bg-black/30 p-5 space-y-4">
-                  <div>
-                    <h3 className="text-sm font-semibold text-white">Change Admin Password</h3>
-                    <p className="text-xs text-brand-muted">Requires your existing password to verify identity.</p>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div className="space-y-1">
-                      <label className="text-[11px] text-brand-muted">Current Password</label>
-                      <input
-                        type="password"
-                        required
-                        value={currentPassword}
-                        onChange={(e) => setCurrentPassword(e.target.value)}
-                        className={fieldClass}
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-[11px] text-brand-muted">New Password (min 8 characters)</label>
-                      <input
-                        type="password"
-                        required
-                        minLength={8}
-                        value={newLoginPassword}
-                        onChange={(e) => setNewLoginPassword(e.target.value)}
-                        className={fieldClass}
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-[11px] text-brand-muted">Confirm New Password</label>
-                      <input
-                        type="password"
-                        required
-                        minLength={8}
-                        value={confirmNewLoginPassword}
-                        onChange={(e) => setConfirmNewLoginPassword(e.target.value)}
-                        className={fieldClass}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-2">
-                    <button
-                      type="submit"
-                      className="rounded-xl bg-gradient-accent px-4 py-2 text-xs font-semibold text-black hover:brightness-110"
-                    >
-                      Update Password
-                    </button>
-                    {passwordState ? (
-                      <span className="text-xs text-brand-accent">{passwordState}</span>
-                    ) : null}
-                  </div>
-                </form>
-
-                {/* Email change */}
-                <form onSubmit={changeEmailWithOtp} className="rounded-2xl border border-white/10 bg-black/30 p-5 space-y-4">
-                  <div>
-                    <h3 className="text-sm font-semibold text-white">Change Admin Email</h3>
-                    <p className="text-xs text-brand-muted">
-                      {emailLocked && !otpConfigured
-                        ? "Email updates require setting ADMIN_EMAIL_CHANGE_OTP in your environment variables."
-                        : "Enter current password and one-time OTP."}
-                    </p>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div className="space-y-1">
-                      <label className="text-[11px] text-brand-muted">Current Password</label>
-                      <input
-                        type="password"
-                        required
-                        disabled={emailLocked && !otpConfigured}
-                        value={emailChangeCurrentPassword}
-                        onChange={(e) => setEmailChangeCurrentPassword(e.target.value)}
-                        className={fieldClass}
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-[11px] text-brand-muted">New Email Address</label>
-                      <input
-                        type="email"
-                        required
-                        disabled={emailLocked && !otpConfigured}
-                        value={pendingNewEmail}
-                        onChange={(e) => setPendingNewEmail(e.target.value)}
-                        className={fieldClass}
-                      />
-                    </div>
-                    <div className="space-y-1">
-                      <label className="text-[11px] text-brand-muted">OTP Code</label>
-                      <input
-                        type="text"
-                        required
-                        disabled={emailLocked && !otpConfigured}
-                        value={emailOtpCode}
-                        onChange={(e) => setEmailOtpCode(e.target.value)}
-                        className={fieldClass}
-                        placeholder="6-digit security code"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-2">
-                    <button
-                      type="submit"
-                      disabled={emailLocked && !otpConfigured}
-                      className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-xs font-medium text-white hover:bg-white/10 disabled:opacity-40"
-                    >
-                      Verify & Change Email
-                    </button>
-                    {emailChangeState ? (
-                      <span className="text-xs text-brand-accent">{emailChangeState}</span>
-                    ) : null}
-                  </div>
-                </form>
-              </div>
-            ) : null}
-          </main>
-        </div>
+              <form
+                onSubmit={(e) => void handleEmailSubmit(e)}
+                className="space-y-4 rounded-lg border border-white/[0.08] bg-[#111111] p-6"
+              >
+                <h2 className="text-sm font-semibold text-[#F5F5F5]">Change Admin Email</h2>
+                <input
+                  type="password"
+                  required
+                  placeholder="Current password"
+                  value={emailPassword}
+                  onChange={(e) => setEmailPassword(e.target.value)}
+                  className="w-full rounded-md border border-white/12 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-[#F5F5F5] focus:border-[#FF4D2A] focus:outline-none"
+                />
+                <input
+                  type="email"
+                  required
+                  placeholder="New email address"
+                  value={nextEmail}
+                  onChange={(e) => setNextEmail(e.target.value)}
+                  className="w-full rounded-md border border-white/12 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-[#F5F5F5] focus:border-[#FF4D2A] focus:outline-none"
+                />
+                <input
+                  type="text"
+                  required
+                  placeholder="OTP verification code"
+                  value={emailOtp}
+                  onChange={(e) => setEmailOtp(e.target.value)}
+                  className="w-full rounded-md border border-white/12 bg-[#0A0A0A] px-3.5 py-2.5 text-sm text-[#F5F5F5] focus:border-[#FF4D2A] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="w-full rounded-md bg-[#FF4D2A] px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#0A0A0A]"
+                >
+                  Update Email
+                </button>
+                {emailMsg && <p className="text-xs text-[#A3A3A3]">{emailMsg}</p>}
+              </form>
+            </div>
+          )}
+        </main>
       </div>
     </div>
   );

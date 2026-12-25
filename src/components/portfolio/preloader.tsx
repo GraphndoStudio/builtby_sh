@@ -69,7 +69,7 @@ export function Preloader({ brandName, onComplete }: PreloaderProps) {
       setProgress(rounded);
 
       if (rounded < 45) setStageLabel("LOADING TYPOGRAPHY");
-      else if (rounded < 85) setStageLabel("INITIALIZING WEBGL");
+      else if (rounded < 85) setStageLabel("PREPARING MOTION");
       else setStageLabel("EXPERIENCE READY");
 
       const doneReading = fontsReady && docReady && rounded >= 98 && elapsed >= 520;
@@ -148,7 +148,7 @@ export function Preloader({ brandName, onComplete }: PreloaderProps) {
             </div>
             <div className="flex items-end justify-between">
               <span className="font-mono-label text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-[#8C8A84]">
-                Graphic Design / Creative Engineering / WebGL
+                Graphic Design / Creative Engineering / Motion
               </span>
               <span className="font-display font-numbers text-[clamp(1.8rem,4.5vw,3.6rem)] leading-none tabular-nums text-[#F4F1EA]">
                 {String(progress).padStart(2, "0")}

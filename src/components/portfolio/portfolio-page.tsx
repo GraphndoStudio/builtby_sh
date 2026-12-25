@@ -27,6 +27,7 @@ import { CustomCursor } from "./custom-cursor";
 import { Preloader } from "./preloader";
 import { Navigation } from "./navigation";
 import { ImmersiveHero } from "./immersive-hero";
+import { HorizontalWorks } from "./horizontal-works";
 import { MediaThumb } from "./media-thumb";
 import { ShowcaseMarquee } from "./showcase-marquee";
 import {
@@ -36,7 +37,6 @@ import {
 import {
   EditorialRule,
   MagneticElement,
-  ScrambleText,
   TiltFrame,
 } from "./text-effects";
 
@@ -335,6 +335,43 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
           },
         );
       });
+
+      // About portrait scrubbed rectangular mask expansion
+      gsap.utils.toArray<HTMLElement>("[data-mask-expand]").forEach((el) => {
+        gsap.fromTo(
+          el,
+          { clipPath: "inset(10% 8% 10% 8%)" },
+          {
+            clipPath: "inset(0% 0% 0% 0%)",
+            ease: "none",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 90%",
+              end: "top 35%",
+              scrub: 0.6,
+            },
+          },
+        );
+      });
+
+      // Kinetic horizontal typography drift bands
+      gsap.utils.toArray<HTMLElement>("[data-kinetic-row]").forEach((row) => {
+        const dir = row.dataset.kineticRow === "right" ? 1 : -1;
+        gsap.fromTo(
+          row,
+          { xPercent: dir === -1 ? 4 : -14 },
+          {
+            xPercent: dir === -1 ? -14 : 4,
+            ease: "none",
+            scrollTrigger: {
+              trigger: row,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.5,
+            },
+          },
+        );
+      });
     },
     { scope: rootRef, dependencies: [journeyTab] },
   );
@@ -348,25 +385,55 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
     { label: "Behance", href: content.contact.behanceUrl },
   ].filter((s) => Boolean(s.href));
 
-  // Capabilities mapped from real content.toolbox
+  // Exact high-signal horizontal editorial disciplines
   const capabilities = [
     {
       index: "01",
       title: "Visual Design",
-      subtitle: "Identity, Editorial & Art Direction",
-      items: content.toolbox.design,
+      subtitle: "IDENTITY, EDITORIAL & ART DIRECTION",
+      description:
+        "Crafting distinctive brand identities, typographic systems, and editorial layouts designed to stand out across digital and print.",
+      items: [
+        "Brand Identity",
+        "Art Direction",
+        "Typography",
+        "Editorial Layout",
+        "Adobe Illustrator",
+        "Photoshop",
+        "Figma",
+      ],
     },
     {
       index: "02",
       title: "Development",
-      subtitle: "Responsive Frontends & UI Systems",
-      items: content.toolbox.development,
+      subtitle: "RESPONSIVE FRONTENDS & UI SYSTEMS",
+      description:
+        "Building fast, scalable web applications and component-driven interfaces with clean architecture and pixel-level precision.",
+      items: [
+        "Next.js (App Router)",
+        "React 19",
+        "TypeScript",
+        "Tailwind CSS v4",
+        "JavaScript (ES6+)",
+        "PHP",
+        "SQL",
+        "Python",
+      ],
     },
     {
       index: "03",
       title: "Creative Technology",
-      subtitle: "Motion, Interaction & Modern Stack",
-      items: content.toolbox.learning,
+      subtitle: "MOTION, INTERACTION & MODERN STACK",
+      description:
+        "Elevating digital products with fluid scroll choreography, interactive micro-animations, and AI-accelerated creative workflows.",
+      items: [
+        "GSAP & ScrollTrigger",
+        "Motion (Framer Motion)",
+        "Lenis Smooth Scroll",
+        "Three.js / WebGL",
+        "After Effects",
+        "AI-Assisted Workflows",
+      ],
     },
   ];
 
@@ -409,7 +476,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
 
       {/* Navigation */}
       <Navigation
-        brandLabel="BUILT BY SH"
+        brandLabel="BUILTBYSH"
         availabilityText={availability}
         email={content.contact.email}
         location={content.contact.location}
@@ -419,13 +486,11 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
 
       <main className="relative z-10">
         {/* ============================================================
-            02. HERO — Futuristic 5-Layer Immersive Experience
+            02. HERO — Swiss-Grid Full-Width Editorial Typography
         ============================================================ */}
         <ImmersiveHero
           preloaderDone={preloaderDone}
-          portraitUrl={content.hero.portraitUrl || content.about.imageUrl}
           location={content.contact.location}
-          locationLine={content.hero.locationText || "India · Worldwide"}
           istTime={istTime}
           onNavigate={handleNavigate}
           setCursor={setCursor}
@@ -446,6 +511,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
               <div className="lg:col-span-5">
                 <TiltFrame maxTilt={4}>
                   <div
+                    data-mask-expand
                     data-parallax-img
                     className="relative aspect-[4/5] w-full overflow-hidden border border-[#F4F1EA]/12 bg-[#0E0E0E]"
                     onMouseEnter={() => setCursor("VIEW", "media")}
@@ -538,170 +604,97 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
         </section>
 
         {/* ============================================================
-            04. SELECTED WORKS — Asymmetric Case Study Showcase
+            04. SELECTED WORKS — Pinned Horizontal Gallery (Desktop)
         ============================================================ */}
-        <section
-          id="selected-works"
-          className="relative px-5 py-24 md:px-10 md:py-36"
+        <HorizontalWorks
+          works={content.featuredWorks}
+          onSelectWork={setActiveWork}
+          setCursor={setCursor}
+        />
+
+        {/* Kinetic Scroll-Driven Typographic Interlude */}
+        <div
+          className="overflow-hidden border-t border-[#F4F1EA]/10 bg-[#080808] py-10 md:py-16 select-none"
+          aria-hidden="true"
         >
-          <div className="mx-auto max-w-[1480px]">
-            <EditorialRule index="02" label="Selected Works / Case Studies" />
-
-            <div className="mb-16 md:mb-24 flex flex-col gap-6 md:flex-row md:items-end md:justify-between" data-reveal>
-              <h2 className="font-display text-[clamp(2.6rem,6.5vw,6rem)] font-medium uppercase leading-[0.9] tracking-[-0.04em]">
-                Featured{" "}
-                <span className="font-editorial italic font-normal lowercase text-[#FF4D1C]">
-                  works
-                </span>
-              </h2>
-              <p className="max-w-md font-mono-label text-[11px] uppercase tracking-[0.16em] leading-relaxed text-[#8C8A84]">
-                Curated brand systems, digital campaigns, and frontend interfaces. Click any piece for the complete case study.
-              </p>
-            </div>
-
-            <div className="space-y-24 md:space-y-36">
-              {content.featuredWorks.map((work, idx) => {
-                const reverse = idx % 2 === 1;
-                return (
-                  <article
-                    key={work.id}
-                    data-work-card
-                    className="grid gap-8 lg:grid-cols-12 lg:gap-12 items-center border-t border-[#F4F1EA]/12 pt-10 md:pt-14"
-                  >
-                    {/* Visual Frame */}
-                    <div
-                      className={`lg:col-span-7 ${reverse ? "lg:order-2" : "lg:order-1"}`}
-                    >
-                      <TiltFrame maxTilt={5}>
-                        <button
-                          type="button"
-                          onClick={() => setActiveWork(work)}
-                          onMouseEnter={() =>
-                            setCursor("CASE", "media", null)
-                          }
-                          onMouseLeave={() => setCursor("", "default")}
-                          className="group relative block w-full overflow-hidden border border-[#F4F1EA]/12 bg-[#0E0E0E] text-left"
-                        >
-                          <div
-                            data-parallax-img
-                            className="aspect-[16/10] w-full overflow-hidden"
-                          >
-                            <MediaThumb
-                              kind={work.mediaKind}
-                              url={work.mediaUrl}
-                              alt={work.title}
-                              sizes="(max-width: 1024px) 100vw, 58vw"
-                              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                            />
-                          </div>
-                          <div className="pointer-events-none absolute inset-0 bg-[#060606]/10 transition-colors duration-500 group-hover:bg-transparent" />
-                        </button>
-                      </TiltFrame>
-                    </div>
-
-                    {/* Editorial Copy */}
-                    <div
-                      className={`lg:col-span-5 ${reverse ? "lg:order-1 lg:pr-6" : "lg:order-2 lg:pl-6"}`}
-                    >
-                      <div className="flex items-center justify-between font-mono-label text-[11px] uppercase tracking-[0.2em]">
-                        <span className="text-[#FF4D1C]">
-                          {String(idx + 1).padStart(2, "0")} / Case Study
-                        </span>
-                        <span className="text-[#8C8A84]">
-                          {work.tools[0] ?? "Design"}
-                        </span>
-                      </div>
-
-                      <h3 className="mt-5 font-display text-[clamp(1.9rem,3.4vw,3.2rem)] font-medium leading-[1.02] tracking-[-0.03em] text-[#F4F1EA]">
-                        {work.title}
-                      </h3>
-                      <p className="mt-3 font-editorial italic text-xl md:text-2xl text-[#C9C5BC]">
-                        {work.subtitle}
-                      </p>
-
-                      <p className="mt-5 text-sm md:text-base leading-relaxed text-[#8C8A84]">
-                        {work.challenge}
-                      </p>
-
-                      <div className="mt-6 flex flex-wrap gap-2">
-                        {work.tools.slice(0, 4).map((tool) => (
-                          <span
-                            key={tool}
-                            className="border border-[#F4F1EA]/12 px-2.5 py-1 font-mono-label text-[10px] uppercase tracking-[0.14em] text-[#C9C5BC]"
-                          >
-                            {tool}
-                          </span>
-                        ))}
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => setActiveWork(work)}
-                        onMouseEnter={() => setCursor("OPEN", "pointer")}
-                        onMouseLeave={() => setCursor("", "default")}
-                        className="group mt-8 inline-flex items-center gap-3 border-b border-[#F4F1EA]/30 pb-2 font-mono-label text-[11px] uppercase tracking-[0.2em] text-[#F4F1EA] transition-colors hover:border-[#FF4D1C] hover:text-[#FF4D1C]"
-                      >
-                        <ScrambleText text="View Case Study" />
-                        <ArrowUpRight className="h-4 w-4 transition-transform duration-300 group-hover:rotate-45" />
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
+          <div
+            data-kinetic-row="left"
+            className="whitespace-nowrap font-display text-[clamp(3rem,9vw,8.5rem)] font-medium uppercase leading-none tracking-[-0.04em] text-[#F4F1EA]/10"
+          >
+            DESIGN &times; CODE &times; MOTION &times; IDENTITY &times; SYSTEMS &times; DESIGN &times; CODE
           </div>
-        </section>
+          <div
+            data-kinetic-row="right"
+            className="mt-2 whitespace-nowrap font-editorial italic text-[clamp(3rem,9vw,8.5rem)] leading-none text-[#FF4D1C]/20"
+          >
+            craft &bull; editorial &bull; precision &bull; typography &bull; interaction &bull; craft
+          </div>
+        </div>
 
         {/* ============================================================
-            05. SKILLS & CAPABILITIES — Architectural Matrix (No Bars)
+            05. DISCIPLINES & EXPERTISE — Full-Width Horizontal Rows
         ============================================================ */}
         <section
           id="capabilities"
-          className="relative bg-[#0B0B0B] px-5 py-24 md:px-10 md:py-36 border-y border-[#F4F1EA]/10"
+          className="relative bg-[#0A0A0A] px-5 py-24 md:px-10 md:py-32 border-y border-white/[0.08]"
         >
           <div className="mx-auto max-w-[1480px]">
-            <EditorialRule index="03" label="Capabilities / Craft & Stack" />
-
-            <div className="mb-14 md:mb-20" data-reveal>
-              <h2 className="font-display text-[clamp(2.4rem,6vw,5.4rem)] font-medium uppercase leading-[0.92] tracking-[-0.04em]">
-                Disciplines &{" "}
-                <span className="font-editorial italic font-normal lowercase text-[#FF4D1C]">
+            <div
+              className="flex flex-col gap-4 border-b border-white/[0.08] pb-8 md:flex-row md:items-end md:justify-between"
+              data-reveal
+            >
+              <h2 className="font-display text-[clamp(2.4rem,6vw,5.2rem)] font-bold uppercase leading-[0.9] tracking-[-0.04em] text-[#F5F5F5]">
+                Disciplines &amp;{" "}
+                <span className="font-editorial italic font-normal lowercase text-[#FF4D2A]">
                   expertise
                 </span>
               </h2>
+              <p className="font-mono-label text-[11px] uppercase tracking-[0.2em] text-[#888888]">
+                03 Core Areas / Full-Stack Creative
+              </p>
             </div>
 
-            <div className="grid gap-10 md:grid-cols-3">
+            <div className="divide-y divide-white/[0.08] border-b border-white/[0.08]">
               {capabilities.map((cap) => (
-                <div
+                <article
                   key={cap.index}
                   data-reveal
-                  className="group border-t border-[#F4F1EA]/15 pt-7"
+                  onMouseEnter={() => setCursor("", "pointer")}
+                  onMouseLeave={() => setCursor("", "default")}
+                  className="group grid grid-cols-1 gap-6 px-4 py-10 transition-colors duration-300 hover:bg-[#111111] lg:grid-cols-12 lg:items-center"
                 >
-                  <span className="font-mono-label text-[11px] uppercase tracking-[0.22em] text-[#FF4D1C]">
-                    {cap.index}
-                  </span>
-                  <h3 className="mt-3 font-display text-2xl md:text-3xl font-medium text-[#F4F1EA]">
-                    {cap.title}
-                  </h3>
-                  <p className="mt-1.5 font-mono-label text-[10px] uppercase tracking-[0.16em] text-[#8C8A84]">
-                    {cap.subtitle}
-                  </p>
+                  {/* Left (Cols 1–3): Index, Title & Subtitle */}
+                  <div className="lg:col-span-3">
+                    <span className="font-mono-label text-xs uppercase tracking-[0.2em] text-[#FF4D2A]">
+                      {cap.index}
+                    </span>
+                    <h3 className="mt-2 font-display text-2xl md:text-3xl font-medium tracking-[-0.02em] text-[#F5F5F5] transition-transform duration-300 group-hover:translate-x-1">
+                      {cap.title}
+                    </h3>
+                    <p className="mt-1.5 font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#888888]">
+                      {cap.subtitle}
+                    </p>
+                  </div>
 
-                  <ul className="mt-7 divide-y divide-[#F4F1EA]/8 border-y border-[#F4F1EA]/8">
+                  {/* Center (Cols 4–8): Centered Skill Sets */}
+                  <div className="flex flex-wrap gap-2 lg:col-span-5 lg:justify-center">
                     {cap.items.map((skill) => (
-                      <li
+                      <span
                         key={skill}
-                        onMouseEnter={() => setCursor("", "pointer")}
-                        onMouseLeave={() => setCursor("", "default")}
-                        className="flex items-center justify-between py-3 text-sm md:text-base text-[#C9C5BC] transition-all duration-300 hover:translate-x-1.5 hover:text-[#F4F1EA]"
+                        className="rounded-full border border-[#FF4D2A] bg-[#FF4D2A] px-3 py-1.5 font-mono-label text-xs font-medium text-[#0A0A0A] transition-colors duration-300 hover:border-[#FF4D2A] hover:bg-[#0A0A0A] hover:text-[#F5F5F5]"
                       >
-                        <span>{skill}</span>
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D1C]/40 transition-colors group-hover:bg-[#FF4D1C]" />
-                      </li>
+                        {skill}
+                      </span>
                     ))}
-                  </ul>
-                </div>
+                  </div>
+
+                  {/* Right (Cols 9–12): Description */}
+                  <div className="lg:col-span-4 lg:text-right">
+                    <p className="max-w-md text-sm md:text-[15px] leading-relaxed text-[#A3A3A3] lg:ml-auto">
+                      {cap.description}
+                    </p>
+                  </div>
+                </article>
               ))}
             </div>
           </div>

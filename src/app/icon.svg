@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" fill="#0A0A0A"/>
+  <rect x="2" y="2" width="60" height="60" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+  <rect x="44" y="10" width="10" height="10" fill="#FF4D2A"/>
+  <text
+    x="10"
+    y="47"
+    font-family="Arial, Helvetica, sans-serif"
+    font-size="28"
+    font-weight="700"
+    letter-spacing="-1.5"
+    fill="#F5F5F5"
+  >SH</text>
+</svg>
