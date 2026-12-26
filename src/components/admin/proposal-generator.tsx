@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import type { ProposalRecord } from "@/types/documents";
 import { GraphndoMark } from "./graphndo-logo";
+import { ResponsiveA4Scale } from "./responsive-a4-scale";
 
 interface ProposalGeneratorProps {
   items: ProposalRecord[];
@@ -252,6 +253,8 @@ export function ProposalGenerator({
   saving,
 }: ProposalGeneratorProps) {
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [showAll, setShowAll] = useState(false);
 
   const finalValue = Math.max(0, (Number(active.standardValue) || 0) - (Number(active.concession) || 0));
 
@@ -340,8 +343,57 @@ export function ProposalGenerator({
         </div>
       </div>
 
+      {/* Unified 4-Step Tabbed Wizard (Same as Invoices!) */}
+      <div className="no-print space-y-2.5">
+        <div className="grid grid-cols-4 gap-2 rounded-2xl border border-white/[0.08] bg-[#120b18] p-1.5">
+          {(
+            [
+              { id: 1, label: "1. Cover" },
+              { id: 2, label: `2. Sections (${active.sections.length})` },
+              { id: 3, label: "3. Investment" },
+              { id: 4, label: `4. Saved (${items.length})` },
+            ] as const
+          ).map((tabItem) => {
+            const isActive = !showAll && step === tabItem.id;
+            return (
+              <button
+                key={tabItem.id}
+                type="button"
+                onClick={() => {
+                  setShowAll(false);
+                  setStep(tabItem.id);
+                }}
+                className={`rounded-xl py-2.5 text-xs font-semibold transition-all ${
+                  isActive
+                    ? "bg-gradient-to-r from-[#a855f7] to-[#ec4899] text-white shadow-lg shadow-fuchsia-900/30"
+                    : "text-[#9b89aa] hover:bg-white/[0.05] hover:text-white"
+                }`}
+              >
+                {tabItem.label}
+              </button>
+            );
+          })}
+        </div>
+        <div className="flex items-center justify-between px-1 text-[11px]">
+          <span className="text-[#9b89aa]">
+            {showAll ? "Showing all 4 steps" : `Step ${step} of 4`}
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowAll((v) => !v)}
+            className="font-medium text-fuchsia-300 underline-offset-2 hover:underline"
+          >
+            {showAll ? "Guided tabs" : "Show all cards"}
+          </button>
+        </div>
+      </div>
+
       {/* Cover Details */}
-      <div className="no-print space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#160e1d] p-5 md:p-6">
+      <div
+        className={`no-print ${
+          !showAll && step !== 1 ? "hidden" : "block"
+        } space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#120b18] p-5 md:p-6`}
+      >
         <h2 className="border-b border-[#9056a2]/20 pb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#c792da]">
           01 / Cover Page Details
         </h2>
@@ -404,7 +456,11 @@ export function ProposalGenerator({
       </div>
 
       {/* Sections */}
-      <div className="no-print space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#160e1d] p-5 md:p-6">
+      <div
+        className={`no-print ${
+          !showAll && step !== 2 ? "hidden" : "block"
+        } space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#120b18] p-5 md:p-6`}
+      >
         <div className="flex items-center justify-between border-b border-[#9056a2]/20 pb-3">
           <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#c792da]">
             02 / Proposal Sections ({active.sections.length})
@@ -483,7 +539,11 @@ export function ProposalGenerator({
       </div>
 
       {/* Investment */}
-      <div className="no-print space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#160e1d] p-5 md:p-6">
+      <div
+        className={`no-print ${
+          !showAll && step !== 3 ? "hidden" : "block"
+        } space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#120b18] p-5 md:p-6`}
+      >
         <h2 className="border-b border-[#9056a2]/20 pb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#c792da]">
           03 / Project Investment
         </h2>
@@ -541,7 +601,11 @@ export function ProposalGenerator({
       </div>
 
       {/* Saved Proposals History */}
-      <div className="no-print space-y-3 rounded-2xl border border-[#9056a2]/25 bg-[#160e1d] p-5">
+      <div
+        className={`no-print ${
+          !showAll && step !== 4 ? "hidden" : "block"
+        } space-y-3 rounded-2xl border border-[#9056a2]/25 bg-[#120b18] p-5`}
+      >
         <h3 className="text-xs font-bold uppercase tracking-[0.16em] text-[#c792da]">
           Saved Proposals ({items.length})
         </h3>
@@ -578,34 +642,72 @@ export function ProposalGenerator({
         </div>
       </div>
 
+      {/* Unified Guided Next / Back Controls */}
+      {!showAll && (
+        <div className="no-print flex items-center justify-between gap-3 pt-1">
+          <button
+            type="button"
+            disabled={step === 1}
+            onClick={() =>
+              setStep((s) => (s > 1 ? ((s - 1) as 1 | 2 | 3 | 4) : 1))
+            }
+            className="flex-1 sm:flex-none sm:min-w-[140px] rounded-xl border border-white/15 bg-[#120b18] py-3 px-5 text-xs font-semibold text-white hover:bg-white/[0.06] disabled:opacity-35"
+          >
+            ← Back
+          </button>
+          {step < 4 ? (
+            <button
+              type="button"
+              onClick={() =>
+                setStep((s) => (s < 4 ? ((s + 1) as 1 | 2 | 3 | 4) : 4))
+              }
+              className="flex-1 sm:flex-none sm:min-w-[160px] rounded-xl bg-gradient-to-r from-[#a855f7] to-[#ec4899] py-3 px-6 text-xs font-semibold text-white shadow-lg shadow-fuchsia-900/30 hover:opacity-95"
+            >
+              Next Step →
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setPreviewOpen(true)}
+              className="flex-1 sm:flex-none sm:min-w-[180px] rounded-xl bg-[#fffbfc] py-3 px-6 text-xs font-bold text-[#31122e] hover:bg-[#f1e4f5]"
+            >
+              Preview Proposal →
+            </button>
+          )}
+        </div>
+      )}
+
       {/* Preview Modal */}
       {previewOpen && (
         <div className="no-print fixed inset-0 z-50 flex flex-col bg-[#0d0812]/95 backdrop-blur-md">
-          <div className="flex items-center justify-between border-b border-[#9056a2]/25 bg-[#160e1d] px-4 py-3 md:px-6">
-            <p className="text-sm font-semibold text-white">
+          <div className="flex items-center justify-between gap-2 border-b border-[#9056a2]/25 bg-[#160e1d] px-4 py-3 md:px-6">
+            <p className="truncate text-sm font-semibold text-white">
               Proposal Preview — {active.quotationNo} ({active.projectName})
             </p>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={handlePrint}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#9056a2] px-4 py-2 text-xs font-semibold text-white"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#9056a2] px-3.5 py-2 text-xs font-semibold text-white"
               >
-                <Printer className="h-3.5 w-3.5" /> Print / Save PDF
+                <Printer className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Print / Save PDF</span>
+                <span className="sm:hidden">PDF</span>
               </button>
               <button
                 type="button"
                 onClick={() => setPreviewOpen(false)}
                 className="rounded-lg border border-white/20 p-2 text-white"
+                aria-label="Close preview"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
           </div>
-          <div className="flex-1 overflow-auto p-4 md:p-8">
-            <div className="mx-auto flex flex-col items-center">
+          <div className="flex-1 overflow-y-auto px-3 py-4 md:p-8">
+            <ResponsiveA4Scale>
               <ProposalPages record={active} />
-            </div>
+            </ResponsiveA4Scale>
           </div>
         </div>
       )}

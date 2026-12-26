@@ -41,6 +41,7 @@ import type {
   StudioDocumentsDatabase,
 } from "@/types/documents";
 import { GraphndoMark } from "./graphndo-logo";
+import { ResponsiveA4Scale } from "./responsive-a4-scale";
 import { LetterheadGenerator } from "./letterhead-generator";
 import { ProposalGenerator } from "./proposal-generator";
 import { StudioAiIntegrations } from "./studio-ai-integrations";
@@ -2244,10 +2245,10 @@ export function InvoiceStudio({
             </div>
           </div>
 
-          <div className="flex-1 overflow-auto p-4 md:p-8">
-            <div className="mx-auto flex justify-center">
+          <div className="flex-1 overflow-y-auto px-3 py-4 md:p-8">
+            <ResponsiveA4Scale>
               <A4InvoiceSheet draft={draft} settings={db.settings} totals={totals} />
-            </div>
+            </ResponsiveA4Scale>
           </div>
         </div>
       )}
