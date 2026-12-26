@@ -25,7 +25,7 @@ interface LetterheadGeneratorProps {
 }
 
 const inputCls =
-  "w-full rounded-lg border border-[#9056a2]/30 bg-[#110c17] px-3.5 py-2.5 text-sm text-white placeholder-[#7d6c87] focus:border-[#c792da] focus:outline-none";
+  "w-full rounded-xl border border-white/[0.11] bg-[#0B0710] px-3.5 py-2.5 text-sm text-[#F8F5FA] placeholder-[#6B5A78] shadow-inner shadow-black/20 transition-all focus:border-fuchsia-400/70 focus:bg-[#0E0815] focus:outline-none focus:ring-2 focus:ring-fuchsia-500/20";
 
 function A4LetterheadSheet({ record }: { record: LetterheadRecord }) {
   const paragraphs = record.body

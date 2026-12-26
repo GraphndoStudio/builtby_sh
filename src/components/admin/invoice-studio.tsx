@@ -4,6 +4,7 @@ import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  Bot,
   Check,
   Copy,
   Eye,
@@ -12,6 +13,7 @@ import {
   Loader2,
   Lock,
   LogOut,
+  Menu,
   Plus,
   Printer,
   ReceiptText,
@@ -38,6 +40,7 @@ import type {
 import { GraphndoMark } from "./graphndo-logo";
 import { LetterheadGenerator } from "./letterhead-generator";
 import { ProposalGenerator } from "./proposal-generator";
+import { StudioAiIntegrations } from "./studio-ai-integrations";
 
 interface InvoiceStudioProps {
   initialRegistered: boolean;
@@ -346,7 +349,7 @@ function LabeledField({
 }
 
 const inputCls =
-  "w-full rounded-lg border border-[#9056a2]/30 bg-[#110c17] px-3.5 py-3 text-sm text-white placeholder-[#7d6c87] transition-colors focus:border-[#c792da] focus:outline-none";
+  "w-full rounded-xl border border-white/[0.11] bg-[#0B0710] px-3.5 py-2.5 text-sm text-[#F8F5FA] placeholder-[#6B5A78] shadow-inner shadow-black/20 transition-all focus:border-fuchsia-400/70 focus:bg-[#0E0815] focus:outline-none focus:ring-2 focus:ring-fuchsia-500/20";
 
 export function InvoiceStudio({
   initialRegistered,
@@ -362,7 +365,8 @@ export function InvoiceStudio({
   const [authBusy, setAuthBusy] = useState(false);
 
   // App state
-  const [suite, setSuite] = useState<"invoices" | "letterhead" | "proposal">("invoices");
+  const [suite, setSuite] = useState<"invoices" | "letterhead" | "proposal" | "ai">("invoices");
+  const [railOpen, setRailOpen] = useState(false);
   const [db, setDb] = useState<InvoiceDatabase | null>(null);
   const [docsDb, setDocsDb] = useState<StudioDocumentsDatabase | null>(null);
   const [activeLetterhead, setActiveLetterhead] = useState<LetterheadRecord | null>(null);
@@ -549,7 +553,7 @@ export function InvoiceStudio({
     if (!aiPrompt.trim() || !db) return;
     setAiBusy(true);
     try {
-      const docType =
+    const docType =
         suite === "letterhead" ? "letterhead" : suite === "proposal" ? "proposal" : "invoice";
       const res = await fetch("/api/admin/invoices/ai", {
         method: "POST",
@@ -894,10 +898,29 @@ export function InvoiceStudio({
   }
 
   /* ==============================================================
-     AUTHENTICATED WORKSPACE (Mobile-First + Full-Width Clean Editor)
+     AUTHENTICATED WORKSPACE — Futuristic Obsidian-Plum Studio Shell
   ============================================================== */
+  const aiChips =
+    suite === "letterhead"
+      ? [
+          "Project kickoff letter to Ayyan Clinic",
+          "Payment reminder letter — polite & formal",
+          "Thank you letter after website launch",
+        ]
+      : suite === "proposal"
+        ? [
+            "Bakery website + brand identity ₹18,000",
+            "SaaS landing page + motion ₹25,000",
+            "Video production studio portfolio ₹15,000",
+          ]
+        : [
+            "Website ₹12,000 + hosting ₹2,500, paid",
+            "5 posters ₹3,500, 50% advance paid",
+            "Brand identity ₹15,000, unpaid",
+          ];
+
   return (
-    <div className="min-h-screen bg-[#110c17] pb-24 text-[#fffbfc] md:pb-12">
+    <div className="min-h-screen bg-[#09060D] pb-24 text-[#F8F5FA] lg:flex lg:pb-0">
       {/* Print-Only Exact A4 CSS */}
       <style jsx global>{`
         .print-only {
@@ -932,198 +955,315 @@ export function InvoiceStudio({
         }
       `}</style>
 
-      {/* Hidden Print-Only Copy (invoices only — Letterhead & Proposal manage their own!) */}
+      {/* Hidden Print-Only Copy */}
       {suite === "invoices" && db && draft && totals && (
         <div className="print-only">
           <A4InvoiceSheet draft={draft} settings={db.settings} totals={totals} forPrint />
         </div>
       )}
 
-      {/* Top Sticky Header */}
-      <header className="no-print sticky top-0 z-30 border-b border-[#9056a2]/25 bg-[#160e1d]/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 md:px-6">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1 rounded-md border border-[#9056a2]/30 px-2.5 py-1.5 text-xs text-[#d8cce0] hover:text-white shrink-0"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Admin</span>
-            </Link>
-            <GraphndoMark className="h-6 w-auto shrink-0" color="#fffbfc" />
-            <span className="truncate text-sm font-semibold tracking-[0.1em]">
-              GRAPHNDO <span className="hidden sm:inline font-normal text-[#c792da]">Invoices</span>
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
+      {/* LEFT STICKY STUDIO RAIL */}
+      <aside
+        className={`no-print fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col justify-between border-r border-white/[0.08] bg-[#0D0714] transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
+          railOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <div>
+          {/* Brand Header */}
+          <div className="flex h-16 items-center justify-between border-b border-white/[0.08] px-5">
+            <div className="flex items-center gap-2.5">
+              <GraphndoMark className="h-6 w-auto" color="#F8F5FA" />
+              <div>
+                <p className="text-xs font-bold tracking-[0.2em] text-white">GRAPHNDO</p>
+                <p className="text-[10px] text-fuchsia-300/80">Business Studio</p>
+              </div>
+            </div>
             <button
               type="button"
-              onClick={handleNewInvoice}
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-[#9056a2]/35 px-3 py-2 text-xs text-[#fffbfc] hover:bg-[#31122e]"
+              onClick={() => setRailOpen(false)}
+              className="lg:hidden text-[#9b89aa] hover:text-white"
+              aria-label="Close menu"
             >
-              <FilePlus2 className="h-3.5 w-3.5" /> New
-            </button>
-            <button
-              type="button"
-              onClick={() => setPreviewOpen(true)}
-              disabled={!draft}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#c792da]/50 bg-[#31122e]/60 px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#31122e]"
-            >
-              <Eye className="h-3.5 w-3.5" /> Preview
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleSaveCurrent()}
-              disabled={saving || !draft}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#9056a2] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#a667ba] disabled:opacity-50"
-            >
-              {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
-              <span className="hidden sm:inline">Save</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleLogout()}
-              title="Lock Invoice Studio"
-              className="rounded-lg border border-white/15 p-2 text-[#c2b2cc] hover:border-red-400/50 hover:text-red-300"
-            >
-              <LogOut className="h-4 w-4" />
+              <X className="h-4 w-4" />
             </button>
           </div>
-        </div>
 
-        {/* Suite Switcher + Sub-tabs */}
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 pb-2.5 md:px-6">
-          <div className="flex gap-1 overflow-x-auto rounded-lg bg-[#110c17] p-1">
+          {/* Primary Navigation */}
+          <nav className="space-y-1 p-3">
+            <p className="mb-2 px-3 font-mono text-[10px] uppercase tracking-[0.18em] text-[#6d5c7a]">
+              Workspaces
+            </p>
             {(
               [
-                { id: "invoices", label: "Invoices", icon: ReceiptText },
+                { id: "invoices", label: "Invoices & Bills", icon: ReceiptText },
                 { id: "letterhead", label: "Letterhead", icon: FileText },
-                { id: "proposal", label: "Proposal", icon: ScrollText },
+                { id: "proposal", label: "Proposals", icon: ScrollText },
+                { id: "ai", label: "AI & Integrations", icon: Bot },
               ] as const
-            ).map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setSuite(id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                  suite === id
-                    ? "bg-[#fffbfc] text-[#31122e]"
-                    : "text-[#c2b2cc] hover:text-white"
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                <span>{label}</span>
-              </button>
-            ))}
-          </div>
-
-          {suite === "invoices" && (
-            <div className="flex gap-1 overflow-x-auto">
-              {(
-                [
-                  { id: "editor", label: "Editor", icon: FilePlus2 },
-                  {
-                    id: "sales",
-                    label: `Sales & History (${db?.invoices.length ?? 0})`,
-                    icon: ReceiptText,
-                  },
-                  { id: "settings", label: "Settings", icon: Settings },
-                ] as const
-              ).map(({ id, label, icon: Icon }) => (
+            ).map(({ id, label, icon: Icon }) => {
+              const active = suite === id;
+              return (
                 <button
                   key={id}
                   type="button"
-                  onClick={() => setTab(id)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                    tab === id
-                      ? "bg-[#9056a2] text-white"
-                      : "text-[#c2b2cc] hover:bg-white/5 hover:text-white"
+                  onClick={() => {
+                    setSuite(id);
+                    setRailOpen(false);
+                  }}
+                  className={`flex w-full items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
+                    active
+                      ? "bg-gradient-to-r from-[#9333ea]/90 to-[#c026d3]/80 text-white shadow-lg shadow-fuchsia-900/30"
+                      : "text-[#b6a3c2] hover:bg-white/[0.05] hover:text-white"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{label}</span>
+                  <span className="flex items-center gap-2.5">
+                    <Icon className="h-4 w-4" />
+                    <span>{label}</span>
+                  </span>
+                  {id === "ai" && (
+                    <span className="h-2 w-2 rounded-full bg-emerald-400" />
+                  )}
                 </button>
-              ))}
+              );
+            })}
+
+            {suite === "invoices" && (
+              <div className="pt-5">
+                <p className="mb-2 px-3 font-mono text-[10px] uppercase tracking-[0.18em] text-[#6d5c7a]">
+                  Invoice Views
+                </p>
+                {(
+                  [
+                    { id: "editor", label: "Editor", icon: FilePlus2 },
+                    { id: "sales", label: `Sales & History (${db?.invoices.length ?? 0})`, icon: ReceiptText },
+                    { id: "settings", label: "Bank & Settings", icon: Settings },
+                  ] as const
+                ).map(({ id, label, icon: Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => {
+                      setTab(id);
+                      setRailOpen(false);
+                    }}
+                    className={`flex w-full items-center gap-2.5 rounded-xl px-3.5 py-2 text-xs font-medium transition-colors ${
+                      tab === id
+                        ? "bg-white/[0.09] text-white"
+                        : "text-[#9b89aa] hover:bg-white/[0.04] hover:text-white"
+                    }`}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </nav>
+        </div>
+
+        {/* Bottom Stats + Links */}
+        <div className="space-y-3 border-t border-white/[0.08] p-3">
+          {db && (
+            <div className="rounded-xl border border-white/[0.07] bg-[#120b18] p-3 space-y-1.5">
+              <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-[#9b89aa]">
+                <span>Total Billed</span>
+                <span className="text-emerald-400">Live</span>
+              </div>
+              <p className="font-mono text-lg font-bold text-white">
+                {formatINR(salesStats.totalBilled)}
+              </p>
+              <p className="text-[11px] text-[#8d7c98]">
+                Collected {formatINR(salesStats.collected)} · {salesStats.count} docs
+              </p>
             </div>
           )}
-        </div>
-      </header>
 
-      {/* Toast */}
-      {toast && (
-        <div className="no-print fixed bottom-20 right-4 z-50 rounded-lg border border-[#c792da]/60 bg-[#1a0f22] px-4 py-2.5 text-xs font-medium text-white shadow-2xl md:bottom-6 md:right-6">
-          {toast}
+          <div className="flex items-center gap-1.5">
+            <Link
+              href="/admin"
+              className="flex flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/[0.1] py-2 text-xs text-[#d8c8e6] hover:bg-white/[0.05] hover:text-white"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" /> Admin
+            </Link>
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
+              className="flex items-center justify-center gap-1.5 rounded-lg border border-white/[0.1] px-3 py-2 text-xs text-[#b6a3c2] hover:border-red-400/40 hover:text-red-300"
+              title="Lock Studio"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+            </button>
+          </div>
         </div>
+      </aside>
+
+      {/* Mobile backdrop when drawer is open */}
+      {railOpen && (
+        <div
+          className="no-print fixed inset-0 z-30 bg-black/70 backdrop-blur-sm lg:hidden"
+          onClick={() => setRailOpen(false)}
+          aria-hidden="true"
+        />
       )}
 
-      {/* Main Content */}
-      {loadingDb || !db || !draft || !totals ? (
-        <div className="no-print flex min-h-[60vh] items-center justify-center gap-2 text-sm text-[#c2b2cc]">
-          <Loader2 className="h-4 w-4 animate-spin text-[#9056a2]" /> Loading Invoice Studio...
-        </div>
-      ) : (
-        <main className="no-print mx-auto max-w-5xl space-y-6 px-4 pt-6 md:px-6">
-          {/* ✨ GEMINI AI QUICK CREATE BAR (works across Invoices, Letterhead & Proposal!) */}
-          <form
-            onSubmit={(e) => void handleAiGenerate(e)}
-            className="flex flex-col gap-2.5 rounded-2xl border border-[#c792da]/35 bg-gradient-to-r from-[#261130] to-[#160e1d] p-4 sm:flex-row sm:items-center"
-          >
-            <div className="flex items-center gap-2 shrink-0 text-xs font-semibold uppercase tracking-[0.14em] text-[#e6c8f2]">
-              <Sparkles className="h-4 w-4 text-[#c792da]" />
-              <span>Gemini AI</span>
-            </div>
-            <input
-              type="text"
-              value={aiPrompt}
-              onChange={(e) => setAiPrompt(e.target.value)}
-              placeholder={
-                suite === "letterhead"
-                  ? "e.g. Write a formal project kickoff letter to Ayyan Clinic..."
-                  : suite === "proposal"
-                    ? "e.g. Proposal for a bakery website & brand identity for Honey Cakes at ₹18,000..."
-                    : "e.g. Invoice Rosh Eventos — 1 website ₹6,500 + hosting ₹2,000, paid in full..."
-              }
-              className="flex-1 rounded-lg border border-[#9056a2]/35 bg-[#110c17] px-3.5 py-2.5 text-sm text-white placeholder-[#8a7597] focus:border-[#c792da] focus:outline-none"
-            />
+      {/* RIGHT MAIN WORKSPACE */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Sleek Top Action Bar */}
+        <header className="no-print sticky top-0 z-20 flex h-16 items-center justify-between gap-3 border-b border-white/[0.08] bg-[#09060D]/88 px-4 backdrop-blur-xl md:px-7">
+          <div className="flex items-center gap-3 min-w-0">
             <button
-              type="submit"
-              disabled={aiBusy || !aiPrompt.trim()}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#c792da] px-4 py-2.5 text-xs font-bold text-[#110c17] transition-colors hover:bg-white disabled:opacity-50"
+              type="button"
+              onClick={() => setRailOpen(true)}
+              className="lg:hidden rounded-lg border border-white/12 p-2 text-white"
+              aria-label="Open studio navigation"
             >
-              {aiBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-              <span>{aiBusy ? "Drafting..." : "AI Draft"}</span>
+              <Menu className="h-4 w-4" />
             </button>
-          </form>
+            <div className="min-w-0">
+              <h1 className="truncate text-sm font-semibold text-white md:text-base">
+                {suite === "invoices"
+                  ? tab === "sales"
+                    ? "Sales & Invoice History"
+                    : tab === "settings"
+                      ? "Bank & Security Settings"
+                      : "Invoice & Receipt Editor"
+                  : suite === "letterhead"
+                    ? "Official Letterhead"
+                    : suite === "proposal"
+                      ? "Project Proposal & Quotation"
+                      : "AI & Integrations"}
+              </h1>
+            </div>
+          </div>
 
-          {/* LETTERHEAD GENERATOR */}
-          {suite === "letterhead" && docsDb && activeLetterhead && (
-            <LetterheadGenerator
-              items={docsDb.letterheads}
-              active={activeLetterhead}
-              onChangeActive={setActiveLetterhead}
-              onSave={handleSaveLetterhead}
-              onDelete={handleDeleteLetterhead}
-              saving={saving}
-            />
+          {suite === "invoices" && (
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handleNewInvoice}
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.03] px-3 py-2 text-xs font-medium text-white hover:bg-white/[0.08]"
+              >
+                <FilePlus2 className="h-3.5 w-3.5" /> New
+              </button>
+              <button
+                type="button"
+                onClick={() => setPreviewOpen(true)}
+                disabled={!draft}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/[0.12]"
+              >
+                <Eye className="h-3.5 w-3.5" /> Preview
+              </button>
+              <button
+                type="button"
+                onClick={() => void handleSaveCurrent()}
+                disabled={saving || !draft}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#a855f7] to-[#ec4899] px-3.5 py-2 text-xs font-semibold text-white shadow-lg shadow-fuchsia-900/30 hover:opacity-95 disabled:opacity-50"
+              >
+                {saving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
+                <span className="hidden sm:inline">Save</span>
+              </button>
+            </div>
           )}
+        </header>
 
-          {/* PROPOSAL & QUOTATION GENERATOR */}
-          {suite === "proposal" && docsDb && activeProposal && (
-            <ProposalGenerator
-              items={docsDb.proposals}
-              active={activeProposal}
-              onChangeActive={setActiveProposal}
-              onSave={handleSaveProposal}
-              onDelete={handleDeleteProposal}
-              saving={saving}
-            />
-          )}
+        {/* Toast */}
+        {toast && (
+          <div className="no-print fixed bottom-20 right-4 z-50 rounded-xl border border-fuchsia-400/40 bg-[#180d22] px-4 py-2.5 text-xs font-medium text-white shadow-2xl md:bottom-6 md:right-6">
+            {toast}
+          </div>
+        )}
 
-          {/* ==========================================================
-              TAB 1: SPACIOUS, READABLE INVOICE EDITOR
-          ========================================================== */}
-          {suite === "invoices" && tab === "editor" && (
+        {/* Main Content */}
+        {loadingDb || !db || !draft || !totals ? (
+          <div className="no-print flex min-h-[60vh] items-center justify-center gap-2 text-sm text-[#c2b2cc]">
+            <Loader2 className="h-4 w-4 animate-spin text-fuchsia-400" /> Loading GRAPHNDO Studio...
+          </div>
+        ) : (
+          <main className="no-print mx-auto w-full max-w-5xl space-y-5 px-4 py-6 md:px-7">
+            {/* SLEEK FUTURISTIC AI COMMAND BAR (Invoices, Letterhead, Proposal) */}
+            {suite !== "ai" && (
+              <div className="relative overflow-hidden rounded-2xl border border-fuchsia-400/25 bg-gradient-to-r from-[#1c0e28] via-[#130a1c] to-[#1a0d24] p-3.5 shadow-xl shadow-black/30">
+                <form
+                  onSubmit={(e) => void handleAiGenerate(e)}
+                  className="flex flex-col gap-2 sm:flex-row sm:items-center"
+                >
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-fuchsia-500/30 to-purple-600/20 text-fuchsia-300 border border-fuchsia-400/30">
+                    <Sparkles className="h-4 w-4" />
+                  </div>
+                  <input
+                    type="text"
+                    value={aiPrompt}
+                    onChange={(e) => setAiPrompt(e.target.value)}
+                    placeholder={
+                      suite === "letterhead"
+                        ? "Tell Gemini what letter to draft..."
+                        : suite === "proposal"
+                          ? "Describe the project & budget for a full proposal..."
+                          : "Describe the invoice (client, items, rates, payment status)..."
+                    }
+                    className="flex-1 bg-transparent px-2 py-2 text-sm text-white placeholder-[#8a7597] focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    disabled={aiBusy || !aiPrompt.trim()}
+                    className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#a855f7] to-[#ec4899] px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-fuchsia-900/30 transition-opacity hover:opacity-95 disabled:opacity-40"
+                  >
+                    {aiBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+                    <span>{aiBusy ? "Drafting..." : "Generate"}</span>
+                  </button>
+                </form>
+
+                <div className="mt-2.5 flex flex-wrap items-center gap-1.5 pl-0 sm:pl-11">
+                  {aiChips.map((chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      onClick={() => setAiPrompt(chip)}
+                      className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] text-[#b9a7c8] transition-colors hover:border-fuchsia-400/40 hover:bg-fuchsia-500/10 hover:text-white"
+                    >
+                      {chip}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* AI & INTEGRATIONS HUB */}
+            {suite === "ai" && (
+              <StudioAiIntegrations
+                onQuickPrompt={(targetSuite, promptText) => {
+                  setSuite(targetSuite === "invoice" ? "invoices" : targetSuite);
+                  setAiPrompt(promptText);
+                }}
+              />
+            )}
+
+            {/* LETTERHEAD GENERATOR */}
+            {suite === "letterhead" && docsDb && activeLetterhead && (
+              <LetterheadGenerator
+                items={docsDb.letterheads}
+                active={activeLetterhead}
+                onChangeActive={setActiveLetterhead}
+                onSave={handleSaveLetterhead}
+                onDelete={handleDeleteLetterhead}
+                saving={saving}
+              />
+            )}
+
+            {/* PROPOSAL & QUOTATION GENERATOR */}
+            {suite === "proposal" && docsDb && activeProposal && (
+              <ProposalGenerator
+                items={docsDb.proposals}
+                active={activeProposal}
+                onChangeActive={setActiveProposal}
+                onSave={handleSaveProposal}
+                onDelete={handleDeleteProposal}
+                saving={saving}
+              />
+            )}
+
+            {/* INVOICE EDITOR */}
+            {suite === "invoices" && tab === "editor" && (
             <div className="space-y-6">
               {/* Live Grand Total Summary Strip */}
               <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#9056a2]/30 bg-gradient-to-r from-[#22122b] to-[#170e1f] px-5 py-4">
@@ -1686,7 +1826,8 @@ export function InvoiceStudio({
             </div>
           )}
         </main>
-      )}
+        )}
+      </div>
 
       {/* Sticky Mobile Bottom Action Bar */}
       {draft && (
