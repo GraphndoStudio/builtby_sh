@@ -2,6 +2,7 @@
 
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { motion } from "motion/react";
 import {
   ArrowLeft,
   Bot,
@@ -10,6 +11,7 @@ import {
   Eye,
   FilePlus2,
   FileText,
+  LayoutDashboard,
   Loader2,
   Lock,
   LogOut,
@@ -23,6 +25,7 @@ import {
   Settings,
   Sparkles,
   Trash2,
+  TrendingUp,
   X,
 } from "lucide-react";
 import type {
@@ -327,6 +330,39 @@ function A4InvoiceSheet({
   );
 }
 
+function AnimatedKpiValue({
+  value,
+  prefix = "",
+}: {
+  value: number;
+  prefix?: string;
+}) {
+  const [display, setDisplay] = useState(0);
+
+  useEffect(() => {
+    const start = performance.now();
+    const duration = 750;
+    let raf = 0;
+
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setDisplay(Math.round(eased * value));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+
+  return (
+    <span className="tabular-nums">
+      {prefix}
+      {display.toLocaleString("en-IN")}
+    </span>
+  );
+}
+
 /* Labeled Input Wrapper for Clean Clarity */
 function LabeledField({
   label,
@@ -365,7 +401,7 @@ export function InvoiceStudio({
   const [authBusy, setAuthBusy] = useState(false);
 
   // App state
-  const [suite, setSuite] = useState<"invoices" | "letterhead" | "proposal" | "ai">("invoices");
+  const [suite, setSuite] = useState<"overview" | "invoices" | "letterhead" | "proposal" | "ai">("overview");
   const [railOpen, setRailOpen] = useState(false);
   const [db, setDb] = useState<InvoiceDatabase | null>(null);
   const [docsDb, setDocsDb] = useState<StudioDocumentsDatabase | null>(null);
@@ -999,6 +1035,7 @@ export function InvoiceStudio({
             </p>
             {(
               [
+                { id: "overview", label: "Overview", icon: LayoutDashboard },
                 { id: "invoices", label: "Invoices & Bills", icon: ReceiptText },
                 { id: "letterhead", label: "Letterhead", icon: FileText },
                 { id: "proposal", label: "Proposals", icon: ScrollText },
@@ -1125,17 +1162,19 @@ export function InvoiceStudio({
             </button>
             <div className="min-w-0">
               <h1 className="truncate text-sm font-semibold text-white md:text-base">
-                {suite === "invoices"
-                  ? tab === "sales"
-                    ? "Sales & Invoice History"
-                    : tab === "settings"
-                      ? "Bank & Security Settings"
-                      : "Invoice & Receipt Editor"
-                  : suite === "letterhead"
-                    ? "Official Letterhead"
-                    : suite === "proposal"
-                      ? "Project Proposal & Quotation"
-                      : "AI & Integrations"}
+                {suite === "overview"
+                  ? "Studio Overview"
+                  : suite === "invoices"
+                    ? tab === "sales"
+                      ? "Sales & Invoice History"
+                      : tab === "settings"
+                        ? "Bank & Security Settings"
+                        : "Invoice & Receipt Editor"
+                    : suite === "letterhead"
+                      ? "Official Letterhead"
+                      : suite === "proposal"
+                        ? "Project Proposal & Quotation"
+                        : "AI & Integrations"}
               </h1>
             </div>
           </div>
@@ -1185,7 +1224,7 @@ export function InvoiceStudio({
         ) : (
           <main className="no-print mx-auto w-full max-w-5xl space-y-5 px-4 py-6 md:px-7">
             {/* SLEEK FUTURISTIC AI COMMAND BAR (Invoices, Letterhead, Proposal) */}
-            {suite !== "ai" && (
+            {suite !== "ai" && suite !== "overview" && (
               <div className="relative overflow-hidden rounded-2xl border border-fuchsia-400/25 bg-gradient-to-r from-[#1c0e28] via-[#130a1c] to-[#1a0d24] p-3.5 shadow-xl shadow-black/30">
                 <form
                   onSubmit={(e) => void handleAiGenerate(e)}
@@ -1228,6 +1267,210 @@ export function InvoiceStudio({
                       {chip}
                     </button>
                   ))}
+                </div>
+              </div>
+            )}
+
+            {/* OVERVIEW DASHBOARD WITH ANIMATED KPI CARDS */}
+            {suite === "overview" && (
+              <div className="space-y-6">
+                {/* Animated KPI Grid */}
+                <div className="grid grid-cols-2 gap-3.5 lg:grid-cols-4">
+                  {[
+                    {
+                      label: "Total Billed",
+                      value: salesStats.totalBilled,
+                      prefix: "₹",
+                      sub: "Invoices & Receipts",
+                      glow: "from-fuchsia-500/20 to-purple-600/5 border-fuchsia-400/25",
+                      valColor: "text-white",
+                    },
+                    {
+                      label: "Collected",
+                      value: salesStats.collected,
+                      prefix: "₹",
+                      sub:
+                        salesStats.totalBilled > 0
+                          ? `${Math.round((salesStats.collected / salesStats.totalBilled) * 100)}% collected`
+                          : "Ready to bill",
+                      glow: "from-emerald-500/15 to-emerald-600/5 border-emerald-400/25",
+                      valColor: "text-emerald-300",
+                    },
+                    {
+                      label: "Pending Due",
+                      value: salesStats.pending,
+                      prefix: "₹",
+                      sub: "Awaiting payment",
+                      glow: "from-amber-500/15 to-orange-600/5 border-amber-400/25",
+                      valColor: "text-amber-300",
+                    },
+                    {
+                      label: "Total Documents",
+                      value:
+                        db.invoices.length +
+                        (docsDb?.letterheads.length ?? 0) +
+                        (docsDb?.proposals.length ?? 0),
+                      prefix: "",
+                      sub: `${db.invoices.length} Inv · ${docsDb?.letterheads.length ?? 0} Ltr · ${docsDb?.proposals.length ?? 0} Prop`,
+                      glow: "from-sky-500/15 to-indigo-600/5 border-sky-400/25",
+                      valColor: "text-sky-200",
+                    },
+                  ].map((kpi, idx) => (
+                    <motion.div
+                      key={kpi.label}
+                      initial={{ opacity: 0, y: 14 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.4, delay: idx * 0.06 }}
+                      className={`rounded-2xl border bg-gradient-to-br p-5 ${kpi.glow}`}
+                    >
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#b9a7c8]">
+                        {kpi.label}
+                      </p>
+                      <p className={`mt-2 font-mono text-2xl font-bold md:text-3xl ${kpi.valColor}`}>
+                        <AnimatedKpiValue value={kpi.value} prefix={kpi.prefix} />
+                      </p>
+                      <p className="mt-1.5 text-[11px] text-[#9b89aa]">{kpi.sub}</p>
+                    </motion.div>
+                  ))}
+                </div>
+
+                {/* Collection Progress Bar */}
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.45, delay: 0.2 }}
+                  className="rounded-2xl border border-white/[0.08] bg-[#120b18] p-5"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center gap-2 font-semibold text-white">
+                      <TrendingUp className="h-4 w-4 text-fuchsia-400" />
+                      Revenue Collection Rate
+                    </span>
+                    <span className="font-mono font-semibold text-emerald-300">
+                      {salesStats.totalBilled > 0
+                        ? `${Math.round((salesStats.collected / salesStats.totalBilled) * 100)}%`
+                        : "0%"}
+                    </span>
+                  </div>
+                  <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-white/[0.06]">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{
+                        width: `${
+                          salesStats.totalBilled > 0
+                            ? Math.min(100, (salesStats.collected / salesStats.totalBilled) * 100)
+                            : 0
+                        }%`,
+                      }}
+                      transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+                      className="h-full rounded-full bg-gradient-to-r from-[#a855f7] via-[#ec4899] to-emerald-400"
+                    />
+                  </div>
+                </motion.div>
+
+                {/* Quick Launch Actions */}
+                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                  {[
+                    {
+                      label: "New Invoice",
+                      desc: "Bill a client",
+                      icon: ReceiptText,
+                      action: () => {
+                        handleNewInvoice();
+                        setSuite("invoices");
+                        setMobileStep(1);
+                      },
+                    },
+                    {
+                      label: "New Letterhead",
+                      desc: "Official letter",
+                      icon: FileText,
+                      action: () => setSuite("letterhead"),
+                    },
+                    {
+                      label: "New Proposal",
+                      desc: "Quote & scope",
+                      icon: ScrollText,
+                      action: () => setSuite("proposal"),
+                    },
+                    {
+                      label: "AI & Bots",
+                      desc: "Gemini / WhatsApp",
+                      icon: Bot,
+                      action: () => setSuite("ai"),
+                    },
+                  ].map(({ label, desc, icon: Icon, action }) => (
+                    <button
+                      key={label}
+                      type="button"
+                      onClick={action}
+                      className="group flex flex-col items-start gap-2 rounded-2xl border border-white/[0.08] bg-[#120b18] p-4 text-left transition-all hover:border-fuchsia-400/40 hover:bg-[#1b1026]"
+                    >
+                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-fuchsia-500/15 text-fuchsia-300 transition-colors group-hover:bg-fuchsia-500 group-hover:text-white">
+                        <Icon className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-semibold text-white">{label}</p>
+                        <p className="text-[11px] text-[#9b89aa]">{desc}</p>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+
+                {/* Recent Invoices */}
+                <div className="rounded-2xl border border-white/[0.08] bg-[#120b18] p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-[#c792da]">
+                      Recent Invoices
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSuite("invoices");
+                        setTab("sales");
+                      }}
+                      className="text-xs font-medium text-fuchsia-300 hover:text-white"
+                    >
+                      View all →
+                    </button>
+                  </div>
+                  <div className="divide-y divide-white/[0.06]">
+                    {db.invoices.slice(0, 5).map((inv) => {
+                      const t = calcTotals(inv);
+                      return (
+                        <div
+                          key={inv.id}
+                          className="flex flex-wrap items-center justify-between gap-3 py-3"
+                        >
+                          <div>
+                            <p className="text-sm font-semibold text-white">
+                              {inv.clientName || "Untitled Client"}
+                            </p>
+                            <p className="text-[11px] text-[#9b89aa]">
+                              {inv.kind} · #{inv.number} · {inv.invoiceDate}
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span className="font-mono text-sm font-bold text-white">
+                              {formatINR(t.grandTotal)}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setDraft(inv);
+                                setSuite("invoices");
+                                setTab("editor");
+                                setMobileStep(1);
+                              }}
+                              className="rounded-lg border border-white/12 px-2.5 py-1 text-[11px] text-[#e6dceb] hover:border-fuchsia-400/50 hover:text-white"
+                            >
+                              Open
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
             )}
@@ -1303,15 +1546,15 @@ export function InvoiceStudio({
                 </div>
               </div>
 
-              {/* Mobile Interactive Guided Stepper (eliminates scrolling confusion on phones!) */}
-              <div className="md:hidden space-y-2.5">
-                <div className="grid grid-cols-4 gap-1.5 rounded-2xl border border-white/[0.08] bg-[#120b18] p-1.5">
+              {/* Interactive 4-Step Tabbed Wizard (Unified on Desktop & Mobile!) */}
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-4 gap-2 rounded-2xl border border-white/[0.08] bg-[#120b18] p-1.5">
                   {(
                     [
                       { id: 1, label: "1. Doc" },
                       { id: 2, label: "2. Client" },
                       { id: 3, label: `3. Items (${draft.items.length})` },
-                      { id: 4, label: "4. Total" },
+                      { id: 4, label: "4. Payment" },
                     ] as const
                   ).map((step) => {
                     const active = !mobileShowAll && mobileStep === step.id;
@@ -1323,9 +1566,9 @@ export function InvoiceStudio({
                           setMobileShowAll(false);
                           setMobileStep(step.id);
                         }}
-                        className={`rounded-xl py-2.5 text-[11px] font-semibold transition-all ${
+                        className={`rounded-xl py-2.5 text-xs font-semibold transition-all ${
                           active
-                            ? "bg-gradient-to-r from-[#a855f7] to-[#ec4899] text-white shadow"
+                            ? "bg-gradient-to-r from-[#a855f7] to-[#ec4899] text-white shadow-lg shadow-fuchsia-900/30"
                             : "text-[#9b89aa] hover:bg-white/[0.05] hover:text-white"
                         }`}
                       >
@@ -1345,7 +1588,7 @@ export function InvoiceStudio({
                     onClick={() => setMobileShowAll((v) => !v)}
                     className="font-medium text-fuchsia-300 underline-offset-2 hover:underline"
                   >
-                    {mobileShowAll ? "Guided steps" : "Show all"}
+                    {mobileShowAll ? "Guided tabs" : "Show all cards"}
                   </button>
                 </div>
               </div>
@@ -1353,7 +1596,7 @@ export function InvoiceStudio({
               {/* Card 1: Document Info */}
               <section
                 className={`${
-                  !mobileShowAll && mobileStep !== 1 ? "hidden md:block" : "block"
+                  !mobileShowAll && mobileStep !== 1 ? "hidden" : "block"
                 } space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#120b18] p-5 md:p-6`}
               >
                 <h2 className="border-b border-[#9056a2]/20 pb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#c792da]">
@@ -1413,7 +1656,7 @@ export function InvoiceStudio({
               {/* Card 2: Client Info */}
               <section
                 className={`${
-                  !mobileShowAll && mobileStep !== 2 ? "hidden md:block" : "block"
+                  !mobileShowAll && mobileStep !== 2 ? "hidden" : "block"
                 } space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#120b18] p-5 md:p-6`}
               >
                 <h2 className="border-b border-[#9056a2]/20 pb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#c792da]">
@@ -1462,7 +1705,7 @@ export function InvoiceStudio({
               {/* Card 3: Line Items (Crystal Clear Labels + Auto Row Total!) */}
               <section
                 className={`${
-                  !mobileShowAll && mobileStep !== 3 ? "hidden md:block" : "block"
+                  !mobileShowAll && mobileStep !== 3 ? "hidden" : "block"
                 } space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#120b18] p-5 md:p-6`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#9056a2]/20 pb-3">
@@ -1580,7 +1823,7 @@ export function InvoiceStudio({
               {/* Card 4: Pricing, Tax & Notes */}
               <section
                 className={`${
-                  !mobileShowAll && mobileStep !== 4 ? "hidden md:block" : "block"
+                  !mobileShowAll && mobileStep !== 4 ? "hidden" : "block"
                 } space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#120b18] p-5 md:p-6`}
               >
                 <h2 className="border-b border-[#9056a2]/20 pb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#c792da]">
@@ -1647,16 +1890,16 @@ export function InvoiceStudio({
                 </LabeledField>
               </section>
 
-              {/* Mobile Guided Next / Back Controls */}
+              {/* Unified Guided Next / Back Controls (Desktop & Mobile) */}
               {!mobileShowAll && (
-                <div className="flex items-center justify-between gap-3 pt-1 md:hidden">
+                <div className="flex items-center justify-between gap-3 pt-1">
                   <button
                     type="button"
                     disabled={mobileStep === 1}
                     onClick={() =>
                       setMobileStep((s) => (s > 1 ? ((s - 1) as 1 | 2 | 3 | 4) : 1))
                     }
-                    className="flex-1 rounded-xl border border-white/15 bg-[#120b18] py-3 text-xs font-semibold text-white disabled:opacity-35"
+                    className="flex-1 sm:flex-none sm:min-w-[140px] rounded-xl border border-white/15 bg-[#120b18] py-3 px-5 text-xs font-semibold text-white hover:bg-white/[0.06] disabled:opacity-35"
                   >
                     ← Back
                   </button>
@@ -1666,7 +1909,7 @@ export function InvoiceStudio({
                       onClick={() =>
                         setMobileStep((s) => (s < 4 ? ((s + 1) as 1 | 2 | 3 | 4) : 4))
                       }
-                      className="flex-1 rounded-xl bg-gradient-to-r from-[#a855f7] to-[#ec4899] py-3 text-xs font-semibold text-white shadow-lg"
+                      className="flex-1 sm:flex-none sm:min-w-[160px] rounded-xl bg-gradient-to-r from-[#a855f7] to-[#ec4899] py-3 px-6 text-xs font-semibold text-white shadow-lg shadow-fuchsia-900/30 hover:opacity-95"
                     >
                       Next Step →
                     </button>
@@ -1674,7 +1917,7 @@ export function InvoiceStudio({
                     <button
                       type="button"
                       onClick={() => setPreviewOpen(true)}
-                      className="flex-1 rounded-xl bg-[#fffbfc] py-3 text-xs font-bold text-[#31122e]"
+                      className="flex-1 sm:flex-none sm:min-w-[180px] rounded-xl bg-[#fffbfc] py-3 px-6 text-xs font-bold text-[#31122e] hover:bg-[#f1e4f5]"
                     >
                       Preview A4 Invoice →
                     </button>
@@ -1934,10 +2177,11 @@ export function InvoiceStudio({
       {/* Sticky Mobile App Bottom Navigation Bar */}
       <nav
         aria-label="Mobile studio workspaces"
-        className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-white/[0.1] bg-[#0D0714]/95 px-2 py-2 backdrop-blur-xl lg:hidden"
+        className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-white/[0.1] bg-[#0D0714]/95 px-1.5 py-2 backdrop-blur-xl lg:hidden"
       >
         {(
           [
+            { id: "overview", label: "Home", icon: LayoutDashboard },
             { id: "invoices", label: "Invoices", icon: ReceiptText },
             { id: "letterhead", label: "Letters", icon: FileText },
             { id: "proposal", label: "Proposals", icon: ScrollText },
