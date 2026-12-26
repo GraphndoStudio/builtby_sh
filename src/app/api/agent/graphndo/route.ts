@@ -5,7 +5,7 @@ import { getDocumentsDatabase, saveDocumentsDatabase } from "@/lib/documents-sto
 import type { InvoiceRecord } from "@/types/invoice";
 import type { LetterheadRecord, ProposalRecord } from "@/types/documents";
 
-const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
+const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
 
 function checkAgentKey(request: Request) {
   const configured = (process.env.GRAPHNDO_AGENT_API_KEY ?? "").trim();

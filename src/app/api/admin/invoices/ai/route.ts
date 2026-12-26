@@ -3,7 +3,7 @@ import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { isInvoiceAuthenticated } from "@/lib/invoice-auth";
 import { getInvoiceDatabase } from "@/lib/invoice-store";
 
-const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-2.5-flash";
+const GEMINI_MODEL = process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite";
 
 async function callGeminiJson(systemPrompt: string, userPrompt: string) {
   const apiKey = (process.env.GEMINI_API_KEY ?? "").trim();
