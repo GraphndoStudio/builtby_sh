@@ -383,6 +383,10 @@ export function InvoiceStudio({
   const [aiPrompt, setAiPrompt] = useState("");
   const [aiBusy, setAiBusy] = useState(false);
 
+  // Mobile guided stepper state (zero clutter on phone screens)
+  const [mobileStep, setMobileStep] = useState<1 | 2 | 3 | 4>(1);
+  const [mobileShowAll, setMobileShowAll] = useState(false);
+
   // Sales & History filters
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"ALL" | PaymentStatus>("ALL");
@@ -1213,13 +1217,13 @@ export function InvoiceStudio({
                   </button>
                 </form>
 
-                <div className="mt-2.5 flex flex-wrap items-center gap-1.5 pl-0 sm:pl-11">
+                <div className="mt-2.5 flex items-center gap-1.5 overflow-x-auto pb-0.5 pl-0 sm:flex-wrap sm:overflow-visible sm:pl-11">
                   {aiChips.map((chip) => (
                     <button
                       key={chip}
                       type="button"
                       onClick={() => setAiPrompt(chip)}
-                      className="rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] text-[#b9a7c8] transition-colors hover:border-fuchsia-400/40 hover:bg-fuchsia-500/10 hover:text-white"
+                      className="shrink-0 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[11px] text-[#b9a7c8] transition-colors hover:border-fuchsia-400/40 hover:bg-fuchsia-500/10 hover:text-white"
                     >
                       {chip}
                     </button>
@@ -1299,8 +1303,59 @@ export function InvoiceStudio({
                 </div>
               </div>
 
+              {/* Mobile Interactive Guided Stepper (eliminates scrolling confusion on phones!) */}
+              <div className="md:hidden space-y-2.5">
+                <div className="grid grid-cols-4 gap-1.5 rounded-2xl border border-white/[0.08] bg-[#120b18] p-1.5">
+                  {(
+                    [
+                      { id: 1, label: "1. Doc" },
+                      { id: 2, label: "2. Client" },
+                      { id: 3, label: `3. Items (${draft.items.length})` },
+                      { id: 4, label: "4. Total" },
+                    ] as const
+                  ).map((step) => {
+                    const active = !mobileShowAll && mobileStep === step.id;
+                    return (
+                      <button
+                        key={step.id}
+                        type="button"
+                        onClick={() => {
+                          setMobileShowAll(false);
+                          setMobileStep(step.id);
+                        }}
+                        className={`rounded-xl py-2.5 text-[11px] font-semibold transition-all ${
+                          active
+                            ? "bg-gradient-to-r from-[#a855f7] to-[#ec4899] text-white shadow"
+                            : "text-[#9b89aa] hover:bg-white/[0.05] hover:text-white"
+                        }`}
+                      >
+                        {step.label}
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="flex items-center justify-between px-1 text-[11px]">
+                  <span className="text-[#9b89aa]">
+                    {mobileShowAll
+                      ? "Showing all 4 steps"
+                      : `Step ${mobileStep} of 4`}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setMobileShowAll((v) => !v)}
+                    className="font-medium text-fuchsia-300 underline-offset-2 hover:underline"
+                  >
+                    {mobileShowAll ? "Guided steps" : "Show all"}
+                  </button>
+                </div>
+              </div>
+
               {/* Card 1: Document Info */}
-              <section className="space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#160e1d] p-5 md:p-6">
+              <section
+                className={`${
+                  !mobileShowAll && mobileStep !== 1 ? "hidden md:block" : "block"
+                } space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#120b18] p-5 md:p-6`}
+              >
                 <h2 className="border-b border-[#9056a2]/20 pb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#c792da]">
                   01 / Document Details
                 </h2>
@@ -1356,7 +1411,11 @@ export function InvoiceStudio({
               </section>
 
               {/* Card 2: Client Info */}
-              <section className="space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#160e1d] p-5 md:p-6">
+              <section
+                className={`${
+                  !mobileShowAll && mobileStep !== 2 ? "hidden md:block" : "block"
+                } space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#120b18] p-5 md:p-6`}
+              >
                 <h2 className="border-b border-[#9056a2]/20 pb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#c792da]">
                   02 / Bill To (Client Details)
                 </h2>
@@ -1401,7 +1460,11 @@ export function InvoiceStudio({
               </section>
 
               {/* Card 3: Line Items (Crystal Clear Labels + Auto Row Total!) */}
-              <section className="space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#160e1d] p-5 md:p-6">
+              <section
+                className={`${
+                  !mobileShowAll && mobileStep !== 3 ? "hidden md:block" : "block"
+                } space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#120b18] p-5 md:p-6`}
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#9056a2]/20 pb-3">
                   <h2 className="text-xs font-bold uppercase tracking-[0.18em] text-[#c792da]">
                     03 / Services &amp; Line Items
@@ -1515,7 +1578,11 @@ export function InvoiceStudio({
               </section>
 
               {/* Card 4: Pricing, Tax & Notes */}
-              <section className="space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#160e1d] p-5 md:p-6">
+              <section
+                className={`${
+                  !mobileShowAll && mobileStep !== 4 ? "hidden md:block" : "block"
+                } space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#120b18] p-5 md:p-6`}
+              >
                 <h2 className="border-b border-[#9056a2]/20 pb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#c792da]">
                   04 / Discount, Tax &amp; Notes
                 </h2>
@@ -1579,6 +1646,41 @@ export function InvoiceStudio({
                   />
                 </LabeledField>
               </section>
+
+              {/* Mobile Guided Next / Back Controls */}
+              {!mobileShowAll && (
+                <div className="flex items-center justify-between gap-3 pt-1 md:hidden">
+                  <button
+                    type="button"
+                    disabled={mobileStep === 1}
+                    onClick={() =>
+                      setMobileStep((s) => (s > 1 ? ((s - 1) as 1 | 2 | 3 | 4) : 1))
+                    }
+                    className="flex-1 rounded-xl border border-white/15 bg-[#120b18] py-3 text-xs font-semibold text-white disabled:opacity-35"
+                  >
+                    ← Back
+                  </button>
+                  {mobileStep < 4 ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setMobileStep((s) => (s < 4 ? ((s + 1) as 1 | 2 | 3 | 4) : 4))
+                      }
+                      className="flex-1 rounded-xl bg-gradient-to-r from-[#a855f7] to-[#ec4899] py-3 text-xs font-semibold text-white shadow-lg"
+                    >
+                      Next Step →
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setPreviewOpen(true)}
+                      className="flex-1 rounded-xl bg-[#fffbfc] py-3 text-xs font-bold text-[#31122e]"
+                    >
+                      Preview A4 Invoice →
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           )}
 
@@ -1829,34 +1931,35 @@ export function InvoiceStudio({
         )}
       </div>
 
-      {/* Sticky Mobile Bottom Action Bar */}
-      {draft && (
-        <div className="no-print fixed inset-x-0 bottom-0 z-30 flex items-center gap-2 border-t border-[#9056a2]/30 bg-[#160e1d]/95 px-4 py-3 backdrop-blur-md md:hidden">
-          <button
-            type="button"
-            onClick={() => setPreviewOpen(true)}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#fffbfc] py-2.5 text-xs font-bold text-[#31122e]"
-          >
-            <Eye className="h-4 w-4" /> Preview
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleSaveCurrent()}
-            disabled={saving}
-            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#9056a2] py-2.5 text-xs font-bold text-white"
-          >
-            <Save className="h-4 w-4" /> Save
-          </button>
-          <button
-            type="button"
-            onClick={handlePrint}
-            className="flex items-center justify-center rounded-lg border border-[#9056a2]/50 px-3.5 py-2.5 text-xs text-white"
-            title="Print / Save PDF"
-          >
-            <Printer className="h-4 w-4" />
-          </button>
-        </div>
-      )}
+      {/* Sticky Mobile App Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile studio workspaces"
+        className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-white/[0.1] bg-[#0D0714]/95 px-2 py-2 backdrop-blur-xl lg:hidden"
+      >
+        {(
+          [
+            { id: "invoices", label: "Invoices", icon: ReceiptText },
+            { id: "letterhead", label: "Letters", icon: FileText },
+            { id: "proposal", label: "Proposals", icon: ScrollText },
+            { id: "ai", label: "AI Hub", icon: Bot },
+          ] as const
+        ).map(({ id, label, icon: Icon }) => {
+          const active = suite === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setSuite(id)}
+              className={`flex flex-col items-center justify-center gap-1 rounded-xl py-1.5 text-[10px] font-semibold transition-colors ${
+                active ? "bg-fuchsia-500/20 text-fuchsia-300" : "text-[#9b89aa]"
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              <span>{label}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       {/* FULL-SCREEN A4 INVOICE PREVIEW MODAL */}
       {previewOpen && db && draft && totals && (
