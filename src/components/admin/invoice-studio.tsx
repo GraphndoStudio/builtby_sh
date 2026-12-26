@@ -8,6 +8,7 @@ import {
   Copy,
   Eye,
   FilePlus2,
+  FileText,
   Loader2,
   Lock,
   LogOut,
@@ -15,8 +16,10 @@ import {
   Printer,
   ReceiptText,
   Save,
+  ScrollText,
   Search,
   Settings,
+  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -27,7 +30,14 @@ import type {
   InvoiceSenderSettings,
   PaymentStatus,
 } from "@/types/invoice";
+import type {
+  LetterheadRecord,
+  ProposalRecord,
+  StudioDocumentsDatabase,
+} from "@/types/documents";
 import { GraphndoMark } from "./graphndo-logo";
+import { LetterheadGenerator } from "./letterhead-generator";
+import { ProposalGenerator } from "./proposal-generator";
 
 interface InvoiceStudioProps {
   initialRegistered: boolean;
@@ -352,7 +362,11 @@ export function InvoiceStudio({
   const [authBusy, setAuthBusy] = useState(false);
 
   // App state
+  const [suite, setSuite] = useState<"invoices" | "letterhead" | "proposal">("invoices");
   const [db, setDb] = useState<InvoiceDatabase | null>(null);
+  const [docsDb, setDocsDb] = useState<StudioDocumentsDatabase | null>(null);
+  const [activeLetterhead, setActiveLetterhead] = useState<LetterheadRecord | null>(null);
+  const [activeProposal, setActiveProposal] = useState<ProposalRecord | null>(null);
   const [draft, setDraft] = useState<InvoiceRecord | null>(null);
   const [tab, setTab] = useState<"editor" | "sales" | "settings">("editor");
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -360,6 +374,10 @@ export function InvoiceStudio({
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
+
+  // AI Quick Create state
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [aiBusy, setAiBusy] = useState(false);
 
   // Sales & History filters
   const [searchQuery, setSearchQuery] = useState("");
@@ -382,19 +400,26 @@ export function InvoiceStudio({
 
     async function fetchInvoices() {
       try {
-        const res = await fetch("/api/admin/invoices/data", { cache: "no-store" });
+        const [invRes, docsRes] = await Promise.all([
+          fetch("/api/admin/invoices/data", { cache: "no-store" }),
+          fetch("/api/admin/invoices/docs", { cache: "no-store" }),
+        ]);
         if (!active) return;
-        if (res.status === 401) {
+        if (invRes.status === 401 || docsRes.status === 401) {
           setAuthenticated(false);
           return;
         }
-        const data = (await res.json()) as InvoiceDatabase;
+        const data = (await invRes.json()) as InvoiceDatabase;
+        const docsData = (await docsRes.json()) as StudioDocumentsDatabase;
         if (!active) return;
         setDb(data);
         setDraft(
           data.invoices[0] ??
             createEmptyInvoice(data.settings.numberPrefix, data.settings.nextSequence),
         );
+        setDocsDb(docsData);
+        setActiveLetterhead(docsData.letterheads[0] ?? null);
+        setActiveProposal(docsData.proposals[0] ?? null);
       } finally {
         if (active) setLoadingDb(false);
       }
@@ -461,6 +486,155 @@ export function InvoiceStudio({
       notify(message);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const persistDocsDb = async (nextDocs: StudioDocumentsDatabase, message: string) => {
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/invoices/docs", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(nextDocs),
+      });
+      if (!res.ok) {
+        notify("Failed to save document.");
+        return;
+      }
+      setDocsDb(nextDocs);
+      notify(message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveLetterhead = async (rec: LetterheadRecord) => {
+    if (!docsDb) return;
+    const stamped = { ...rec, updatedAt: new Date().toISOString() };
+    const exists = docsDb.letterheads.some((l) => l.id === stamped.id);
+    const letterheads = exists
+      ? docsDb.letterheads.map((l) => (l.id === stamped.id ? stamped : l))
+      : [stamped, ...docsDb.letterheads];
+    await persistDocsDb({ ...docsDb, letterheads }, `Saved Letterhead for ${stamped.recipientName || "Client"}`);
+    setActiveLetterhead(stamped);
+  };
+
+  const handleDeleteLetterhead = async (id: string) => {
+    if (!docsDb) return;
+    const letterheads = docsDb.letterheads.filter((l) => l.id !== id);
+    await persistDocsDb({ ...docsDb, letterheads }, "Deleted letterhead");
+    if (activeLetterhead?.id === id && letterheads[0]) setActiveLetterhead(letterheads[0]);
+  };
+
+  const handleSaveProposal = async (rec: ProposalRecord) => {
+    if (!docsDb) return;
+    const stamped = { ...rec, updatedAt: new Date().toISOString() };
+    const exists = docsDb.proposals.some((p) => p.id === stamped.id);
+    const proposals = exists
+      ? docsDb.proposals.map((p) => (p.id === stamped.id ? stamped : p))
+      : [stamped, ...docsDb.proposals];
+    await persistDocsDb({ ...docsDb, proposals }, `Saved Proposal ${stamped.quotationNo}`);
+    setActiveProposal(stamped);
+  };
+
+  const handleDeleteProposal = async (id: string) => {
+    if (!docsDb) return;
+    const proposals = docsDb.proposals.filter((p) => p.id !== id);
+    await persistDocsDb({ ...docsDb, proposals }, "Deleted proposal");
+    if (activeProposal?.id === id && proposals[0]) setActiveProposal(proposals[0]);
+  };
+
+  const handleAiGenerate = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!aiPrompt.trim() || !db) return;
+    setAiBusy(true);
+    try {
+      const docType =
+        suite === "letterhead" ? "letterhead" : suite === "proposal" ? "proposal" : "invoice";
+      const res = await fetch("/api/admin/invoices/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ docType, prompt: aiPrompt }),
+      });
+      const data = (await res.json()) as {
+        ok?: boolean;
+        draft?: Record<string, unknown>;
+        message?: string;
+      };
+      if (!res.ok || !data.draft) {
+        notify(data.message ?? "AI generation failed.");
+        return;
+      }
+      const raw = data.draft;
+      if (docType === "invoice") {
+        const items = Array.isArray(raw.items)
+          ? raw.items.map((it: { description?: string; qty?: number; rate?: number }, i: number) => ({
+              id: `li-${Date.now()}-${i}`,
+              description: String(it.description ?? ""),
+              qty: Number(it.qty) || 1,
+              rate: Number(it.rate) || 0,
+            }))
+          : [{ id: `li-${Date.now()}`, description: "", qty: 1, rate: 0 }];
+        setDraft({
+          id: `inv-${Date.now()}`,
+          kind: (raw.kind as DocumentKind) ?? "INVOICE",
+          number: String(raw.number ?? `${db.settings.numberPrefix}${String(db.settings.nextSequence).padStart(3, "0")}`),
+          invoiceDate: String(raw.invoiceDate ?? new Date().toISOString().slice(0, 10)),
+          dueDate: String(raw.dueDate ?? "Before project commencement"),
+          status: (raw.status as PaymentStatus) ?? "UNPAID",
+          clientName: String(raw.clientName ?? ""),
+          clientAddress: String(raw.clientAddress ?? ""),
+          clientPhone: String(raw.clientPhone ?? ""),
+          clientEmail: String(raw.clientEmail ?? ""),
+          items,
+          discountPercent: Number(raw.discountPercent) || 0,
+          taxPercent: Number(raw.taxPercent) || 0,
+          amountPaid: Number(raw.amountPaid) || 0,
+          notes: String(raw.notes ?? ""),
+          showBankDetails: true,
+          updatedAt: new Date().toISOString(),
+        });
+        setTab("editor");
+      } else if (docType === "letterhead") {
+        setActiveLetterhead({
+          id: `ltr-${Date.now()}`,
+          date: String(raw.date ?? new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })),
+          recipientName: String(raw.recipientName ?? ""),
+          recipientAddress: String(raw.recipientAddress ?? ""),
+          salutation: String(raw.salutation ?? "Dear Client,"),
+          body: String(raw.body ?? ""),
+          signOff: String(raw.signOff ?? "Regards,"),
+          senderName: String(raw.senderName ?? "Sharukh"),
+          senderRole: String(raw.senderRole ?? "CREATIVE DIRECTOR"),
+          updatedAt: new Date().toISOString(),
+        });
+      } else {
+        setActiveProposal({
+          id: `prop-${Date.now()}`,
+          quotationNo: String(raw.quotationNo ?? `GND-QTN-${String((docsDb?.proposals.length ?? 0) + 1).padStart(3, "0")}`),
+          monthLabel: String(raw.monthLabel ?? new Date().toLocaleDateString("en-US", { month: "short", year: "numeric" }).toUpperCase()),
+          projectName: String(raw.projectName ?? "New Project"),
+          projectSubtitle: String(raw.projectSubtitle ?? ""),
+          preparedBy: String(raw.preparedBy ?? "Sharukh"),
+          preparedFor: String(raw.preparedFor ?? "Client"),
+          sections: Array.isArray(raw.sections)
+            ? raw.sections.map((s: { title?: string; content?: string }, i: number) => ({
+                id: `sec-${Date.now()}-${i}`,
+                title: String(s.title ?? "Section"),
+                content: String(s.content ?? ""),
+              }))
+            : [],
+          standardValue: Number(raw.standardValue) || 0,
+          concession: Number(raw.concession) || 0,
+          paymentTerms: String(raw.paymentTerms ?? "50% advance, 50% on delivery."),
+          showApprovalPage: true,
+          updatedAt: new Date().toISOString(),
+        });
+      }
+      setAiPrompt("");
+      notify(`✨ AI drafted your ${docType}! Review and click Save.`);
+    } finally {
+      setAiBusy(false);
     }
   };
 
@@ -758,8 +932,8 @@ export function InvoiceStudio({
         }
       `}</style>
 
-      {/* Hidden Print-Only Copy (always prints cleanly!) */}
-      {db && draft && totals && (
+      {/* Hidden Print-Only Copy (invoices only — Letterhead & Proposal manage their own!) */}
+      {suite === "invoices" && db && draft && totals && (
         <div className="print-only">
           <A4InvoiceSheet draft={draft} settings={db.settings} totals={totals} forPrint />
         </div>
@@ -818,33 +992,61 @@ export function InvoiceStudio({
           </div>
         </div>
 
-        {/* Clean Tab Bar */}
-        <div className="mx-auto flex max-w-5xl gap-1 overflow-x-auto px-4 pb-2.5 md:px-6">
-          {(
-            [
-              { id: "editor", label: "Invoice Editor", icon: FilePlus2 },
-              {
-                id: "sales",
-                label: `Sales & History (${db?.invoices.length ?? 0})`,
-                icon: ReceiptText,
-              },
-              { id: "settings", label: "Settings & Bank", icon: Settings },
-            ] as const
-          ).map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setTab(id)}
-              className={`inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2 text-xs font-semibold transition-colors ${
-                tab === id
-                  ? "bg-[#9056a2] text-white"
-                  : "text-[#c2b2cc] hover:bg-white/5 hover:text-white"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5" />
-              <span>{label}</span>
-            </button>
-          ))}
+        {/* Suite Switcher + Sub-tabs */}
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-4 pb-2.5 md:px-6">
+          <div className="flex gap-1 overflow-x-auto rounded-lg bg-[#110c17] p-1">
+            {(
+              [
+                { id: "invoices", label: "Invoices", icon: ReceiptText },
+                { id: "letterhead", label: "Letterhead", icon: FileText },
+                { id: "proposal", label: "Proposal", icon: ScrollText },
+              ] as const
+            ).map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setSuite(id)}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                  suite === id
+                    ? "bg-[#fffbfc] text-[#31122e]"
+                    : "text-[#c2b2cc] hover:text-white"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span>{label}</span>
+              </button>
+            ))}
+          </div>
+
+          {suite === "invoices" && (
+            <div className="flex gap-1 overflow-x-auto">
+              {(
+                [
+                  { id: "editor", label: "Editor", icon: FilePlus2 },
+                  {
+                    id: "sales",
+                    label: `Sales & History (${db?.invoices.length ?? 0})`,
+                    icon: ReceiptText,
+                  },
+                  { id: "settings", label: "Settings", icon: Settings },
+                ] as const
+              ).map(({ id, label, icon: Icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setTab(id)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    tab === id
+                      ? "bg-[#9056a2] text-white"
+                      : "text-[#c2b2cc] hover:bg-white/5 hover:text-white"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  <span>{label}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </header>
 
@@ -862,10 +1064,66 @@ export function InvoiceStudio({
         </div>
       ) : (
         <main className="no-print mx-auto max-w-5xl space-y-6 px-4 pt-6 md:px-6">
+          {/* ✨ GEMINI AI QUICK CREATE BAR (works across Invoices, Letterhead & Proposal!) */}
+          <form
+            onSubmit={(e) => void handleAiGenerate(e)}
+            className="flex flex-col gap-2.5 rounded-2xl border border-[#c792da]/35 bg-gradient-to-r from-[#261130] to-[#160e1d] p-4 sm:flex-row sm:items-center"
+          >
+            <div className="flex items-center gap-2 shrink-0 text-xs font-semibold uppercase tracking-[0.14em] text-[#e6c8f2]">
+              <Sparkles className="h-4 w-4 text-[#c792da]" />
+              <span>Gemini AI</span>
+            </div>
+            <input
+              type="text"
+              value={aiPrompt}
+              onChange={(e) => setAiPrompt(e.target.value)}
+              placeholder={
+                suite === "letterhead"
+                  ? "e.g. Write a formal project kickoff letter to Ayyan Clinic..."
+                  : suite === "proposal"
+                    ? "e.g. Proposal for a bakery website & brand identity for Honey Cakes at ₹18,000..."
+                    : "e.g. Invoice Rosh Eventos — 1 website ₹6,500 + hosting ₹2,000, paid in full..."
+              }
+              className="flex-1 rounded-lg border border-[#9056a2]/35 bg-[#110c17] px-3.5 py-2.5 text-sm text-white placeholder-[#8a7597] focus:border-[#c792da] focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={aiBusy || !aiPrompt.trim()}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#c792da] px-4 py-2.5 text-xs font-bold text-[#110c17] transition-colors hover:bg-white disabled:opacity-50"
+            >
+              {aiBusy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+              <span>{aiBusy ? "Drafting..." : "AI Draft"}</span>
+            </button>
+          </form>
+
+          {/* LETTERHEAD GENERATOR */}
+          {suite === "letterhead" && docsDb && activeLetterhead && (
+            <LetterheadGenerator
+              items={docsDb.letterheads}
+              active={activeLetterhead}
+              onChangeActive={setActiveLetterhead}
+              onSave={handleSaveLetterhead}
+              onDelete={handleDeleteLetterhead}
+              saving={saving}
+            />
+          )}
+
+          {/* PROPOSAL & QUOTATION GENERATOR */}
+          {suite === "proposal" && docsDb && activeProposal && (
+            <ProposalGenerator
+              items={docsDb.proposals}
+              active={activeProposal}
+              onChangeActive={setActiveProposal}
+              onSave={handleSaveProposal}
+              onDelete={handleDeleteProposal}
+              saving={saving}
+            />
+          )}
+
           {/* ==========================================================
-              TAB 1: SPACIOUS, READABLE EDITOR
+              TAB 1: SPACIOUS, READABLE INVOICE EDITOR
           ========================================================== */}
-          {tab === "editor" && (
+          {suite === "invoices" && tab === "editor" && (
             <div className="space-y-6">
               {/* Live Grand Total Summary Strip */}
               <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#9056a2]/30 bg-gradient-to-r from-[#22122b] to-[#170e1f] px-5 py-4">
@@ -1187,7 +1445,7 @@ export function InvoiceStudio({
           {/* ==========================================================
               TAB 2: SALES & HISTORY DASHBOARD
           ========================================================== */}
-          {tab === "sales" && (
+          {suite === "invoices" && tab === "sales" && (
             <div className="space-y-6">
               {/* Revenue KPI Cards */}
               <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -1338,7 +1596,7 @@ export function InvoiceStudio({
           {/* ==========================================================
               TAB 3: STUDIO, BANK & SEPARATE LOGIN SETTINGS
           ========================================================== */}
-          {tab === "settings" && (
+          {suite === "invoices" && tab === "settings" && (
             <div className="space-y-6">
               <section className="space-y-4 rounded-2xl border border-[#9056a2]/25 bg-[#160e1d] p-5 md:p-6">
                 <h2 className="border-b border-[#9056a2]/20 pb-3 text-xs font-bold uppercase tracking-[0.18em] text-[#c792da]">
