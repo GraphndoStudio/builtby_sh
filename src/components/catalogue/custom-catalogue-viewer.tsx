@@ -64,14 +64,14 @@ export function CustomCatalogueViewer({ item }: CustomCatalogueViewerProps) {
     setTimeout(() => setCopied(false), 2200);
   };
 
-  // Hide browser PDF sidebar & toolbar for a cleaner custom presentation
-  const pdfEmbedUrl = `${item.fileUrl}#toolbar=0&navpanes=0&scrollbar=1&view=FitH`;
+  // Hide browser PDF sidebar & toolbar and fit whole page cleanly in view
+  const pdfEmbedUrl = `${item.fileUrl}#toolbar=0&navpanes=0&scrollbar=1&view=Fit`;
 
   return (
     <div
       ref={viewerRef}
-      className={`relative flex w-full flex-col overflow-hidden bg-[#09060D] text-[#F8F5FA] ${
-        isFullscreen ? "fixed inset-0 z-50 h-screen" : "min-h-screen"
+      className={`relative flex h-screen w-full flex-col overflow-hidden bg-[#09060D] text-[#F8F5FA] ${
+        isFullscreen ? "fixed inset-0 z-50" : ""
       }`}
     >
       {/* Ultra-slim edge-to-edge GRAPHNDO top bar */}
@@ -280,11 +280,11 @@ export function CustomCatalogueViewer({ item }: CustomCatalogueViewerProps) {
             </div>
 
             {/* Desktop Full-Viewport Edge-to-Edge PDF Stage (zero side waste!) */}
-            <div className="hidden h-[calc(100vh-3.5rem)] w-full flex-1 bg-[#140d1b] md:block">
+            <div className="hidden h-full w-full flex-1 bg-[#140d1b] md:block">
               <iframe
                 src={pdfEmbedUrl}
                 title={item.title}
-                className="h-full w-full border-0 bg-[#140d1b]"
+                className="block h-full w-full border-0 bg-[#140d1b]"
               />
             </div>
 
