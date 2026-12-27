@@ -2,6 +2,7 @@ export type CatalogueFileKind = "pdf" | "image";
 
 export interface CatalogueItem {
   id: string;
+  slug?: string;
   title: string;
   subtitle: string;
   description: string;

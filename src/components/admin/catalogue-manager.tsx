@@ -11,11 +11,21 @@ import {
   FileText,
   Image as ImageIcon,
   Loader2,
+  RefreshCw,
   Star,
   Trash2,
   UploadCloud,
 } from "lucide-react";
 import type { CatalogueDatabase, CatalogueItem } from "@/types/catalogue";
+
+function makeShortSlug() {
+  const chars = "abcdefghjkmnpqrstuvwxyz23456789";
+  let out = "";
+  for (let i = 0; i < 8; i++) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return out;
+}
 
 interface CatalogueManagerProps {
   db: CatalogueDatabase;
@@ -37,7 +47,7 @@ export function CatalogueManager({ db, onSaveDb, saving }: CatalogueManagerProps
   const [dragging, setDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
-  const [copiedLink, setCopiedLink] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const [title, setTitle] = useState("GRAPHNDO Service Catalogue 2026");
   const [subtitle, setSubtitle] = useState("Design, Identity & Web Engineering");
@@ -47,12 +57,14 @@ export function CatalogueManager({ db, onSaveDb, saving }: CatalogueManagerProps
 
   const origin =
     typeof window !== "undefined" ? window.location.origin : "https://builtby-sh.vercel.app";
-  const publicUrl = `${origin}/catalogue`;
 
-  const copyPublicLink = () => {
-    void navigator.clipboard.writeText(publicUrl);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2200);
+  const getItemUrl = (item?: CatalogueItem | null) =>
+    item ? `${origin}/catalogue/${item.slug || item.id}` : `${origin}/catalogue`;
+
+  const copyText = (id: string, text: string) => {
+    void navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId((p) => (p === id ? null : p)), 2200);
   };
 
   const handleFileUpload = async (file?: File | null) => {
@@ -80,6 +92,7 @@ export function CatalogueManager({ db, onSaveDb, saving }: CatalogueManagerProps
 
       const newItem: CatalogueItem = {
         id: `cat-${Date.now()}`,
+        slug: makeShortSlug(),
         title: title.trim() || file.name.replace(/\.[^.]+$/, ""),
         subtitle: subtitle.trim(),
         description: description.trim(),
@@ -123,6 +136,14 @@ export function CatalogueManager({ db, onSaveDb, saving }: CatalogueManagerProps
     void onSaveDb({ ...db, items }, "Updated download permission");
   };
 
+  const rotateSlug = (id: string) => {
+    const nextSlug = makeShortSlug();
+    const items = db.items.map((it) =>
+      it.id === id ? { ...it, slug: nextSlug, updatedAt: new Date().toISOString() } : it,
+    );
+    void onSaveDb({ ...db, items }, "Generated a new secret link!");
+  };
+
   const deleteItem = (id: string) => {
     const items = db.items.filter((it) => it.id !== id);
     const activeId = db.activeId === id ? (items[0]?.id ?? null) : db.activeId;
@@ -130,6 +151,7 @@ export function CatalogueManager({ db, onSaveDb, saving }: CatalogueManagerProps
   };
 
   const activeItem = db.items.find((i) => i.id === db.activeId) ?? db.items[0] ?? null;
+  const activeUrl = getItemUrl(activeItem);
 
   return (
     <div className="space-y-5">
@@ -155,30 +177,43 @@ export function CatalogueManager({ db, onSaveDb, saving }: CatalogueManagerProps
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              onClick={copyPublicLink}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/[0.12]"
+              disabled={!activeItem}
+              onClick={() => copyText("active", activeUrl)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.06] px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/[0.12] disabled:opacity-40"
             >
-              {copiedLink ? (
+              {copiedId === "active" ? (
                 <Check className="h-3.5 w-3.5 text-emerald-400" />
               ) : (
                 <Copy className="h-3.5 w-3.5" />
               )}
-              <span>{copiedLink ? "Copied Link!" : "Copy Link"}</span>
+              <span>{copiedId === "active" ? "Copied Link!" : "Copy Secret Link"}</span>
             </button>
-            <a
-              href="/catalogue"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#a855f7] to-[#ec4899] px-4 py-2 text-xs font-semibold text-white hover:opacity-95"
-            >
-              <span>Open /catalogue</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </a>
+            {activeItem && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => rotateSlug(activeItem.id)}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.04] px-3 py-2 text-xs text-[#d8c8e6] hover:text-white"
+                  title="Generate a new secret URL (old link stops working)"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" /> Rotate
+                </button>
+                <a
+                  href={activeUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#a855f7] to-[#ec4899] px-4 py-2 text-xs font-semibold text-white hover:opacity-95"
+                >
+                  <span>Open Link</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              </>
+            )}
           </div>
         </div>
 
         <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#09060d] px-3.5 py-2">
-          <code className="flex-1 truncate font-mono text-xs text-fuchsia-200">{publicUrl}</code>
+          <code className="flex-1 truncate font-mono text-xs text-fuchsia-200">{activeUrl}</code>
         </div>
       </div>
 
@@ -372,14 +407,26 @@ export function CatalogueManager({ db, onSaveDb, saving }: CatalogueManagerProps
                       <span>{item.allowDownload ? "DL On" : "DL Off"}</span>
                     </button>
                     <a
-                      href={item.fileUrl}
+                      href={getItemUrl(item)}
                       target="_blank"
                       rel="noreferrer"
                       className="rounded-lg border border-white/15 p-1.5 text-[#d8c8e6] hover:text-white"
-                      title="Open raw file"
+                      title="Open secret link"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
+                    <button
+                      type="button"
+                      onClick={() => copyText(item.id, getItemUrl(item))}
+                      className="rounded-lg border border-white/15 p-1.5 text-[#d8c8e6] hover:text-white"
+                      title="Copy secret link"
+                    >
+                      {copiedId === item.id ? (
+                        <Check className="h-3.5 w-3.5 text-emerald-400" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                    </button>
                     <button
                       type="button"
                       onClick={() => deleteItem(item.id)}
