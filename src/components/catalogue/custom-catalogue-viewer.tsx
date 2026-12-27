@@ -32,6 +32,7 @@ export function CustomCatalogueViewer({ item }: CustomCatalogueViewerProps) {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
   const [zoom, setZoom] = useState(1);
+  const [pdfView, setPdfView] = useState<"zoom=100" | "view=FitH" | "view=Fit">("zoom=100");
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -64,8 +65,8 @@ export function CustomCatalogueViewer({ item }: CustomCatalogueViewerProps) {
     setTimeout(() => setCopied(false), 2200);
   };
 
-  // Hide browser PDF sidebar & toolbar and fit whole page cleanly in view
-  const pdfEmbedUrl = `${item.fileUrl}#toolbar=0&navpanes=0&scrollbar=1&view=Fit`;
+  // Hide browser PDF sidebar & toolbar with user-selectable zoom mode
+  const pdfEmbedUrl = `${item.fileUrl}#toolbar=0&navpanes=0&scrollbar=1&${pdfView}`;
 
   return (
     <div
@@ -282,47 +283,57 @@ export function CustomCatalogueViewer({ item }: CustomCatalogueViewerProps) {
             {/* Desktop Full-Viewport Edge-to-Edge PDF Stage (zero side waste!) */}
             <div className="hidden h-full w-full flex-1 bg-[#140d1b] md:block">
               <iframe
+                key={pdfView}
                 src={pdfEmbedUrl}
                 title={item.title}
                 className="block h-full w-full border-0 bg-[#140d1b]"
               />
             </div>
 
-            {/* Floating Bottom Action Pill (Desktop) */}
-            <div className="pointer-events-none fixed inset-x-0 bottom-5 z-30 hidden justify-center md:flex">
-              <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/15 bg-[#0D0714]/90 px-2 py-1.5 shadow-2xl shadow-black/60 backdrop-blur-xl">
-                <a
-                  href={item.fileUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium text-[#e6dceb] hover:bg-white/10 hover:text-white"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" /> Open Native
-                </a>
-                <span className="h-4 w-px bg-white/12" />
+            {/* Compact Floating Bottom-Right Dock (never overlaps PDF footer text!) */}
+            <div className="pointer-events-none fixed bottom-4 right-5 z-30 hidden md:flex">
+              <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/15 bg-[#0D0714]/92 px-2 py-1.5 shadow-2xl shadow-black/60 backdrop-blur-xl">
+                {(
+                  [
+                    { val: "view=Fit", label: "Fit" },
+                    { val: "zoom=100", label: "100%" },
+                    { val: "view=FitH", label: "Wide" },
+                  ] as const
+                ).map((mode) => (
+                  <button
+                    key={mode.val}
+                    type="button"
+                    onClick={() => setPdfView(mode.val)}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                      pdfView === mode.val
+                        ? "bg-fuchsia-500/25 text-fuchsia-200"
+                        : "text-[#b9a7c8] hover:bg-white/10 hover:text-white"
+                    }`}
+                  >
+                    {mode.label}
+                  </button>
+                ))}
+                <span className="h-4 w-px bg-white/12 mx-0.5" />
                 <button
                   type="button"
                   onClick={() => void toggleFullscreen()}
-                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-medium text-[#e6dceb] hover:bg-white/10 hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium text-[#e6dceb] hover:bg-white/10 hover:text-white"
+                  title="Fullscreen"
                 >
                   {isFullscreen ? (
                     <Minimize2 className="h-3.5 w-3.5" />
                   ) : (
                     <Maximize2 className="h-3.5 w-3.5" />
                   )}
-                  <span>{isFullscreen ? "Exit Fullscreen" : "Fullscreen"}</span>
                 </button>
                 {item.allowDownload && (
-                  <>
-                    <span className="h-4 w-px bg-white/12" />
-                    <a
-                      href={item.fileUrl}
-                      download={item.fileName}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#a855f7] to-[#ec4899] px-3.5 py-1.5 text-[11px] font-semibold text-white hover:opacity-95"
-                    >
-                      <Download className="h-3.5 w-3.5" /> Save PDF
-                    </a>
-                  </>
+                  <a
+                    href={item.fileUrl}
+                    download={item.fileName}
+                    className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#a855f7] to-[#ec4899] px-3 py-1 text-[11px] font-semibold text-white hover:opacity-95"
+                  >
+                    <Download className="h-3 w-3" /> PDF
+                  </a>
                 )}
               </div>
             </div>
