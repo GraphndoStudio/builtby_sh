@@ -168,6 +168,20 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
 
     let activeEl: HTMLElement | null = null;
 
+    // Stamp all portfolio cards on mount so glassmorphism renders immediately on load
+    root
+      .querySelectorAll<HTMLElement>("main article, main .rounded-2xl")
+      .forEach((el) => {
+        if (el.hasAttribute("data-no-fx")) return;
+        if (!el.hasAttribute("data-fx-surface")) {
+          const isBrightAccent = el.classList.contains("bg-[#FF4D2A]");
+          el.setAttribute(
+            "data-fx-surface",
+            isBrightAccent ? "light-sheen" : "dark",
+          );
+        }
+      });
+
     const resetEl = (el: HTMLElement | null) => {
       if (!el) return;
       el.style.setProperty("--rx", "0deg");
@@ -491,7 +505,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
                   type="button"
                   data-no-fx
                   data-mask-expand
-                  className="group relative flex aspect-[3/4] w-full max-w-[330px] items-end justify-center overflow-hidden rounded-2xl border border-white/[0.12] bg-[#080808] px-4 pt-6 text-left transition-colors duration-300 hover:border-[#FF4D2A]/60"
+                  className="portrait-glass group relative flex aspect-[3/4] w-full max-w-[330px] items-end justify-center overflow-hidden rounded-2xl border border-white/[0.16] px-4 pt-6 text-left transition-colors duration-300 hover:border-[#FF4D2A]/60"
                   onMouseEnter={() => setCursor("VIEW", "media")}
                   onMouseLeave={() => setCursor("", "default")}
                   onClick={() =>

@@ -188,7 +188,31 @@ section[id] {
   background: #ff4d1c;
 }
 
-/* Global Cursor-Follow Ambient Sheen + Subtle 3D Tilt (desktop fine pointer) */
+/* Global Glassmorphism + Cursor-Follow Ambient Sheen + Subtle 3D Tilt */
+[data-fx-surface="dark"] {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.05) 0%,
+    rgba(255, 255, 255, 0.018) 55%,
+    rgba(255, 255, 255, 0.03) 100%
+  );
+  backdrop-filter: blur(18px) saturate(135%);
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 12px 40px -24px rgba(0, 0, 0, 0.85);
+}
+
+#hub [data-fx-surface="dark"]:hover {
+  background: #f5f5f5;
+}
+
+[data-fx-surface="light-sheen"] {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 18px 50px -22px rgba(255, 77, 42, 0.45);
+}
+
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
   [data-fx-surface] {
     position: relative;
@@ -213,7 +237,7 @@ section[id] {
     opacity: var(--sheen-o, 0);
     background: radial-gradient(
       360px circle at var(--mx, 50%) var(--my, 50%),
-      var(--sheen-color, rgba(255, 77, 42, 0.12)),
+      var(--sheen-color, rgba(255, 77, 42, 0.14)),
       transparent 68%
     );
     transition: opacity 0.35s ease;
@@ -222,6 +246,22 @@ section[id] {
   [data-fx-surface="light-sheen"] {
     --sheen-color: rgba(255, 255, 255, 0.22);
   }
+}
+
+/* Portrait card subtle frosted glass layer */
+.portrait-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.065) 0%,
+    rgba(16, 16, 16, 0.55) 48%,
+    rgba(10, 10, 10, 0.8) 100%
+  );
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 24px 64px -26px rgba(255, 77, 42, 0.35);
 }
 
 /* Reduced motion support */
