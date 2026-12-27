@@ -192,282 +192,167 @@ export function ChapterJourney({
       </div>
 
       {/* ============================================================
-          PART B — Education Hierarchy (Animated Tiered Cards)
+          PART B — Academic Foundation (Full-Width Editorial Ledger)
+          Hierarchy order: Postgraduate → Degree → Specializations → Foundation
       ============================================================ */}
-      {education.length > 0 && (
-        <div className="mt-20 border-t border-white/[0.08] pt-16">
-          <div className="mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-            <div>
-              <p className="inline-flex items-center gap-2 font-mono-label text-[10px] uppercase tracking-[0.22em] text-[#FF4D2A]">
-                <GraduationCap className="h-3.5 w-3.5" />
-                <span>Education / Academic Hierarchy</span>
-              </p>
-              <h3 className="mt-2 font-display text-[clamp(1.75rem,3.2vw,2.6rem)] font-bold uppercase leading-[0.96] tracking-[-0.03em] text-[#F5F5F5]">
-                Academic{" "}
-                <span className="font-editorial italic font-normal lowercase text-[#FF4D2A]">
-                  foundation.
-                </span>
-              </h3>
-            </div>
-            <p className="font-mono-label text-[10px] uppercase tracking-[0.2em] text-[#888888]">
-              03 Tiers · Current to Base
-            </p>
-          </div>
+      {education.length > 0 && (() => {
+        const orderedEdu = [
+          ...(postgrad ? [{ item: postgrad, level: "Postgrad" }] : []),
+          ...middleTier.map((item) => ({
+            item,
+            level: item.degree.toLowerCase().includes("bachelor") || item.degree.toLowerCase().includes("b.sc")
+              ? "Degree"
+              : item.degree.toLowerCase().includes("graphic")
+              ? "Design"
+              : "Program",
+          })),
+          ...(foundation ? [{ item: foundation, level: "Base" }] : []),
+        ];
 
-          <div className="flex flex-col items-center">
-            {/* TIER 1 — Postgraduate (Compact Top Crown Card, expands on hover/tap) */}
-            {postgrad && (() => {
-              const isOpen = expandedEduId === postgrad.id;
-              return (
-                <motion.article
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.55, ease: EASE_OUT_EXPO }}
-                  onMouseEnter={() => {
-                    setExpandedEduId(postgrad.id);
-                    setCursor("INFO", "pointer");
-                  }}
-                  onMouseLeave={() => {
-                    setExpandedEduId(null);
-                    setCursor("", "default");
-                  }}
-                  onClick={() =>
-                    setExpandedEduId(isOpen ? null : postgrad.id)
-                  }
-                  className={`w-full max-w-2xl cursor-pointer rounded-2xl border bg-[#0C0C0C] px-6 py-5 transition-colors duration-300 ${
-                    isOpen
-                      ? "border-[#FF4D2A]"
-                      : "border-[#FF4D2A]/40 hover:border-[#FF4D2A]"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2.5 font-mono-label text-[10px] uppercase tracking-[0.18em]">
-                        <span className="rounded-full bg-[#FF4D2A] px-2.5 py-0.5 font-medium text-black">
-                          Tier 01 · Postgraduate
-                        </span>
-                        <span className="text-[#FF4D2A]">{postgrad.year}</span>
-                      </div>
-                      <h4 className="mt-3 font-display text-xl font-medium tracking-[-0.02em] text-[#F5F5F5]">
-                        {postgrad.degree}
-                      </h4>
-                      <p className="mt-1 font-editorial italic text-base text-[#A3A3A3]">
-                        {postgrad.institution}
-                      </p>
-                    </div>
-                    <Plus
-                      className={`mt-1 h-4 w-4 shrink-0 text-[#FF4D2A] transition-transform duration-300 ${
-                        isOpen ? "rotate-45" : ""
-                      }`}
-                    />
-                  </div>
-
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.32, ease: EASE_OUT_EXPO }}
-                        className="overflow-hidden"
-                      >
-                        <div className="mt-4 border-t border-white/[0.08] pt-4">
-                          <p className="text-sm leading-relaxed text-[#A3A3A3]">
-                            {postgrad.summary}
-                          </p>
-                          {postgrad.honors && (
-                            <span className="mt-3 inline-flex rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 font-mono-label text-[10px] uppercase tracking-[0.14em] text-[#C9C5BC]">
-                              {postgrad.honors}
-                            </span>
-                          )}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </motion.article>
-              );
-            })()}
-
-            {/* Hierarchy Connector Stem 1 -> 2 */}
-            {postgrad && middleTier.length > 0 && (
-              <motion.div
-                initial={{ scaleY: 0 }}
-                whileInView={{ scaleY: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
-                className="h-7 w-px origin-top bg-gradient-to-b from-[#FF4D2A]/60 to-white/15"
-                aria-hidden="true"
-              />
-            )}
-
-            {/* TIER 2 — Undergraduate & Industry Specializations (Compact Hover-Expand Cards) */}
-            {middleTier.length > 0 && (
-              <div className="relative w-full">
-                <div
-                  className="pointer-events-none mx-auto hidden h-px w-2/3 bg-white/[0.12] md:block"
-                  aria-hidden="true"
-                />
-                <div className="mt-0 grid grid-cols-1 items-start gap-4 md:mt-5 md:grid-cols-3">
-                  {middleTier.map((edu, idx) => {
-                    const isOpen = expandedEduId === edu.id;
-                    return (
-                      <motion.article
-                        key={edu.id}
-                        initial={{ opacity: 0, y: 20 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true, amount: 0.2 }}
-                        transition={{
-                          duration: 0.5,
-                          delay: idx * 0.08,
-                          ease: EASE_OUT_EXPO,
-                        }}
-                        onMouseEnter={() => {
-                          setExpandedEduId(edu.id);
-                          setCursor("INFO", "pointer");
-                        }}
-                        onMouseLeave={() => {
-                          setExpandedEduId(null);
-                          setCursor("", "default");
-                        }}
-                        onClick={() =>
-                          setExpandedEduId(isOpen ? null : edu.id)
-                        }
-                        className={`cursor-pointer rounded-2xl border bg-[#0C0C0C] px-5 py-4 transition-colors duration-300 ${
-                          isOpen
-                            ? "border-[#FF4D2A]/70"
-                            : "border-white/[0.09] hover:border-[#FF4D2A]/50"
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div className="min-w-0">
-                            <h4 className="font-display text-base font-medium leading-snug text-[#F5F5F5]">
-                              {edu.degree}
-                            </h4>
-                            <p className="mt-1 font-editorial italic text-sm text-[#A3A3A3]">
-                              {edu.institution}
-                            </p>
-                          </div>
-                          <Plus
-                            className={`mt-1 h-4 w-4 shrink-0 text-[#888888] transition-all duration-300 ${
-                              isOpen ? "rotate-45 text-[#FF4D2A]" : ""
-                            }`}
-                          />
-                        </div>
-
-                        <AnimatePresence initial={false}>
-                          {isOpen && (
-                            <motion.div
-                              initial={{ height: 0, opacity: 0 }}
-                              animate={{ height: "auto", opacity: 1 }}
-                              exit={{ height: 0, opacity: 0 }}
-                              transition={{ duration: 0.32, ease: EASE_OUT_EXPO }}
-                              className="overflow-hidden"
-                            >
-                              <div className="mt-3.5 border-t border-white/[0.08] pt-3.5">
-                                <p className="mb-2 font-mono-label text-[10px] uppercase tracking-[0.16em] text-[#FF4D2A]">
-                                  {edu.year}
-                                </p>
-                                <p className="text-[13px] leading-relaxed text-[#A3A3A3]">
-                                  {edu.summary}
-                                </p>
-                                {edu.honors && (
-                                  <span className="mt-3 inline-flex w-fit rounded-full border border-[#FF4D2A]/30 bg-[#FF4D2A]/10 px-2.5 py-0.5 font-mono-label text-[9px] uppercase tracking-[0.14em] text-[#FF4D2A]">
-                                    {edu.honors}
-                                  </span>
-                                )}
-                              </div>
-                            </motion.div>
-                          )}
-                        </AnimatePresence>
-                      </motion.article>
-                    );
-                  })}
-                </div>
+        return (
+          <div className="mt-20 border-t border-white/[0.08] pt-16">
+            <div className="mb-10 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+              <div>
+                <p className="inline-flex items-center gap-2 font-mono-label text-[10px] uppercase tracking-[0.22em] text-[#FF4D2A]">
+                  <GraduationCap className="h-3.5 w-3.5" />
+                  <span>Education / Academic Hierarchy</span>
+                </p>
+                <h3 className="mt-2 font-display text-[clamp(1.75rem,3.2vw,2.6rem)] font-bold uppercase leading-[0.96] tracking-[-0.03em] text-[#F5F5F5]">
+                  Academic{" "}
+                  <span className="font-editorial italic font-normal lowercase text-[#FF4D2A]">
+                    foundation.
+                  </span>
+                </h3>
               </div>
-            )}
+              <p className="font-mono-label text-[10px] uppercase tracking-[0.2em] text-[#666666]">
+                Hover any row to expand · {String(orderedEdu.length).padStart(2, "0")} Entries
+              </p>
+            </div>
 
-            {/* Hierarchy Connector Stem 2 -> 3 */}
-            {foundation && (
-              <motion.div
-                initial={{ scaleY: 0 }}
-                whileInView={{ scaleY: 1 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
-                className="h-7 w-px origin-top bg-gradient-to-b from-white/20 to-white/10"
-                aria-hidden="true"
-              />
-            )}
-
-            {/* TIER 3 — Foundation Card (Compact Hover-Expand) */}
-            {foundation && (() => {
-              const isOpen = expandedEduId === foundation.id;
-              return (
-                <motion.article
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 0.25 }}
-                  transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
-                  onMouseEnter={() => {
-                    setExpandedEduId(foundation.id);
-                    setCursor("INFO", "pointer");
-                  }}
-                  onMouseLeave={() => {
-                    setExpandedEduId(null);
-                    setCursor("", "default");
-                  }}
-                  onClick={() =>
-                    setExpandedEduId(isOpen ? null : foundation.id)
-                  }
-                  className={`w-full max-w-2xl cursor-pointer rounded-2xl border bg-[#0C0C0C] px-6 py-4 transition-colors duration-300 ${
-                    isOpen
-                      ? "border-[#FF4D2A]/60"
-                      : "border-white/[0.08] hover:border-[#FF4D2A]/40"
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <h4 className="font-display text-base font-medium text-[#F5F5F5]">
-                        {foundation.degree}
-                      </h4>
-                      <p className="mt-0.5 font-editorial italic text-sm text-[#A3A3A3]">
-                        {foundation.institution}
-                      </p>
-                    </div>
-                    <Plus
-                      className={`mt-1 h-4 w-4 shrink-0 text-[#888888] transition-all duration-300 ${
-                        isOpen ? "rotate-45 text-[#FF4D2A]" : ""
+            <div className="divide-y divide-white/[0.1] border-y border-white/[0.1]">
+              {orderedEdu.map(({ item, level }, idx) => {
+                const isOpen = expandedEduId === item.id;
+                const isTop = idx === 0;
+                return (
+                  <motion.article
+                    key={item.id}
+                    initial={{ opacity: 0, y: 14 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{
+                      duration: 0.45,
+                      delay: idx * 0.05,
+                      ease: EASE_OUT_EXPO,
+                    }}
+                    onMouseEnter={() => {
+                      setExpandedEduId(item.id);
+                      setCursor("INFO", "pointer");
+                    }}
+                    onMouseLeave={() => {
+                      setExpandedEduId(null);
+                      setCursor("", "default");
+                    }}
+                    onClick={() =>
+                      setExpandedEduId(isOpen ? null : item.id)
+                    }
+                    className={`group relative cursor-pointer px-4 py-5 transition-colors duration-300 md:px-6 md:py-6 ${
+                      isOpen
+                        ? "bg-[#0C0C0C]"
+                        : "bg-transparent hover:bg-[#090909]"
+                    }`}
+                  >
+                    {/* Active left vermilion accent bar */}
+                    <span
+                      className={`absolute bottom-0 left-0 top-0 w-[2px] bg-[#FF4D2A] transition-opacity duration-300 ${
+                        isOpen ? "opacity-100" : isTop ? "opacity-50" : "opacity-0"
                       }`}
+                      aria-hidden="true"
                     />
-                  </div>
 
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.32, ease: EASE_OUT_EXPO }}
-                        className="overflow-hidden"
-                      >
-                        <div className="mt-3.5 border-t border-white/[0.08] pt-3.5">
-                          <div className="mb-2 flex flex-wrap items-center gap-2 font-mono-label text-[10px] uppercase tracking-[0.16em]">
-                            <span className="text-[#888888]">Tier 03 · Foundation</span>
-                            <span className="text-[#FF4D2A]">{foundation.year}</span>
+                    {/* Main Compact Row: Index + Level | Title + Institution | Year + Toggle */}
+                    <div className="grid grid-cols-12 items-center gap-3 md:gap-6">
+                      {/* Left: Number & Level */}
+                      <div className="col-span-3 flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3 lg:col-span-2">
+                        <span className="font-mono-label text-[11px] font-medium text-[#FF4D2A] tabular-nums">
+                          {String(idx + 1).padStart(2, "0")}
+                        </span>
+                        <span
+                          className={`w-fit rounded-full px-2 py-0.5 font-mono-label text-[9px] uppercase tracking-[0.14em] ${
+                            isTop
+                              ? "bg-[#FF4D2A] text-black font-medium"
+                              : "border border-white/12 text-[#888888]"
+                          }`}
+                        >
+                          {level}
+                        </span>
+                      </div>
+
+                      {/* Center: Degree Title + Studied Place */}
+                      <div className="col-span-8 min-w-0 lg:col-span-7">
+                        <h4
+                          className={`font-display text-base font-medium leading-snug tracking-[-0.02em] transition-all duration-300 md:text-xl ${
+                            isOpen
+                              ? "translate-x-1 text-[#FF4D2A]"
+                              : "text-[#F5F5F5] group-hover:translate-x-1"
+                          }`}
+                        >
+                          {item.degree}
+                        </h4>
+                        <p className="mt-0.5 truncate font-editorial italic text-sm text-[#8C8A84] md:text-[15px]">
+                          {item.institution}
+                        </p>
+                      </div>
+
+                      {/* Right: Year + Expand Icon */}
+                      <div className="col-span-1 flex items-center justify-end gap-4 lg:col-span-3">
+                        <span className="hidden font-mono-label text-[11px] uppercase tracking-[0.16em] text-[#888888] tabular-nums lg:inline">
+                          {item.year}
+                        </span>
+                        <Plus
+                          className={`h-4 w-4 shrink-0 transition-all duration-300 ${
+                            isOpen
+                              ? "rotate-45 text-[#FF4D2A]"
+                              : "text-[#666666] group-hover:text-[#F5F5F5]"
+                          }`}
+                        />
+                      </div>
+                    </div>
+
+                    {/* Smooth Hover/Tap Accordion Reveal */}
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ height: 0, opacity: 0 }}
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={{ height: 0, opacity: 0 }}
+                          transition={{ duration: 0.3, ease: EASE_OUT_EXPO }}
+                          className="overflow-hidden"
+                        >
+                          <div className="grid grid-cols-12 pt-4">
+                            <div className="col-span-12 lg:col-span-8 lg:col-start-3">
+                              <p className="mb-2 font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#FF4D2A] lg:hidden">
+                                {item.year}
+                              </p>
+                              <p className="max-w-2xl text-sm leading-relaxed text-[#A3A3A3]">
+                                {item.summary}
+                              </p>
+                              {item.honors && (
+                                <span className="mt-3.5 inline-flex rounded-full border border-[#FF4D2A]/30 bg-[#FF4D2A]/10 px-3 py-1 font-mono-label text-[10px] uppercase tracking-[0.14em] text-[#FF4D2A]">
+                                  {item.honors}
+                                </span>
+                              )}
+                            </div>
                           </div>
-                          <p className="text-[13px] leading-relaxed text-[#A3A3A3]">
-                            {foundation.summary}
-                          </p>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </motion.article>
-              );
-            })()}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </motion.article>
+                );
+              })}
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
     </div>
   );
 }
