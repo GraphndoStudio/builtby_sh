@@ -23,55 +23,54 @@ interface StoryChapter {
 const STORY_CHAPTERS: StoryChapter[] = [
   {
     era: "2020 – 2022",
-    title: "Class XII · First spark",
+    title: "Class XII · Biology & Maths",
     story:
-      "GTMO Matric HSS, Gudalur. Started with computer science, physics, and maths — where curiosity for how screens work began.",
+      "GTMO Matric HSS, Gudalur. Studied Biology and Mathematics — after finishing Class XII, the spark for technology pulled me toward CS.",
   },
   {
-    era: "2022 – 2025",
-    title: "B.Sc. Computer Science",
+    era: "2022 · 1ST YEAR",
+    title: "Posters & video edits",
     story:
-      "Nilgiri College of Arts & Science. Learned software fundamentals while winning the Media Supporter Award for event design.",
+      "Joined B.Sc. CS at Nilgiri College. Started editing videos and designing posters for department & faculty events — my first step into design.",
   },
   {
-    era: "2023",
-    title: "Graphic design craft",
+    era: "2023 · 2ND YEAR",
+    title: "Certified Graphic Designer",
     story:
-      "Artisto Picasso E-Learning. Trained in Photoshop, Illustrator, and brand systems — earned Certified Graphic Designer.",
+      "Completed Artisto Picasso E-Learning training in Photoshop, Illustrator & brand identity — officially became a Certified Graphic Designer.",
   },
   {
-    era: "JUL 2024",
-    title: "Skypark IT Tech",
+    era: "2024 · 3RD YEAR",
+    title: "The development spark",
     story:
-      "Coimbatore internship. Built responsive pages and reusable UI components with HTML, CSS, JavaScript, and Git in team sprints.",
-    matchOrg: "skypark",
+      "While starting my final-year project, learned basics with a friend and joined NxtWave Full Stack — frontend, databases, Python, JS, React & DSA.",
   },
   {
-    era: "2024",
-    title: "NxtWave CCBP 4.0",
-    story:
-      "Mastered React, REST APIs, SQL, and Python. Inducted into the Hall of Fame for the Code to Win Challenge.",
-  },
-  {
-    era: "MAR 2025 – FEB 2026",
+    era: "FROM B.SC. 3RD YEAR",
     title: "NomadsCipher LLP",
     story:
-      "Graphic Designer & Visual Creative. Delivered social campaigns, ad banners, and brand visuals across digital platforms.",
+      "Started working with NomadsCipher alongside college, delivering social campaigns, ad creatives, and consistent brand visuals.",
     matchOrg: "nomadscipher",
   },
   {
     era: "2025 – 2027",
     title: "M.Sc. Computer Science",
     story:
-      "United College of Arts & Science. Deepening software architecture, databases, and full-stack web engineering.",
+      "Finished B.Sc. and joined United College of Arts & Science for M.Sc. Computer Science to deepen software and full-stack engineering.",
+  },
+  {
+    era: "APR – JUN 2026",
+    title: "ZyrOps LLP",
+    story:
+      "Worked as Graphic Designer & Digital Marketing Executive on campaigns, UI improvements, and web platforms before stepping away to level up.",
+    matchOrg: "zyrops",
   },
   {
     era: "2026 · NOW",
-    title: "ZyrOps & BuiltBySH",
+    title: "Graphndo & ZyrOps Dev",
     story:
-      "Bringing graphic design, Next.js frontend engineering, and motion together to craft standout digital experiences.",
+      "Returned to ZyrOps as a contract developer while running my own creative studio, GRAPHNDO — offering design, branding & web development.",
     isCurrent: true,
-    matchOrg: "zyrops",
   },
 ];
 

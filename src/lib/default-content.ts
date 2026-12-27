@@ -222,8 +222,8 @@ export const defaultPortfolioContent: PortfolioContent = {
       degree: "Higher Secondary Certificate (Class XII)",
       institution: "GTMO Matric Higher Secondary School, Gudalur",
       summary:
-        "Tamil Nadu State Board secondary education with emphasis on computer science, physics, and mathematics.",
-      honors: "Tamil Nadu State Board",
+        "Tamil Nadu State Board secondary education in Biology and Mathematics — where the curiosity that sparked a pivot into design and software began.",
+      honors: "Biology & Mathematics · State Board",
     },
   ],
   certifications: [
