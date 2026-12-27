@@ -486,13 +486,13 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
             <EditorialRule index="01" label="Introduction / About" />
 
             <div className="grid gap-10 lg:grid-cols-12 lg:gap-12 items-start">
-              {/* Left Compact Studio Portrait Card (SH monogram + hover effects) */}
-              <div className="lg:col-span-4 flex justify-start">
+              {/* Left Compact Studio Portrait Card */}
+              <div className="lg:col-span-4 flex justify-center lg:justify-start">
                 <TiltFrame maxTilt={5}>
                   <button
                     type="button"
                     data-mask-expand
-                    className="group relative block aspect-[3/4] w-full max-w-[330px] overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0A0A0A] text-left transition-all duration-500 hover:border-[#FF4D2A]/60 hover:shadow-[0_24px_60px_-24px_rgba(255,77,42,0.45)]"
+                    className="group relative block aspect-[3/4] w-full max-w-[330px] overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0A0A0A] text-left transition-all duration-500 hover:-translate-y-2 hover:border-[#FF4D2A]/70 hover:shadow-[0_28px_70px_-20px_rgba(255,77,42,0.5)]"
                     onMouseEnter={() => setCursor("VIEW", "media")}
                     onMouseLeave={() => setCursor("", "default")}
                     onClick={() =>
@@ -504,36 +504,19 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
                       })
                     }
                   >
-                    {/* Edited dark-vermilion studio portrait */}
+                    {/* Centered, sharp studio portrait that hovers up cleanly */}
                     <MediaThumb
                       kind="image"
                       url={aboutHeroImg}
                       alt={content.about.heading}
                       sizes="(max-width: 1024px) 90vw, 330px"
-                      className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.045]"
+                      className="h-full w-full object-cover object-center transition-all duration-500 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.035] group-hover:brightness-[1.06] group-hover:contrast-[1.08] group-hover:saturate-[1.06]"
                     />
 
-                    {/* Subtle vermilion outline SH monogram floating in upper backdrop */}
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-1/2 top-[18%] -translate-x-1/2 -translate-y-1/2 font-display text-[clamp(5.5rem,9vw,7.4rem)] font-bold leading-none tracking-[-0.06em] text-transparent transition-all duration-500 ease-out group-hover:scale-105 select-none"
-                      style={{
-                        WebkitTextStroke: "1.25px rgba(255, 77, 42, 0.38)",
-                      }}
-                    >
-                      SH
-                    </span>
-
-                    {/* Soft bottom vignette for crisp pill contrast */}
+                    {/* Subtle crisp border ring on hover */}
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/75 via-black/25 to-transparent"
-                    />
-
-                    {/* Hover glow ring overlay */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/[0.06] transition-colors duration-300 group-hover:ring-[#FF4D2A]/45"
+                      className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/[0.06] transition-colors duration-300 group-hover:ring-[#FF4D2A]/50"
                     />
 
                     {/* Bottom-left dark pill name tag */}
