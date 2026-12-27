@@ -8,7 +8,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
 import {
   ArrowUpRight,
-  Award,
   Check,
   Copy,
   Mail,
@@ -27,6 +26,9 @@ import { Preloader } from "./preloader";
 import { Navigation } from "./navigation";
 import { ImmersiveHero } from "./immersive-hero";
 import { SimpleWorks } from "./simple-works";
+import { ChapterJourney } from "./chapter-journey";
+import { SkillsGrid } from "./skills-grid";
+import { CredentialsBento } from "./credentials-bento";
 import { MediaThumb } from "./media-thumb";
 import {
   ExperienceModals,
@@ -98,7 +100,6 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const lenisRef = useRef<Lenis | null>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
-  const journeyLineRef = useRef<HTMLDivElement>(null);
 
   const [preloaderDone, setPreloaderDone] = useState(false);
   const [cursorState, setCursorState] = useState<{
@@ -109,7 +110,6 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
 
   const [istTime, setIstTime] = useState("");
   const [copiedEmail, setCopiedEmail] = useState(false);
-  const [journeyTab, setJourneyTab] = useState<"work" | "education">("work");
   const [activeServiceId, setActiveServiceId] = useState<string | null>(
     content.services[0]?.id ?? null,
   );
@@ -280,24 +280,6 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
         );
       });
 
-      // Vertical Journey timeline progress bar
-      if (journeyLineRef.current) {
-        gsap.fromTo(
-          journeyLineRef.current,
-          { scaleY: 0 },
-          {
-            scaleY: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: "#journey-timeline",
-              start: "top 80%",
-              end: "bottom 40%",
-              scrub: 0.4,
-            },
-          },
-        );
-      }
-
       // Selected works card scale-in
       gsap.utils.toArray<HTMLElement>("[data-work-card]").forEach((card) => {
         gsap.fromTo(
@@ -354,7 +336,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
         );
       });
     },
-    { scope: rootRef, dependencies: [journeyTab] },
+    { scope: rootRef },
   );
 
   // Social links
@@ -365,58 +347,6 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
     { label: "GitHub", href: content.contact.githubUrl },
     { label: "Behance", href: content.contact.behanceUrl },
   ].filter((s) => Boolean(s.href));
-
-  // Exact high-signal horizontal editorial disciplines
-  const capabilities = [
-    {
-      index: "01",
-      title: "Visual Design",
-      subtitle: "IDENTITY, EDITORIAL & ART DIRECTION",
-      description:
-        "Crafting distinctive brand identities, typographic systems, and editorial layouts designed to stand out across digital and print.",
-      items: [
-        "Brand Identity",
-        "Art Direction",
-        "Typography",
-        "Editorial Layout",
-        "Adobe Illustrator",
-        "Photoshop",
-        "Figma",
-      ],
-    },
-    {
-      index: "02",
-      title: "Development",
-      subtitle: "RESPONSIVE FRONTENDS & UI SYSTEMS",
-      description:
-        "Building fast, scalable web applications and component-driven interfaces with clean architecture and pixel-level precision.",
-      items: [
-        "Next.js (App Router)",
-        "React 19",
-        "TypeScript",
-        "Tailwind CSS v4",
-        "JavaScript (ES6+)",
-        "PHP",
-        "SQL",
-        "Python",
-      ],
-    },
-    {
-      index: "03",
-      title: "Creative Technology",
-      subtitle: "MOTION, INTERACTION & MODERN STACK",
-      description:
-        "Elevating digital products with fluid scroll choreography, interactive micro-animations, and AI-accelerated creative workflows.",
-      items: [
-        "GSAP & ScrollTrigger",
-        "Motion (Framer Motion)",
-        "Lenis Smooth Scroll",
-        "Three.js / WebGL",
-        "After Effects",
-        "AI-Assisted Workflows",
-      ],
-    },
-  ];
 
   const availability =
     content.hero.availabilityText || "Available for Select Projects";
@@ -585,206 +515,17 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
               </div>
             </div>
 
-            {/* Integrated Journey Timeline inside About */}
-            <div id="journey" className="mt-24 border-t border-white/[0.08] pt-16 md:mt-28 md:pt-20">
-              <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-                <div>
-                  <p className="font-mono-label text-[10px] uppercase tracking-[0.22em] text-[#FF4D2A]">
-                    Journey / Experience &amp; Credentials
-                  </p>
-                  <h3 className="mt-2 font-display text-[clamp(1.9rem,4vw,3.2rem)] font-bold uppercase leading-[0.95] tracking-[-0.035em] text-[#F5F5F5]">
-                    The{" "}
-                    <span className="font-editorial italic font-normal lowercase text-[#FF4D2A]">
-                      journey
-                    </span>
-                  </h3>
-                </div>
-
-                {/* Minimal Rounded Tab Switcher */}
-                <div className="flex w-fit rounded-full border border-white/[0.12] bg-[#111111] p-1">
-                  <button
-                    type="button"
-                    onClick={() => setJourneyTab("work")}
-                    onMouseEnter={() => setCursor("", "pointer")}
-                    onMouseLeave={() => setCursor("", "default")}
-                    className={`rounded-full px-5 py-2 font-mono-label text-[11px] uppercase tracking-[0.16em] transition-colors ${
-                      journeyTab === "work"
-                        ? "bg-[#FF4D2A] text-[#0A0A0A] font-medium"
-                        : "text-[#888888] hover:text-[#F5F5F5]"
-                    }`}
-                  >
-                    Experience ({content.experience.length})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setJourneyTab("education")}
-                    onMouseEnter={() => setCursor("", "pointer")}
-                    onMouseLeave={() => setCursor("", "default")}
-                    className={`rounded-full px-5 py-2 font-mono-label text-[11px] uppercase tracking-[0.16em] transition-colors ${
-                      journeyTab === "education"
-                        ? "bg-[#FF4D2A] text-[#0A0A0A] font-medium"
-                        : "text-[#888888] hover:text-[#F5F5F5]"
-                    }`}
-                  >
-                    Education ({content.education.length + content.certifications.length})
-                  </button>
-                </div>
-              </div>
-
-              <div id="journey-timeline" className="relative pl-7 md:pl-12">
-                {/* Background vertical track */}
-                <div
-                  className="absolute bottom-0 left-[5px] top-0 w-px bg-white/[0.1] md:left-[7px]"
-                  aria-hidden="true"
-                />
-                {/* Animated vermilion progress line */}
-                <div
-                  ref={journeyLineRef}
-                  className="absolute bottom-0 left-[5px] top-0 w-px origin-top bg-[#FF4D2A] md:left-[7px]"
-                  aria-hidden="true"
-                />
-
-                <AnimatePresence mode="wait">
-                  {journeyTab === "work" ? (
-                    <motion.div
-                      key="work-tab"
-                      initial={{ opacity: 0, y: 18 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -12 }}
-                      transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
-                      className="space-y-4"
-                    >
-                      {content.experience.map((exp) => (
-                        <article
-                          key={exp.id}
-                          className="relative grid gap-4 rounded-2xl border border-white/[0.09] bg-[#111111] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FF4D2A]/45 md:grid-cols-12 md:gap-8 md:p-7"
-                        >
-                          <span
-                            className="absolute -left-[27px] top-7 h-2.5 w-2.5 rounded-full border border-[#FF4D2A] bg-[#0A0A0A] md:-left-[45px]"
-                            aria-hidden="true"
-                          />
-
-                          <div className="md:col-span-3">
-                            <p className="font-mono-label text-[11px] uppercase tracking-[0.18em] text-[#FF4D2A]">
-                              {exp.year}
-                            </p>
-                            <p className="mt-1.5 font-mono-label text-[11px] uppercase tracking-[0.14em] text-[#888888]">
-                              {exp.organization}
-                            </p>
-                          </div>
-
-                          <div className="md:col-span-9">
-                            <h4 className="font-display text-xl md:text-2xl font-medium text-[#F5F5F5]">
-                              {exp.title}
-                            </h4>
-                            <p className="mt-2.5 text-sm md:text-[15px] leading-relaxed text-[#A3A3A3] max-w-[68ch]">
-                              {exp.summary}
-                            </p>
-
-                            {exp.gallery.length > 0 && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setActiveExperience(exp);
-                                  setExperienceCategory("All");
-                                  setExperienceMediaIndex(0);
-                                }}
-                                onMouseEnter={() => setCursor("GALLERY", "pointer")}
-                                onMouseLeave={() => setCursor("", "default")}
-                                className="group mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#F5F5F5] transition-colors hover:border-[#FF4D2A] hover:text-[#FF4D2A]"
-                              >
-                                <span>View Archive ({exp.gallery.length})</span>
-                                <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:rotate-45" />
-                              </button>
-                            )}
-                          </div>
-                        </article>
-                      ))}
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="education-tab"
-                      initial={{ opacity: 0, y: 18 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -12 }}
-                      transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
-                      className="space-y-6"
-                    >
-                      <div className="space-y-4">
-                        {content.education.map((edu) => (
-                          <article
-                            key={edu.id}
-                            className="relative grid gap-4 rounded-2xl border border-white/[0.09] bg-[#111111] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FF4D2A]/45 md:grid-cols-12 md:gap-8 md:p-7"
-                          >
-                            <span
-                              className="absolute -left-[27px] top-7 h-2.5 w-2.5 rounded-full border border-[#FF4D2A] bg-[#0A0A0A] md:-left-[45px]"
-                              aria-hidden="true"
-                            />
-                            <div className="md:col-span-3">
-                              <p className="font-mono-label text-[11px] uppercase tracking-[0.18em] text-[#FF4D2A]">
-                                {edu.year}
-                              </p>
-                              {edu.honors && (
-                                <p className="mt-1.5 font-mono-label text-[10px] uppercase tracking-[0.14em] text-[#888888]">
-                                  {edu.honors}
-                                </p>
-                              )}
-                            </div>
-                            <div className="md:col-span-9">
-                              <h4 className="font-display text-xl md:text-2xl font-medium text-[#F5F5F5]">
-                                {edu.degree}
-                              </h4>
-                              <p className="mt-1 font-editorial italic text-xl text-[#C9C5BC]">
-                                {edu.institution}
-                              </p>
-                              <p className="mt-2.5 text-sm md:text-[15px] leading-relaxed text-[#A3A3A3] max-w-[68ch]">
-                                {edu.summary}
-                              </p>
-                            </div>
-                          </article>
-                        ))}
-                      </div>
-
-                      {/* Certifications grid */}
-                      {content.certifications.length > 0 && (
-                        <div className="pt-4">
-                          <p className="mb-5 font-mono-label text-[11px] uppercase tracking-[0.22em] text-[#FF4D2A]">
-                            Verified Certifications ({content.certifications.length})
-                          </p>
-                          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                            {content.certifications.map((cert) => (
-                              <button
-                                key={cert.id}
-                                type="button"
-                                onClick={() => setActiveCertificate(cert)}
-                                onMouseEnter={() => setCursor("VIEW", "pointer")}
-                                onMouseLeave={() => setCursor("", "default")}
-                                className="group flex flex-col justify-between rounded-2xl border border-white/[0.09] bg-[#111111] p-5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FF4D2A]/45"
-                              >
-                                <div className="flex items-start justify-between gap-2">
-                                  <Award className="h-4 w-4 text-[#FF4D2A] shrink-0 mt-0.5" />
-                                  <span className="font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#888888]">
-                                    {cert.year}
-                                  </span>
-                                </div>
-                                <div className="mt-5">
-                                  <h5 className="font-display text-lg leading-snug text-[#F5F5F5] group-hover:text-[#FF4D2A] transition-colors">
-                                    {cert.name}
-                                  </h5>
-                                  <p className="mt-1 font-mono-label text-[10px] uppercase tracking-[0.14em] text-[#888888]">
-                                    {cert.issuer}
-                                  </p>
-                                </div>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            </div>
+            {/* Horizontal Chapter Journey inside About */}
+            <ChapterJourney
+              experience={content.experience}
+              education={content.education}
+              onOpenArchive={(exp) => {
+                setActiveExperience(exp);
+                setExperienceCategory("All");
+                setExperienceMediaIndex(0);
+              }}
+              setCursor={setCursor}
+            />
           </div>
         </section>
 
@@ -868,73 +609,19 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
         </section>
 
         {/* ============================================================
-            05. DISCIPLINES & EXPERTISE — Full-Width Horizontal Rows
+            04. SKILLS, END TO END — 3x2 Rounded Editorial Cards
         ============================================================ */}
-        <section
-          id="capabilities"
-          className="relative bg-[#0A0A0A] px-5 py-24 md:px-10 md:py-32 border-y border-white/[0.08]"
-        >
-          <div className="mx-auto max-w-[1480px]">
-            <div
-              className="flex flex-col gap-4 border-b border-white/[0.08] pb-8 md:flex-row md:items-end md:justify-between"
-              data-reveal
-            >
-              <h2 className="font-display text-[clamp(2.4rem,6vw,5.2rem)] font-bold uppercase leading-[0.9] tracking-[-0.04em] text-[#F5F5F5]">
-                Disciplines &amp;{" "}
-                <span className="font-editorial italic font-normal lowercase text-[#FF4D2A]">
-                  expertise
-                </span>
-              </h2>
-              <p className="font-mono-label text-[11px] uppercase tracking-[0.2em] text-[#888888]">
-                03 Core Areas / Full-Stack Creative
-              </p>
-            </div>
+        <SkillsGrid setCursor={setCursor} />
 
-            <div className="divide-y divide-white/[0.08] border-b border-white/[0.08]">
-              {capabilities.map((cap) => (
-                <article
-                  key={cap.index}
-                  data-reveal
-                  onMouseEnter={() => setCursor("", "pointer")}
-                  onMouseLeave={() => setCursor("", "default")}
-                  className="group grid grid-cols-1 gap-6 px-4 py-10 transition-colors duration-300 hover:bg-[#111111] lg:grid-cols-12 lg:items-center"
-                >
-                  {/* Left (Cols 1–3): Index, Title & Subtitle */}
-                  <div className="lg:col-span-3">
-                    <span className="font-mono-label text-xs uppercase tracking-[0.2em] text-[#FF4D2A]">
-                      {cap.index}
-                    </span>
-                    <h3 className="mt-2 font-display text-2xl md:text-3xl font-medium tracking-[-0.02em] text-[#F5F5F5] transition-transform duration-300 group-hover:translate-x-1">
-                      {cap.title}
-                    </h3>
-                    <p className="mt-1.5 font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#888888]">
-                      {cap.subtitle}
-                    </p>
-                  </div>
-
-                  {/* Center (Cols 4–8): Centered Skill Sets */}
-                  <div className="flex flex-wrap gap-2 lg:col-span-5 lg:justify-center">
-                    {cap.items.map((skill) => (
-                      <span
-                        key={skill}
-                        className="rounded-full border border-[#FF4D2A] bg-[#FF4D2A] px-3 py-1.5 font-mono-label text-xs font-medium text-[#0A0A0A] transition-colors duration-300 hover:border-[#FF4D2A] hover:bg-[#0A0A0A] hover:text-[#F5F5F5]"
-                      >
-                        {skill}
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* Right (Cols 9–12): Description */}
-                  <div className="lg:col-span-4 lg:text-right">
-                    <p className="max-w-md text-sm md:text-[15px] leading-relaxed text-[#A3A3A3] lg:ml-auto">
-                      {cap.description}
-                    </p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+        {/* ============================================================
+            05. CERTIFICATIONS & CREDENTIALS — Vermilion Spotlight Bento
+        ============================================================ */}
+        <CredentialsBento
+          certifications={content.certifications}
+          education={content.education}
+          onSelectCertificate={setActiveCertificate}
+          setCursor={setCursor}
+        />
 
         {/* ============================================================
             06. SERVICES — Interactive Editorial Index
@@ -944,7 +631,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
           className="relative bg-[#0B0B0B] px-5 py-24 md:px-10 md:py-36 border-y border-[#F4F1EA]/10"
         >
           <div className="mx-auto max-w-[1480px]">
-            <EditorialRule index="05" label="Services / What I Offer" />
+            <EditorialRule index="06" label="Services / What I Offer" />
 
             <div className="mb-12 md:mb-16" data-reveal>
               <h2 className="font-display text-[clamp(2.4rem,6vw,5.4rem)] font-medium uppercase leading-[0.92] tracking-[-0.04em]">
@@ -1029,7 +716,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
             className="relative border-t border-white/[0.08] bg-[#0A0A0A] px-5 py-24 md:px-10 md:py-28"
           >
             <div className="mx-auto max-w-[1280px]">
-              <EditorialRule index="06" label="Connect / Find Me Online" />
+              <EditorialRule index="07" label="Connect / Find Me Online" />
 
               <div
                 className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
@@ -1087,7 +774,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
           className="relative px-5 pb-12 pt-24 md:px-10 md:pb-14 md:pt-36 border-t border-[#F4F1EA]/12 bg-[#060606]"
         >
           <div className="mx-auto max-w-[1480px]">
-            <EditorialRule index="07" label="Contact / Start a Conversation" />
+            <EditorialRule index="08" label="Contact / Start a Conversation" />
 
             <div className="grid gap-12 lg:grid-cols-12 lg:items-end" data-reveal>
               <div className="lg:col-span-8">
