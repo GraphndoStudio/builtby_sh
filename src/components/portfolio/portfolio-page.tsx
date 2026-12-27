@@ -4,7 +4,7 @@ import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
 import {
   ArrowUpRight,
@@ -19,7 +19,6 @@ import type {
   CertificationItem,
   ExperienceItem,
   FeaturedWorkItem,
-  HeroMockupMedia,
   PortfolioContent,
 } from "@/types/portfolio";
 import { EASE_OUT_EXPO, GSAP_EASE } from "@/lib/motion-config";
@@ -27,9 +26,8 @@ import { CustomCursor } from "./custom-cursor";
 import { Preloader } from "./preloader";
 import { Navigation } from "./navigation";
 import { ImmersiveHero } from "./immersive-hero";
-import { HorizontalWorks } from "./horizontal-works";
+import { SimpleWorks } from "./simple-works";
 import { MediaThumb } from "./media-thumb";
-import { ShowcaseMarquee } from "./showcase-marquee";
 import {
   ExperienceModals,
   type FullImageState,
@@ -222,23 +220,6 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2400);
   }, [content.contact.email]);
-
-  // Curate archive items for dual-direction marquee
-  const archiveItems = useMemo<HeroMockupMedia[]>(() => {
-    const collected: HeroMockupMedia[] = [...content.hero.mockupMedia];
-    const seen = new Set(collected.map((i) => i.mediaUrl));
-    for (const exp of content.experience) {
-      for (const g of exp.gallery) {
-        if (g.mediaUrl && !seen.has(g.mediaUrl)) {
-          seen.add(g.mediaUrl);
-          collected.push(g);
-        }
-        if (collected.length >= 20) break;
-      }
-      if (collected.length >= 20) break;
-    }
-    return collected;
-  }, [content.hero.mockupMedia, content.experience]);
 
   // GSAP ScrollTrigger Choreography
   useGSAP(
@@ -604,32 +585,83 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
         </section>
 
         {/* ============================================================
-            04. SELECTED WORKS — Pinned Horizontal Gallery (Desktop)
+            04. SELECTED WORKS — Clean Featured + Grid (No Carousel)
         ============================================================ */}
-        <HorizontalWorks
+        <SimpleWorks
           works={content.featuredWorks}
           onSelectWork={setActiveWork}
           setCursor={setCursor}
         />
 
-        {/* Kinetic Scroll-Driven Typographic Interlude */}
-        <div
-          className="overflow-hidden border-t border-[#F4F1EA]/10 bg-[#080808] py-10 md:py-16 select-none"
-          aria-hidden="true"
+        {/* ============================================================
+            04b. PROCESS — Clean 4-Step Editorial Cards
+        ============================================================ */}
+        <section
+          id="process"
+          className="relative border-t border-white/[0.08] bg-[#0A0A0A] px-5 py-24 md:px-10 md:py-28"
         >
-          <div
-            data-kinetic-row="left"
-            className="whitespace-nowrap font-display text-[clamp(3rem,9vw,8.5rem)] font-medium uppercase leading-none tracking-[-0.04em] text-[#F4F1EA]/10"
-          >
-            DESIGN &times; CODE &times; MOTION &times; IDENTITY &times; SYSTEMS &times; DESIGN &times; CODE
+          <div className="mx-auto max-w-[1280px]">
+            <EditorialRule index="03" label="Process / How I Work" />
+
+            <div
+              className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
+              data-reveal
+            >
+              <h2 className="font-display text-[clamp(2.2rem,5vw,4.2rem)] font-bold uppercase leading-[0.92] tracking-[-0.04em] text-[#F5F5F5]">
+                How it comes{" "}
+                <span className="font-editorial italic font-normal lowercase text-[#FF4D2A]">
+                  together
+                </span>
+              </h2>
+              <p className="font-mono-label text-[11px] uppercase tracking-[0.2em] text-[#888888]">
+                04 Steps / Concept to Launch
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  step: "01",
+                  title: "Discover",
+                  desc: "Clarifying goals, audience, and constraints before opening a single design file.",
+                },
+                {
+                  step: "02",
+                  title: "Design",
+                  desc: "Typographic hierarchy, brand systems, and responsive layouts built with intent.",
+                },
+                {
+                  step: "03",
+                  title: "Engineer",
+                  desc: "Fast Next.js & TypeScript builds with crisp interactions and clean architecture.",
+                },
+                {
+                  step: "04",
+                  title: "Launch",
+                  desc: "Testing across devices, optimizing performance, and shipping ready for real users.",
+                },
+              ].map((item) => (
+                <article
+                  key={item.step}
+                  data-reveal
+                  className="group flex flex-col justify-between rounded-2xl border border-white/[0.09] bg-[#111111] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#FF4D2A]/45"
+                >
+                  <span className="font-mono-label text-[11px] uppercase tracking-[0.2em] text-[#FF4D2A]">
+                    {item.step}
+                  </span>
+                  <div className="mt-10">
+                    <h3 className="font-display text-2xl font-medium tracking-[-0.02em] text-[#F5F5F5]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-2.5 text-sm leading-relaxed text-[#A3A3A3]">
+                      {item.desc}
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
-          <div
-            data-kinetic-row="right"
-            className="mt-2 whitespace-nowrap font-editorial italic text-[clamp(3rem,9vw,8.5rem)] leading-none text-[#FF4D1C]/20"
-          >
-            craft &bull; editorial &bull; precision &bull; typography &bull; interaction &bull; craft
-          </div>
-        </div>
+        </section>
 
         {/* ============================================================
             05. DISCIPLINES & EXPERTISE — Full-Width Horizontal Rows
@@ -708,7 +740,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
           className="relative px-5 py-24 md:px-10 md:py-36"
         >
           <div className="mx-auto max-w-[1480px]">
-            <EditorialRule index="04" label="Journey / Experience & Credentials" />
+            <EditorialRule index="05" label="Journey / Experience & Credentials" />
 
             <div className="mb-14 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
               <h2 className="font-display text-[clamp(2.4rem,6vw,5.4rem)] font-medium uppercase leading-[0.92] tracking-[-0.04em]">
@@ -912,7 +944,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
           className="relative bg-[#0B0B0B] px-5 py-24 md:px-10 md:py-36 border-y border-[#F4F1EA]/10"
         >
           <div className="mx-auto max-w-[1480px]">
-            <EditorialRule index="05" label="Services / What I Offer" />
+            <EditorialRule index="06" label="Services / What I Offer" />
 
             <div className="mb-12 md:mb-16" data-reveal>
               <h2 className="font-display text-[clamp(2.4rem,6vw,5.4rem)] font-medium uppercase leading-[0.92] tracking-[-0.04em]">
@@ -989,28 +1021,63 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
         </section>
 
         {/* ============================================================
-            08. VISUAL ARCHIVE MARQUEE — Dual-Direction Motion Wall
+            08. CONNECT / ONLINE HUB — Inverting Hover Cards
         ============================================================ */}
-        <section className="relative py-20 md:py-28 overflow-hidden">
-          <div className="mx-auto max-w-[1480px] px-5 md:px-10 mb-8 flex items-center justify-between font-mono-label text-[11px] uppercase tracking-[0.2em] text-[#8C8A84]">
-            <span>Visual Archive / Live Index</span>
-            <span className="text-[#FF4D1C]">{archiveItems.length} Selected Plates</span>
-          </div>
+        {socials.length > 0 && (
+          <section
+            id="hub"
+            className="relative border-t border-white/[0.08] bg-[#0A0A0A] px-5 py-24 md:px-10 md:py-28"
+          >
+            <div className="mx-auto max-w-[1280px]">
+              <EditorialRule index="07" label="Connect / Find Me Online" />
 
-          <ShowcaseMarquee
-            items={archiveItems}
-            onSelect={(item) =>
-              setActiveFullImage({
-                url: item.mediaUrl,
-                alt: item.caption,
-                title: item.caption,
-                subtitle: item.category,
-                mediaKind: item.mediaKind,
-              })
-            }
-            setCursor={setCursor}
-          />
-        </section>
+              <div
+                className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
+                data-reveal
+              >
+                <h2 className="font-display text-[clamp(2.2rem,5vw,4.2rem)] font-bold uppercase leading-[0.92] tracking-[-0.04em] text-[#F5F5F5]">
+                  Elsewhere{" "}
+                  <span className="font-editorial italic font-normal lowercase text-[#FF4D2A]">
+                    online
+                  </span>
+                </h2>
+                <p className="font-mono-label text-[11px] uppercase tracking-[0.2em] text-[#888888]">
+                  Selected Channels &amp; Code
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {socials.slice(0, 4).map((social, idx) => (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-reveal
+                    onMouseEnter={() => setCursor("OPEN", "pointer")}
+                    onMouseLeave={() => setCursor("", "default")}
+                    className="group flex min-h-[168px] flex-col justify-between rounded-2xl border border-white/[0.09] bg-[#111111] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#F5F5F5] hover:bg-[#F5F5F5]"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono-label text-[10px] uppercase tracking-[0.2em] text-[#FF4D2A]">
+                        0{idx + 1}
+                      </span>
+                      <ArrowUpRight className="h-4 w-4 text-[#888888] transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0A0A0A]" />
+                    </div>
+                    <div>
+                      <p className="font-display text-2xl font-medium tracking-[-0.02em] text-[#F5F5F5] transition-colors duration-300 group-hover:text-[#0A0A0A]">
+                        {social.label}
+                      </p>
+                      <p className="mt-1 font-mono-label text-[10px] uppercase tracking-[0.16em] text-[#888888] transition-colors duration-300 group-hover:text-[#555555]">
+                        Visit Profile
+                      </p>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* ============================================================
             09. CONTACT & MONUMENTAL FOOTER
@@ -1020,7 +1087,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
           className="relative px-5 pb-12 pt-24 md:px-10 md:pb-14 md:pt-36 border-t border-[#F4F1EA]/12 bg-[#060606]"
         >
           <div className="mx-auto max-w-[1480px]">
-            <EditorialRule index="06" label="Contact / Start a Conversation" />
+            <EditorialRule index="08" label="Contact / Start a Conversation" />
 
             <div className="grid gap-12 lg:grid-cols-12 lg:items-end" data-reveal>
               <div className="lg:col-span-8">
