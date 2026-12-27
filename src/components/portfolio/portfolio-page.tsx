@@ -420,8 +420,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
 
   const availability =
     content.hero.availabilityText || "Available for Select Projects";
-  const aboutHeroImg =
-    content.about.imageUrl || content.hero.portraitUrl || content.about.posterImageUrl || "";
+  const aboutHeroImg = "/uploads/sharukh-portrait-dark.jpg";
 
   return (
     <div
@@ -486,14 +485,14 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
           <div className="mx-auto max-w-[1480px]">
             <EditorialRule index="01" label="Introduction / About" />
 
-            <div className="grid gap-12 lg:grid-cols-12 lg:gap-16 items-start">
-              {/* Left Portrait / Visual Poster with GSAP Parallax */}
-              <div className="lg:col-span-5">
-                <TiltFrame maxTilt={4}>
-                  <div
+            <div className="grid gap-10 lg:grid-cols-12 lg:gap-12 items-start">
+              {/* Left Compact Studio Portrait Card (SH monogram + hover effects) */}
+              <div className="lg:col-span-4 flex justify-start">
+                <TiltFrame maxTilt={5}>
+                  <button
+                    type="button"
                     data-mask-expand
-                    data-parallax-img
-                    className="relative aspect-[4/5] w-full overflow-hidden border border-[#F4F1EA]/12 bg-[#0E0E0E]"
+                    className="group relative block aspect-[3/4] w-full max-w-[330px] overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0A0A0A] text-left transition-all duration-500 hover:border-[#FF4D2A]/60 hover:shadow-[0_24px_60px_-24px_rgba(255,77,42,0.45)]"
                     onMouseEnter={() => setCursor("VIEW", "media")}
                     onMouseLeave={() => setCursor("", "default")}
                     onClick={() =>
@@ -505,27 +504,49 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
                       })
                     }
                   >
+                    {/* Edited dark-vermilion studio portrait */}
                     <MediaThumb
                       kind="image"
                       url={aboutHeroImg}
                       alt={content.about.heading}
-                      sizes="(max-width: 1024px) 100vw, 42vw"
-                      className="h-full w-full object-cover object-top"
+                      sizes="(max-width: 1024px) 90vw, 330px"
+                      className="h-full w-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.045]"
                     />
-                  </div>
-                  <div className="flex items-center justify-between border-x border-b border-[#F4F1EA]/12 bg-[#0B0B0B] px-4 py-3 font-mono-label text-[10px] uppercase tracking-[0.18em]">
-                    <span className="text-[#FF4D1C]">
-                      {content.hero.displayName || "SHARUKH"} / Portrait
+
+                    {/* Subtle vermilion outline SH monogram floating in upper backdrop */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute left-1/2 top-[18%] -translate-x-1/2 -translate-y-1/2 font-display text-[clamp(5.5rem,9vw,7.4rem)] font-bold leading-none tracking-[-0.06em] text-transparent transition-all duration-500 ease-out group-hover:scale-105 select-none"
+                      style={{
+                        WebkitTextStroke: "1.25px rgba(255, 77, 42, 0.38)",
+                      }}
+                    >
+                      SH
                     </span>
-                    <span className="text-[#8C8A84]">
-                      {content.contact.location}
+
+                    {/* Soft bottom vignette for crisp pill contrast */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/75 via-black/25 to-transparent"
+                    />
+
+                    {/* Hover glow ring overlay */}
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/[0.06] transition-colors duration-300 group-hover:ring-[#FF4D2A]/45"
+                    />
+
+                    {/* Bottom-left dark pill name tag */}
+                    <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/85 px-4 py-1.5 font-mono-label text-xs font-medium tracking-[0.06em] text-[#F5F5F5] backdrop-blur-sm transition-colors duration-300 group-hover:border-[#FF4D2A]/60 group-hover:text-white">
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D2A]" />
+                      <span>Sharukh</span>
                     </span>
-                  </div>
+                  </button>
                 </TiltFrame>
               </div>
 
               {/* Right Editorial Philosophy */}
-              <div className="lg:col-span-7 lg:pl-6" data-reveal>
+              <div className="lg:col-span-8 lg:pl-4" data-reveal>
                 <h2 className="font-display text-[clamp(2.2rem,4.6vw,4.3rem)] font-medium leading-[0.98] tracking-[-0.03em] text-[#F4F1EA]">
                   {content.about.heading.split(" ").slice(0, 3).join(" ")}{" "}
                   <span className="font-editorial italic font-normal text-[#FF4D1C]">
