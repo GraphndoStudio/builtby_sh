@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import {
   ArrowLeft,
+  BookOpen,
   Bot,
   Check,
   Copy,
@@ -40,11 +41,13 @@ import type {
   ProposalRecord,
   StudioDocumentsDatabase,
 } from "@/types/documents";
+import type { CatalogueDatabase } from "@/types/catalogue";
 import { GraphndoMark } from "./graphndo-logo";
 import { ResponsiveA4Scale } from "./responsive-a4-scale";
 import { LetterheadGenerator } from "./letterhead-generator";
 import { ProposalGenerator } from "./proposal-generator";
 import { StudioAiIntegrations } from "./studio-ai-integrations";
+import { CatalogueManager } from "./catalogue-manager";
 
 interface InvoiceStudioProps {
   initialRegistered: boolean;
@@ -402,10 +405,11 @@ export function InvoiceStudio({
   const [authBusy, setAuthBusy] = useState(false);
 
   // App state
-  const [suite, setSuite] = useState<"overview" | "invoices" | "letterhead" | "proposal" | "ai">("overview");
+  const [suite, setSuite] = useState<"overview" | "invoices" | "letterhead" | "proposal" | "catalogue" | "ai">("overview");
   const [railOpen, setRailOpen] = useState(false);
   const [db, setDb] = useState<InvoiceDatabase | null>(null);
   const [docsDb, setDocsDb] = useState<StudioDocumentsDatabase | null>(null);
+  const [catalogueDb, setCatalogueDb] = useState<CatalogueDatabase>({ activeId: null, items: [] });
   const [activeLetterhead, setActiveLetterhead] = useState<LetterheadRecord | null>(null);
   const [activeProposal, setActiveProposal] = useState<ProposalRecord | null>(null);
   const [draft, setDraft] = useState<InvoiceRecord | null>(null);
@@ -445,17 +449,19 @@ export function InvoiceStudio({
 
     async function fetchInvoices() {
       try {
-        const [invRes, docsRes] = await Promise.all([
+        const [invRes, docsRes, catRes] = await Promise.all([
           fetch("/api/admin/invoices/data", { cache: "no-store" }),
           fetch("/api/admin/invoices/docs", { cache: "no-store" }),
+          fetch("/api/admin/invoices/catalogue", { cache: "no-store" }),
         ]);
         if (!active) return;
-        if (invRes.status === 401 || docsRes.status === 401) {
+        if (invRes.status === 401 || docsRes.status === 401 || catRes.status === 401) {
           setAuthenticated(false);
           return;
         }
         const data = (await invRes.json()) as InvoiceDatabase;
         const docsData = (await docsRes.json()) as StudioDocumentsDatabase;
+        const catData = (await catRes.json()) as CatalogueDatabase;
         if (!active) return;
         setDb(data);
         setDraft(
@@ -465,6 +471,7 @@ export function InvoiceStudio({
         setDocsDb(docsData);
         setActiveLetterhead(docsData.letterheads[0] ?? null);
         setActiveProposal(docsData.proposals[0] ?? null);
+        setCatalogueDb(catData);
       } finally {
         if (active) setLoadingDb(false);
       }
@@ -528,6 +535,25 @@ export function InvoiceStudio({
         return;
       }
       setDb(nextDb);
+      notify(message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const persistCatalogueDb = async (nextCat: CatalogueDatabase, message: string) => {
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/invoices/catalogue", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(nextCat),
+      });
+      if (!res.ok) {
+        notify("Failed to save catalogue.");
+        return;
+      }
+      setCatalogueDb(nextCat);
       notify(message);
     } finally {
       setSaving(false);
@@ -1040,6 +1066,7 @@ export function InvoiceStudio({
                 { id: "invoices", label: "Invoices & Bills", icon: ReceiptText },
                 { id: "letterhead", label: "Letterhead", icon: FileText },
                 { id: "proposal", label: "Proposals", icon: ScrollText },
+                { id: "catalogue", label: "Catalogue", icon: BookOpen },
                 { id: "ai", label: "AI & Integrations", icon: Bot },
               ] as const
             ).map(({ id, label, icon: Icon }) => {
@@ -1225,7 +1252,7 @@ export function InvoiceStudio({
         ) : (
           <main className="no-print mx-auto w-full max-w-5xl space-y-5 px-4 py-6 md:px-7">
             {/* SLEEK FUTURISTIC AI COMMAND BAR (Invoices, Letterhead, Proposal) */}
-            {suite !== "ai" && suite !== "overview" && (
+            {suite !== "ai" && suite !== "overview" && suite !== "catalogue" && (
               <div className="relative overflow-hidden rounded-2xl border border-fuchsia-400/25 bg-gradient-to-r from-[#1c0e28] via-[#130a1c] to-[#1a0d24] p-3.5 shadow-xl shadow-black/30">
                 <form
                   onSubmit={(e) => void handleAiGenerate(e)}
@@ -1474,6 +1501,15 @@ export function InvoiceStudio({
                   </div>
                 </div>
               </div>
+            )}
+
+            {/* CATALOGUE MANAGER (Public link: /catalogue) */}
+            {suite === "catalogue" && (
+              <CatalogueManager
+                db={catalogueDb}
+                onSaveDb={persistCatalogueDb}
+                saving={saving}
+              />
             )}
 
             {/* AI & INTEGRATIONS HUB */}
@@ -2178,15 +2214,16 @@ export function InvoiceStudio({
       {/* Sticky Mobile App Bottom Navigation Bar */}
       <nav
         aria-label="Mobile studio workspaces"
-        className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-white/[0.1] bg-[#0D0714]/95 px-1.5 py-2 backdrop-blur-xl lg:hidden"
+        className="no-print fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-white/[0.1] bg-[#0D0714]/95 px-1 py-2 backdrop-blur-xl lg:hidden"
       >
         {(
           [
             { id: "overview", label: "Home", icon: LayoutDashboard },
-            { id: "invoices", label: "Invoices", icon: ReceiptText },
+            { id: "invoices", label: "Bills", icon: ReceiptText },
             { id: "letterhead", label: "Letters", icon: FileText },
-            { id: "proposal", label: "Proposals", icon: ScrollText },
-            { id: "ai", label: "AI Hub", icon: Bot },
+            { id: "proposal", label: "Quotes", icon: ScrollText },
+            { id: "catalogue", label: "Catalog", icon: BookOpen },
+            { id: "ai", label: "AI", icon: Bot },
           ] as const
         ).map(({ id, label, icon: Icon }) => {
           const active = suite === id;
