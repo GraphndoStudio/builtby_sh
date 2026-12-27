@@ -542,7 +542,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
                 </div>
 
                 {/* 3 Editorial Pillars */}
-                <div className="mt-12 grid gap-6 sm:grid-cols-3 border-t border-[#F4F1EA]/12 pt-8">
+                <div className="mt-12 grid gap-4 sm:grid-cols-3 pt-4">
                   {[
                     {
                       title: content.about.pillarOneTitle || "01 / Visual Heritage",
@@ -557,11 +557,14 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
                       desc: content.about.pillarThreeDesc || "GSAP & Interaction",
                     },
                   ].map((pillar) => (
-                    <div key={pillar.title}>
-                      <p className="font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#FF4D1C]">
+                    <div
+                      key={pillar.title}
+                      className="rounded-2xl border border-white/[0.09] bg-[#111111] p-5 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FF4D2A]/40"
+                    >
+                      <p className="font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#FF4D2A]">
                         {pillar.title}
                       </p>
-                      <p className="mt-2 font-display text-lg text-[#F4F1EA]">
+                      <p className="mt-2 font-display text-lg text-[#F5F5F5]">
                         {pillar.desc}
                       </p>
                     </div>
@@ -579,6 +582,207 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
                     />
                   ))}
                 </div>
+              </div>
+            </div>
+
+            {/* Integrated Journey Timeline inside About */}
+            <div id="journey" className="mt-24 border-t border-white/[0.08] pt-16 md:mt-28 md:pt-20">
+              <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+                <div>
+                  <p className="font-mono-label text-[10px] uppercase tracking-[0.22em] text-[#FF4D2A]">
+                    Journey / Experience &amp; Credentials
+                  </p>
+                  <h3 className="mt-2 font-display text-[clamp(1.9rem,4vw,3.2rem)] font-bold uppercase leading-[0.95] tracking-[-0.035em] text-[#F5F5F5]">
+                    The{" "}
+                    <span className="font-editorial italic font-normal lowercase text-[#FF4D2A]">
+                      journey
+                    </span>
+                  </h3>
+                </div>
+
+                {/* Minimal Rounded Tab Switcher */}
+                <div className="flex w-fit rounded-full border border-white/[0.12] bg-[#111111] p-1">
+                  <button
+                    type="button"
+                    onClick={() => setJourneyTab("work")}
+                    onMouseEnter={() => setCursor("", "pointer")}
+                    onMouseLeave={() => setCursor("", "default")}
+                    className={`rounded-full px-5 py-2 font-mono-label text-[11px] uppercase tracking-[0.16em] transition-colors ${
+                      journeyTab === "work"
+                        ? "bg-[#FF4D2A] text-[#0A0A0A] font-medium"
+                        : "text-[#888888] hover:text-[#F5F5F5]"
+                    }`}
+                  >
+                    Experience ({content.experience.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setJourneyTab("education")}
+                    onMouseEnter={() => setCursor("", "pointer")}
+                    onMouseLeave={() => setCursor("", "default")}
+                    className={`rounded-full px-5 py-2 font-mono-label text-[11px] uppercase tracking-[0.16em] transition-colors ${
+                      journeyTab === "education"
+                        ? "bg-[#FF4D2A] text-[#0A0A0A] font-medium"
+                        : "text-[#888888] hover:text-[#F5F5F5]"
+                    }`}
+                  >
+                    Education ({content.education.length + content.certifications.length})
+                  </button>
+                </div>
+              </div>
+
+              <div id="journey-timeline" className="relative pl-7 md:pl-12">
+                {/* Background vertical track */}
+                <div
+                  className="absolute bottom-0 left-[5px] top-0 w-px bg-white/[0.1] md:left-[7px]"
+                  aria-hidden="true"
+                />
+                {/* Animated vermilion progress line */}
+                <div
+                  ref={journeyLineRef}
+                  className="absolute bottom-0 left-[5px] top-0 w-px origin-top bg-[#FF4D2A] md:left-[7px]"
+                  aria-hidden="true"
+                />
+
+                <AnimatePresence mode="wait">
+                  {journeyTab === "work" ? (
+                    <motion.div
+                      key="work-tab"
+                      initial={{ opacity: 0, y: 18 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -12 }}
+                      transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
+                      className="space-y-4"
+                    >
+                      {content.experience.map((exp) => (
+                        <article
+                          key={exp.id}
+                          className="relative grid gap-4 rounded-2xl border border-white/[0.09] bg-[#111111] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FF4D2A]/45 md:grid-cols-12 md:gap-8 md:p-7"
+                        >
+                          <span
+                            className="absolute -left-[27px] top-7 h-2.5 w-2.5 rounded-full border border-[#FF4D2A] bg-[#0A0A0A] md:-left-[45px]"
+                            aria-hidden="true"
+                          />
+
+                          <div className="md:col-span-3">
+                            <p className="font-mono-label text-[11px] uppercase tracking-[0.18em] text-[#FF4D2A]">
+                              {exp.year}
+                            </p>
+                            <p className="mt-1.5 font-mono-label text-[11px] uppercase tracking-[0.14em] text-[#888888]">
+                              {exp.organization}
+                            </p>
+                          </div>
+
+                          <div className="md:col-span-9">
+                            <h4 className="font-display text-xl md:text-2xl font-medium text-[#F5F5F5]">
+                              {exp.title}
+                            </h4>
+                            <p className="mt-2.5 text-sm md:text-[15px] leading-relaxed text-[#A3A3A3] max-w-[68ch]">
+                              {exp.summary}
+                            </p>
+
+                            {exp.gallery.length > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setActiveExperience(exp);
+                                  setExperienceCategory("All");
+                                  setExperienceMediaIndex(0);
+                                }}
+                                onMouseEnter={() => setCursor("GALLERY", "pointer")}
+                                onMouseLeave={() => setCursor("", "default")}
+                                className="group mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-2 font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#F5F5F5] transition-colors hover:border-[#FF4D2A] hover:text-[#FF4D2A]"
+                              >
+                                <span>View Archive ({exp.gallery.length})</span>
+                                <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:rotate-45" />
+                              </button>
+                            )}
+                          </div>
+                        </article>
+                      ))}
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="education-tab"
+                      initial={{ opacity: 0, y: 18 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -12 }}
+                      transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
+                      className="space-y-6"
+                    >
+                      <div className="space-y-4">
+                        {content.education.map((edu) => (
+                          <article
+                            key={edu.id}
+                            className="relative grid gap-4 rounded-2xl border border-white/[0.09] bg-[#111111] p-6 transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FF4D2A]/45 md:grid-cols-12 md:gap-8 md:p-7"
+                          >
+                            <span
+                              className="absolute -left-[27px] top-7 h-2.5 w-2.5 rounded-full border border-[#FF4D2A] bg-[#0A0A0A] md:-left-[45px]"
+                              aria-hidden="true"
+                            />
+                            <div className="md:col-span-3">
+                              <p className="font-mono-label text-[11px] uppercase tracking-[0.18em] text-[#FF4D2A]">
+                                {edu.year}
+                              </p>
+                              {edu.honors && (
+                                <p className="mt-1.5 font-mono-label text-[10px] uppercase tracking-[0.14em] text-[#888888]">
+                                  {edu.honors}
+                                </p>
+                              )}
+                            </div>
+                            <div className="md:col-span-9">
+                              <h4 className="font-display text-xl md:text-2xl font-medium text-[#F5F5F5]">
+                                {edu.degree}
+                              </h4>
+                              <p className="mt-1 font-editorial italic text-xl text-[#C9C5BC]">
+                                {edu.institution}
+                              </p>
+                              <p className="mt-2.5 text-sm md:text-[15px] leading-relaxed text-[#A3A3A3] max-w-[68ch]">
+                                {edu.summary}
+                              </p>
+                            </div>
+                          </article>
+                        ))}
+                      </div>
+
+                      {/* Certifications grid */}
+                      {content.certifications.length > 0 && (
+                        <div className="pt-4">
+                          <p className="mb-5 font-mono-label text-[11px] uppercase tracking-[0.22em] text-[#FF4D2A]">
+                            Verified Certifications ({content.certifications.length})
+                          </p>
+                          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            {content.certifications.map((cert) => (
+                              <button
+                                key={cert.id}
+                                type="button"
+                                onClick={() => setActiveCertificate(cert)}
+                                onMouseEnter={() => setCursor("VIEW", "pointer")}
+                                onMouseLeave={() => setCursor("", "default")}
+                                className="group flex flex-col justify-between rounded-2xl border border-white/[0.09] bg-[#111111] p-5 text-left transition-all duration-300 hover:-translate-y-0.5 hover:border-[#FF4D2A]/45"
+                              >
+                                <div className="flex items-start justify-between gap-2">
+                                  <Award className="h-4 w-4 text-[#FF4D2A] shrink-0 mt-0.5" />
+                                  <span className="font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#888888]">
+                                    {cert.year}
+                                  </span>
+                                </div>
+                                <div className="mt-5">
+                                  <h5 className="font-display text-lg leading-snug text-[#F5F5F5] group-hover:text-[#FF4D2A] transition-colors">
+                                    {cert.name}
+                                  </h5>
+                                  <p className="mt-1 font-mono-label text-[10px] uppercase tracking-[0.14em] text-[#888888]">
+                                    {cert.issuer}
+                                  </p>
+                                </div>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </div>
           </div>
@@ -733,218 +937,14 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
         </section>
 
         {/* ============================================================
-            06. EXPERIENCE / JOURNEY — Scroll-Linked Editorial Timeline
-        ============================================================ */}
-        <section
-          id="journey"
-          className="relative px-5 py-24 md:px-10 md:py-36"
-        >
-          <div className="mx-auto max-w-[1480px]">
-            <EditorialRule index="05" label="Journey / Experience & Credentials" />
-
-            <div className="mb-14 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
-              <h2 className="font-display text-[clamp(2.4rem,6vw,5.4rem)] font-medium uppercase leading-[0.92] tracking-[-0.04em]">
-                The{" "}
-                <span className="font-editorial italic font-normal lowercase text-[#FF4D1C]">
-                  journey
-                </span>
-              </h2>
-
-              {/* Minimal Tab Switcher */}
-              <div className="flex border border-[#F4F1EA]/15 bg-[#0E0E0E] p-1 w-fit">
-                <button
-                  type="button"
-                  onClick={() => setJourneyTab("work")}
-                  onMouseEnter={() => setCursor("", "pointer")}
-                  onMouseLeave={() => setCursor("", "default")}
-                  className={`px-5 py-2.5 font-mono-label text-[11px] uppercase tracking-[0.18em] transition-colors ${
-                    journeyTab === "work"
-                      ? "bg-[#FF4D1C] text-[#060606] font-medium"
-                      : "text-[#8C8A84] hover:text-[#F4F1EA]"
-                  }`}
-                >
-                  Experience ({content.experience.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setJourneyTab("education")}
-                  onMouseEnter={() => setCursor("", "pointer")}
-                  onMouseLeave={() => setCursor("", "default")}
-                  className={`px-5 py-2.5 font-mono-label text-[11px] uppercase tracking-[0.18em] transition-colors ${
-                    journeyTab === "education"
-                      ? "bg-[#FF4D1C] text-[#060606] font-medium"
-                      : "text-[#8C8A84] hover:text-[#F4F1EA]"
-                  }`}
-                >
-                  Education ({content.education.length + content.certifications.length})
-                </button>
-              </div>
-            </div>
-
-            <div id="journey-timeline" className="relative pl-7 md:pl-12">
-              {/* Background vertical track */}
-              <div
-                className="absolute bottom-0 left-[5px] top-0 w-px bg-[#F4F1EA]/12 md:left-[7px]"
-                aria-hidden="true"
-              />
-              {/* Animated vermilion progress line */}
-              <div
-                ref={journeyLineRef}
-                className="absolute bottom-0 left-[5px] top-0 w-px origin-top bg-[#FF4D1C] md:left-[7px]"
-                aria-hidden="true"
-              />
-
-              <AnimatePresence mode="wait">
-                {journeyTab === "work" ? (
-                  <motion.div
-                    key="work-tab"
-                    initial={{ opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -12 }}
-                    transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
-                    className="space-y-12 md:space-y-16"
-                  >
-                    {content.experience.map((exp) => (
-                      <article
-                        key={exp.id}
-                        className="relative grid gap-4 border-b border-[#F4F1EA]/10 pb-10 md:grid-cols-12 md:gap-8"
-                      >
-                        {/* Timeline node dot */}
-                        <span
-                          className="absolute -left-[27px] top-2 h-2.5 w-2.5 border border-[#FF4D1C] bg-[#060606] md:-left-[45px]"
-                          aria-hidden="true"
-                        />
-
-                        <div className="md:col-span-3">
-                          <p className="font-mono-label text-[11px] uppercase tracking-[0.18em] text-[#FF4D1C]">
-                            {exp.year}
-                          </p>
-                          <p className="mt-1.5 font-mono-label text-[11px] uppercase tracking-[0.14em] text-[#8C8A84]">
-                            {exp.organization}
-                          </p>
-                        </div>
-
-                        <div className="md:col-span-9">
-                          <h3 className="font-display text-2xl md:text-3xl font-medium text-[#F4F1EA]">
-                            {exp.title}
-                          </h3>
-                          <p className="mt-3 text-sm md:text-base leading-relaxed text-[#C9C5BC] max-w-[68ch]">
-                            {exp.summary}
-                          </p>
-
-                          {exp.gallery.length > 0 && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setActiveExperience(exp);
-                                setExperienceCategory("All");
-                                setExperienceMediaIndex(0);
-                              }}
-                              onMouseEnter={() => setCursor("GALLERY", "pointer")}
-                              onMouseLeave={() => setCursor("", "default")}
-                              className="group mt-5 inline-flex items-center gap-2 border border-[#F4F1EA]/20 px-4 py-2 font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#F4F1EA] transition-colors hover:border-[#FF4D1C] hover:text-[#FF4D1C]"
-                            >
-                              <span>View Archive ({exp.gallery.length})</span>
-                              <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:rotate-45" />
-                            </button>
-                          )}
-                        </div>
-                      </article>
-                    ))}
-                  </motion.div>
-                ) : (
-                  <motion.div
-                    key="education-tab"
-                    initial={{ opacity: 0, y: 18 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -12 }}
-                    transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
-                    className="space-y-12"
-                  >
-                    {content.education.map((edu) => (
-                      <article
-                        key={edu.id}
-                        className="relative grid gap-4 border-b border-[#F4F1EA]/10 pb-10 md:grid-cols-12 md:gap-8"
-                      >
-                        <span
-                          className="absolute -left-[27px] top-2 h-2.5 w-2.5 border border-[#FF4D1C] bg-[#060606] md:-left-[45px]"
-                          aria-hidden="true"
-                        />
-                        <div className="md:col-span-3">
-                          <p className="font-mono-label text-[11px] uppercase tracking-[0.18em] text-[#FF4D1C]">
-                            {edu.year}
-                          </p>
-                          {edu.honors && (
-                            <p className="mt-1.5 font-mono-label text-[10px] uppercase tracking-[0.14em] text-[#8C8A84]">
-                              {edu.honors}
-                            </p>
-                          )}
-                        </div>
-                        <div className="md:col-span-9">
-                          <h3 className="font-display text-2xl md:text-3xl font-medium text-[#F4F1EA]">
-                            {edu.degree}
-                          </h3>
-                          <p className="mt-1 font-editorial italic text-xl text-[#C9C5BC]">
-                            {edu.institution}
-                          </p>
-                          <p className="mt-3 text-sm md:text-base leading-relaxed text-[#8C8A84] max-w-[68ch]">
-                            {edu.summary}
-                          </p>
-                        </div>
-                      </article>
-                    ))}
-
-                    {/* Certifications grid */}
-                    {content.certifications.length > 0 && (
-                      <div className="pt-4">
-                        <p className="mb-6 font-mono-label text-[11px] uppercase tracking-[0.22em] text-[#FF4D1C]">
-                          Verified Certifications ({content.certifications.length})
-                        </p>
-                        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                          {content.certifications.map((cert) => (
-                            <button
-                              key={cert.id}
-                              type="button"
-                              onClick={() => setActiveCertificate(cert)}
-                              onMouseEnter={() => setCursor("VIEW", "pointer")}
-                              onMouseLeave={() => setCursor("", "default")}
-                              className="group flex flex-col justify-between border border-[#F4F1EA]/12 bg-[#0E0E0E] p-5 text-left transition-colors hover:border-[#FF4D1C]"
-                            >
-                              <div className="flex items-start justify-between gap-2">
-                                <Award className="h-4 w-4 text-[#FF4D1C] shrink-0 mt-0.5" />
-                                <span className="font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#8C8A84]">
-                                  {cert.year}
-                                </span>
-                              </div>
-                              <div className="mt-5">
-                                <h4 className="font-display text-lg leading-snug text-[#F4F1EA] group-hover:text-[#FF4D1C] transition-colors">
-                                  {cert.name}
-                                </h4>
-                                <p className="mt-1 font-mono-label text-[10px] uppercase tracking-[0.14em] text-[#8C8A84]">
-                                  {cert.issuer}
-                                </p>
-                              </div>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-        </section>
-
-        {/* ============================================================
-            07. SERVICES — Interactive Editorial Index
+            06. SERVICES — Interactive Editorial Index
         ============================================================ */}
         <section
           id="services"
           className="relative bg-[#0B0B0B] px-5 py-24 md:px-10 md:py-36 border-y border-[#F4F1EA]/10"
         >
           <div className="mx-auto max-w-[1480px]">
-            <EditorialRule index="06" label="Services / What I Offer" />
+            <EditorialRule index="05" label="Services / What I Offer" />
 
             <div className="mb-12 md:mb-16" data-reveal>
               <h2 className="font-display text-[clamp(2.4rem,6vw,5.4rem)] font-medium uppercase leading-[0.92] tracking-[-0.04em]">
@@ -1029,7 +1029,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
             className="relative border-t border-white/[0.08] bg-[#0A0A0A] px-5 py-24 md:px-10 md:py-28"
           >
             <div className="mx-auto max-w-[1280px]">
-              <EditorialRule index="07" label="Connect / Find Me Online" />
+              <EditorialRule index="06" label="Connect / Find Me Online" />
 
               <div
                 className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
@@ -1087,7 +1087,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
           className="relative px-5 pb-12 pt-24 md:px-10 md:pb-14 md:pt-36 border-t border-[#F4F1EA]/12 bg-[#060606]"
         >
           <div className="mx-auto max-w-[1480px]">
-            <EditorialRule index="08" label="Contact / Start a Conversation" />
+            <EditorialRule index="07" label="Contact / Start a Conversation" />
 
             <div className="grid gap-12 lg:grid-cols-12 lg:items-end" data-reveal>
               <div className="lg:col-span-8">
