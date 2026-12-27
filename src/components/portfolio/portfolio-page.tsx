@@ -777,94 +777,35 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
         </section>
 
         {/* ============================================================
-            08. CONNECT / ONLINE HUB — Inverting Hover Cards
-        ============================================================ */}
-        {socials.length > 0 && (
-          <section
-            id="hub"
-            className="relative border-t border-white/[0.08] bg-black px-5 py-24 md:px-10 md:py-28"
-          >
-            <div className="mx-auto max-w-[1280px]">
-              <EditorialRule index="07" label="Connect / Find Me Online" />
-
-              <div
-                className="mb-12 flex flex-col gap-4 md:flex-row md:items-end md:justify-between"
-                data-reveal
-              >
-                <h2 className="font-display text-[clamp(2.2rem,5vw,4.2rem)] font-bold uppercase leading-[0.92] tracking-[-0.04em] text-[#F5F5F5]">
-                  Elsewhere{" "}
-                  <span className="font-editorial italic font-normal lowercase text-[#FF4D2A]">
-                    online
-                  </span>
-                </h2>
-                <p className="font-mono-label text-[11px] uppercase tracking-[0.2em] text-[#888888]">
-                  Selected Channels &amp; Code
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {socials.slice(0, 4).map((social, idx) => (
-                  <a
-                    key={social.label}
-                    href={social.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    data-reveal
-                    onMouseEnter={() => setCursor("OPEN", "pointer")}
-                    onMouseLeave={() => setCursor("", "default")}
-                    className="group flex min-h-[168px] flex-col justify-between rounded-2xl border border-white/[0.09] bg-[#111111] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#F5F5F5] hover:bg-[#F5F5F5]"
-                  >
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono-label text-[10px] uppercase tracking-[0.2em] text-[#FF4D2A]">
-                        0{idx + 1}
-                      </span>
-                      <ArrowUpRight className="h-4 w-4 text-[#888888] transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0A0A0A]" />
-                    </div>
-                    <div>
-                      <p className="font-display text-2xl font-medium tracking-[-0.02em] text-[#F5F5F5] transition-colors duration-300 group-hover:text-[#0A0A0A]">
-                        {social.label}
-                      </p>
-                      <p className="mt-1 font-mono-label text-[10px] uppercase tracking-[0.16em] text-[#888888] transition-colors duration-300 group-hover:text-[#555555]">
-                        Visit Profile
-                      </p>
-                    </div>
-                  </a>
-                ))}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* ============================================================
-            09. CONTACT & MONUMENTAL FOOTER
+            07. CONTACT & ONLINE HUB — Unified Final Section
         ============================================================ */}
         <section
           id="contact"
-          className="relative px-5 pb-12 pt-24 md:px-10 md:pb-14 md:pt-36 border-t border-[#F4F1EA]/12 bg-black"
+          className="relative px-5 pb-12 pt-24 md:px-10 md:pb-14 md:pt-32 border-t border-white/[0.08] bg-black"
         >
-          <div className="mx-auto max-w-[1480px]">
-            <EditorialRule index="08" label="Contact / Start a Conversation" />
+          <div className="mx-auto max-w-[1280px]">
+            <EditorialRule index="07" label="Connect / Start a Conversation & Find Me Online" />
 
-            <div className="grid gap-12 lg:grid-cols-12 lg:items-end" data-reveal>
+            <div className="grid gap-10 lg:grid-cols-12 lg:items-end" data-reveal>
               <div className="lg:col-span-8">
-                <h2 className="font-display text-[clamp(2.5rem,6.8vw,6.2rem)] font-medium leading-[0.92] tracking-[-0.04em] text-[#F4F1EA]">
+                <h2 className="font-display text-[clamp(2.4rem,6vw,5.4rem)] font-medium leading-[0.92] tracking-[-0.04em] text-[#F5F5F5]">
                   Let&apos;s build something people{" "}
-                  <span className="font-editorial italic font-normal text-[#FF4D1C]">
+                  <span className="font-editorial italic font-normal text-[#FF4D2A]">
                     remember.
                   </span>
                 </h2>
-                <p className="mt-6 max-w-xl text-base md:text-lg leading-relaxed text-[#C9C5BC]">
+                <p className="mt-5 max-w-xl text-base md:text-lg leading-relaxed text-[#A3A3A3]">
                   {content.contact.description}
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-4 lg:col-span-4 lg:justify-end">
+              <div className="flex flex-wrap gap-3 lg:col-span-4 lg:justify-end">
                 <MagneticElement>
                   <a
                     href={`mailto:${content.contact.email}`}
                     onMouseEnter={() => setCursor("MAIL", "pointer")}
                     onMouseLeave={() => setCursor("", "default")}
-                    className="inline-flex items-center gap-3 bg-[#FF4D1C] px-7 py-4 font-mono-label text-[11px] font-medium uppercase tracking-[0.2em] text-[#060606] transition-colors hover:bg-[#F4F1EA]"
+                    className="inline-flex items-center gap-2.5 rounded-full bg-[#FF4D2A] px-7 py-3.5 font-mono-label text-[11px] font-medium uppercase tracking-[0.18em] text-black transition-colors hover:bg-[#F5F5F5]"
                   >
                     <Mail className="h-4 w-4" />
                     <span>Email Me</span>
@@ -879,11 +820,11 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
                       setCursor(copiedEmail ? "COPIED" : "COPY", "pointer")
                     }
                     onMouseLeave={() => setCursor("", "default")}
-                    className="inline-flex items-center gap-2.5 border border-[#F4F1EA]/25 px-6 py-4 font-mono-label text-[11px] uppercase tracking-[0.2em] text-[#F4F1EA] transition-colors hover:border-[#FF4D1C] hover:text-[#FF4D1C]"
+                    className="inline-flex items-center gap-2 rounded-full border border-white/20 px-6 py-3.5 font-mono-label text-[11px] uppercase tracking-[0.18em] text-[#F5F5F5] transition-colors hover:border-[#FF4D2A] hover:text-[#FF4D2A]"
                   >
                     {copiedEmail ? (
                       <>
-                        <Check className="h-4 w-4 text-[#FF4D1C]" />
+                        <Check className="h-4 w-4 text-[#FF4D2A]" />
                         <span>Copied</span>
                       </>
                     ) : (
@@ -897,68 +838,80 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
               </div>
             </div>
 
-            {/* Direct Info Grid */}
-            <div className="mt-16 grid gap-8 border-y border-[#F4F1EA]/12 py-10 sm:grid-cols-2 lg:grid-cols-4">
+            {/* Find Me Online — Inverting Hover Cards */}
+            {socials.length > 0 && (
+              <div id="hub" className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {socials.slice(0, 4).map((social, idx) => (
+                  <a
+                    key={social.label}
+                    href={social.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-reveal
+                    onMouseEnter={() => setCursor("OPEN", "pointer")}
+                    onMouseLeave={() => setCursor("", "default")}
+                    className="group flex min-h-[144px] flex-col justify-between rounded-2xl border border-white/[0.09] bg-[#0C0C0C] p-6 transition-all duration-300 hover:-translate-y-1 hover:border-[#F5F5F5] hover:bg-[#F5F5F5]"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono-label text-[10px] uppercase tracking-[0.2em] text-[#FF4D2A]">
+                        0{idx + 1}
+                      </span>
+                      <ArrowUpRight className="h-4 w-4 text-[#888888] transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-black" />
+                    </div>
+                    <div>
+                      <p className="font-display text-2xl font-medium tracking-[-0.02em] text-[#F5F5F5] transition-colors duration-300 group-hover:text-black">
+                        {social.label}
+                      </p>
+                      <p className="mt-1 font-mono-label text-[10px] uppercase tracking-[0.16em] text-[#888888] transition-colors duration-300 group-hover:text-[#555555]">
+                        Find Me Online
+                      </p>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            )}
+
+            {/* Direct Info Strip */}
+            <div className="mt-12 grid gap-8 border-y border-white/[0.1] py-8 sm:grid-cols-3">
               <div>
-                <p className="flex items-center gap-2 font-mono-label text-[10px] uppercase tracking-[0.2em] text-[#8C8A84]">
-                  <Mail className="h-3.5 w-3.5 text-[#FF4D1C]" /> Email
+                <p className="flex items-center gap-2 font-mono-label text-[10px] uppercase tracking-[0.2em] text-[#888888]">
+                  <Mail className="h-3.5 w-3.5 text-[#FF4D2A]" /> Email
                 </p>
                 <a
                   href={`mailto:${content.contact.email}`}
-                  className="mt-2 block text-sm md:text-base text-[#F4F1EA] hover:text-[#FF4D1C] transition-colors break-all"
+                  className="mt-2 block text-sm md:text-base text-[#F5F5F5] hover:text-[#FF4D2A] transition-colors break-all"
                 >
                   {content.contact.email}
                 </a>
               </div>
 
               <div>
-                <p className="flex items-center gap-2 font-mono-label text-[10px] uppercase tracking-[0.2em] text-[#8C8A84]">
-                  <Phone className="h-3.5 w-3.5 text-[#FF4D1C]" /> Phone
+                <p className="flex items-center gap-2 font-mono-label text-[10px] uppercase tracking-[0.2em] text-[#888888]">
+                  <Phone className="h-3.5 w-3.5 text-[#FF4D2A]" /> Phone
                 </p>
                 <a
                   href={`tel:${content.contact.phone.replace(/\s+/g, "")}`}
-                  className="mt-2 block text-sm md:text-base text-[#F4F1EA] hover:text-[#FF4D1C] transition-colors"
+                  className="mt-2 block text-sm md:text-base text-[#F5F5F5] hover:text-[#FF4D2A] transition-colors"
                 >
                   {content.contact.phone}
                 </a>
               </div>
 
               <div>
-                <p className="flex items-center gap-2 font-mono-label text-[10px] uppercase tracking-[0.2em] text-[#8C8A84]">
-                  <MapPin className="h-3.5 w-3.5 text-[#FF4D1C]" /> Location
+                <p className="flex items-center gap-2 font-mono-label text-[10px] uppercase tracking-[0.2em] text-[#888888]">
+                  <MapPin className="h-3.5 w-3.5 text-[#FF4D2A]" /> Location
                 </p>
-                <p className="mt-2 text-sm md:text-base text-[#F4F1EA]">
+                <p className="mt-2 text-sm md:text-base text-[#F5F5F5]">
                   {content.contact.location}
                 </p>
-              </div>
-
-              <div>
-                <p className="font-mono-label text-[10px] uppercase tracking-[0.2em] text-[#8C8A84]">
-                  Social
-                </p>
-                <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
-                  {socials.map((s) => (
-                    <a
-                      key={s.label}
-                      href={s.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      onMouseEnter={() => setCursor("OPEN", "pointer")}
-                      onMouseLeave={() => setCursor("", "default")}
-                      className="editorial-link font-mono-label text-[11px] uppercase tracking-[0.14em] text-[#F4F1EA] hover:text-[#FF4D1C]"
-                    >
-                      {s.label}
-                    </a>
-                  ))}
-                </div>
               </div>
             </div>
 
             {/* Monumental Wordmark Footer */}
             <div className="pt-14 pb-6 overflow-hidden">
-              <p className="font-display text-[clamp(3rem,13.6vw,13.5rem)] font-medium uppercase leading-[0.84] tracking-[-0.045em] text-[#F4F1EA]/95 select-none">
+              <p className="font-display text-[clamp(3rem,13.6vw,12rem)] font-medium uppercase leading-[0.84] tracking-[-0.045em] text-[#F5F5F5]/95 select-none">
                 BUILT BY{" "}
-                <span className="font-editorial italic font-normal text-[#FF4D1C]">
+                <span className="font-editorial italic font-normal text-[#FF4D2A]">
                   SH
                 </span>
               </p>
