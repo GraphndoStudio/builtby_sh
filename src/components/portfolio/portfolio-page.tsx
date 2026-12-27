@@ -37,7 +37,6 @@ import {
 import {
   EditorialRule,
   MagneticElement,
-  TiltFrame,
 } from "./text-effects";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -189,6 +188,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
       }
 
       if (!card) return;
+      if (card.hasAttribute("data-no-fx")) return;
 
       // Tag surface dynamically so CSS applies smooth sheen + 3D perspective
       if (!card.hasAttribute("data-fx-surface")) {
@@ -486,46 +486,45 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
             <EditorialRule index="01" label="Introduction / About" />
 
             <div className="grid gap-10 lg:grid-cols-12 lg:gap-12 items-start">
-              {/* Left Compact Studio Portrait Card */}
+              {/* Left Compact Studio Portrait Card — Frame locked, only portrait moves/zooms */}
               <div className="lg:col-span-4 flex justify-center lg:justify-start">
-                <TiltFrame maxTilt={5}>
-                  <button
-                    type="button"
-                    data-mask-expand
-                    className="group relative block aspect-[3/4] w-full max-w-[330px] overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0A0A0A] text-left transition-all duration-500 hover:-translate-y-2 hover:border-[#FF4D2A]/70 hover:shadow-[0_28px_70px_-20px_rgba(255,77,42,0.5)]"
-                    onMouseEnter={() => setCursor("VIEW", "media")}
-                    onMouseLeave={() => setCursor("", "default")}
-                    onClick={() =>
-                      setActiveFullImage({
-                        url: aboutHeroImg,
-                        alt: content.about.heading,
-                        title: content.hero.displayName || "SHARUKH",
-                        subtitle: "Graphic Designer / Creative Developer",
-                      })
-                    }
-                  >
-                    {/* Centered, sharp studio portrait that hovers up cleanly */}
-                    <MediaThumb
-                      kind="image"
-                      url={aboutHeroImg}
-                      alt={content.about.heading}
-                      sizes="(max-width: 1024px) 90vw, 330px"
-                      className="h-full w-full object-cover object-center transition-all duration-500 ease-out group-hover:-translate-y-1.5 group-hover:scale-[1.035] group-hover:brightness-[1.06] group-hover:contrast-[1.08] group-hover:saturate-[1.06]"
-                    />
+                <button
+                  type="button"
+                  data-no-fx
+                  data-mask-expand
+                  className="group relative block aspect-[3/4] w-full max-w-[330px] overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0A0A0A] text-left transition-colors duration-300 hover:border-[#FF4D2A]/70 hover:shadow-[0_24px_60px_-24px_rgba(255,77,42,0.45)]"
+                  onMouseEnter={() => setCursor("VIEW", "media")}
+                  onMouseLeave={() => setCursor("", "default")}
+                  onClick={() =>
+                    setActiveFullImage({
+                      url: aboutHeroImg,
+                      alt: content.about.heading,
+                      title: content.hero.displayName || "SHARUKH",
+                      subtitle: "Graphic Designer / Creative Developer",
+                    })
+                  }
+                >
+                  {/* Only the portrait image lifts and zooms on hover */}
+                  <MediaThumb
+                    kind="image"
+                    url={aboutHeroImg}
+                    alt={content.about.heading}
+                    sizes="(max-width: 1024px) 90vw, 330px"
+                    className="h-full w-full object-cover object-center transition-all duration-500 ease-out group-hover:-translate-y-2 group-hover:scale-[1.065] group-hover:brightness-[1.06] group-hover:contrast-[1.08] group-hover:saturate-[1.06]"
+                  />
 
-                    {/* Subtle crisp border ring on hover */}
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/[0.06] transition-colors duration-300 group-hover:ring-[#FF4D2A]/50"
-                    />
+                  {/* Crisp border ring on hover */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/[0.06] transition-colors duration-300 group-hover:ring-[#FF4D2A]/50"
+                  />
 
-                    {/* Bottom-left dark pill name tag */}
-                    <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/85 px-4 py-1.5 font-mono-label text-xs font-medium tracking-[0.06em] text-[#F5F5F5] backdrop-blur-sm transition-colors duration-300 group-hover:border-[#FF4D2A]/60 group-hover:text-white">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D2A]" />
-                      <span>Sharukh</span>
-                    </span>
-                  </button>
-                </TiltFrame>
+                  {/* Bottom-left dark pill name tag */}
+                  <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/85 px-4 py-1.5 font-mono-label text-xs font-medium tracking-[0.06em] text-[#F5F5F5] backdrop-blur-sm transition-colors duration-300 group-hover:border-[#FF4D2A]/60 group-hover:text-white">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D2A]" />
+                    <span>Sharukh</span>
+                  </span>
+                </button>
               </div>
 
               {/* Right Editorial Philosophy */}
