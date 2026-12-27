@@ -93,7 +93,7 @@ export function SkillsGrid({ setCursor }: SkillsGridProps) {
   return (
     <section
       id="capabilities"
-      className="relative border-t border-white/[0.08] bg-[#0A0A0A] px-5 py-24 md:px-10 md:py-32"
+      className="relative border-t border-white/[0.08] bg-black px-5 py-24 md:px-10 md:py-32"
     >
       <div className="mx-auto max-w-[1280px]">
         {/* Section Header */}

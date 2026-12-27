@@ -356,12 +356,11 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
   return (
     <div
       ref={rootRef}
-      className="relative min-h-screen bg-[#060606] text-[#F4F1EA] overflow-x-clip"
+      className="relative min-h-screen bg-black text-[#F4F1EA] overflow-x-clip"
     >
-      {/* Film grain & architectural guide rails */}
-      <div className="film-grain" aria-hidden="true" />
+      {/* Architectural guide rails (no film grain for pure black canvas) */}
       <div
-        className="editorial-grid-bg pointer-events-none fixed inset-0 z-0 opacity-60"
+        className="editorial-grid-bg pointer-events-none fixed inset-0 z-0 opacity-40"
         aria-hidden="true"
       />
 
@@ -543,7 +542,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
         ============================================================ */}
         <section
           id="process"
-          className="relative border-t border-white/[0.08] bg-[#0A0A0A] px-5 py-24 md:px-10 md:py-28"
+          className="relative border-t border-white/[0.08] bg-black px-5 py-24 md:px-10 md:py-28"
         >
           <div className="mx-auto max-w-[1280px]">
             <EditorialRule index="03" label="Process / How I Work" />
@@ -628,7 +627,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
         ============================================================ */}
         <section
           id="services"
-          className="relative bg-[#0B0B0B] px-5 py-24 md:px-10 md:py-36 border-y border-[#F4F1EA]/10"
+          className="relative bg-black px-5 py-24 md:px-10 md:py-36 border-y border-[#F4F1EA]/10"
         >
           <div className="mx-auto max-w-[1480px]">
             <EditorialRule index="06" label="Services / What I Offer" />
@@ -713,7 +712,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
         {socials.length > 0 && (
           <section
             id="hub"
-            className="relative border-t border-white/[0.08] bg-[#0A0A0A] px-5 py-24 md:px-10 md:py-28"
+            className="relative border-t border-white/[0.08] bg-black px-5 py-24 md:px-10 md:py-28"
           >
             <div className="mx-auto max-w-[1280px]">
               <EditorialRule index="07" label="Connect / Find Me Online" />
@@ -771,7 +770,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
         ============================================================ */}
         <section
           id="contact"
-          className="relative px-5 pb-12 pt-24 md:px-10 md:pb-14 md:pt-36 border-t border-[#F4F1EA]/12 bg-[#060606]"
+          className="relative px-5 pb-12 pt-24 md:px-10 md:pb-14 md:pt-36 border-t border-[#F4F1EA]/12 bg-black"
         >
           <div className="mx-auto max-w-[1480px]">
             <EditorialRule index="08" label="Contact / Start a Conversation" />

@@ -144,7 +144,7 @@ export function ImmersiveHero({
     <section
       id="hero"
       ref={sectionRef}
-      className="relative flex min-h-screen md:h-screen md:min-h-[680px] flex-col bg-[#0A0A0A] pt-16 overflow-hidden"
+      className="relative flex min-h-screen md:h-screen md:min-h-[680px] flex-col bg-black pt-16 overflow-hidden"
     >
       {/* Subtle mouse-tracking radial spotlight (desktop only) */}
       <div
@@ -273,7 +273,7 @@ export function ImmersiveHero({
         initial={{ opacity: 0, y: 14 }}
         animate={preloaderDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
         transition={{ duration: 0.7, delay: 0.34, ease: EASE_OUT_EXPO }}
-        className="relative z-10 w-full border-t border-white/[0.08] bg-[#0A0A0A]"
+        className="relative z-10 w-full border-t border-white/[0.08] bg-black"
       >
         <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-5 px-5 py-5 md:flex-row md:items-center md:justify-between md:px-10 md:py-5">
           {/* Bottom-Left: 2-line bio */}
