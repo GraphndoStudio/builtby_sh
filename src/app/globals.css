@@ -179,13 +179,49 @@ section[id] {
   width: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #060606;
+  background: #000000;
 }
 ::-webkit-scrollbar-thumb {
   background: #2b2b29;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #ff4d1c;
+}
+
+/* Global Cursor-Follow Ambient Sheen + Subtle 3D Tilt (desktop fine pointer) */
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  [data-fx-surface] {
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    transform: perspective(1000px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+      translateZ(0);
+    transition:
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.3s ease,
+      background-color 0.3s ease;
+    will-change: transform;
+  }
+
+  [data-fx-surface]::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 0;
+    opacity: var(--sheen-o, 0);
+    background: radial-gradient(
+      360px circle at var(--mx, 50%) var(--my, 50%),
+      var(--sheen-color, rgba(255, 77, 42, 0.12)),
+      transparent 68%
+    );
+    transition: opacity 0.35s ease;
+  }
+
+  [data-fx-surface="light-sheen"] {
+    --sheen-color: rgba(255, 255, 255, 0.22);
+  }
 }
 
 /* Reduced motion support */

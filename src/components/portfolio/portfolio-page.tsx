@@ -161,6 +161,76 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
     return () => clearInterval(id);
   }, []);
 
+  // Global cursor-follow ambient sheen + subtle professional 3D tilt (zero re-renders)
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+
+    let activeEl: HTMLElement | null = null;
+
+    const resetEl = (el: HTMLElement | null) => {
+      if (!el) return;
+      el.style.setProperty("--rx", "0deg");
+      el.style.setProperty("--ry", "0deg");
+      el.style.setProperty("--sheen-o", "0");
+    };
+
+    const handleMove = (e: PointerEvent) => {
+      const target = e.target as HTMLElement | null;
+      const card = target?.closest<HTMLElement>(
+        "main article, main .rounded-2xl, [data-fx-surface]",
+      );
+
+      if (card !== activeEl) {
+        resetEl(activeEl);
+        activeEl = card ?? null;
+      }
+
+      if (!card) return;
+
+      // Tag surface dynamically so CSS applies smooth sheen + 3D perspective
+      if (!card.hasAttribute("data-fx-surface")) {
+        const isBrightAccent = card.classList.contains("bg-[#FF4D2A]");
+        card.setAttribute(
+          "data-fx-surface",
+          isBrightAccent ? "light-sheen" : "dark",
+        );
+      }
+
+      const rect = card.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      const nx = (px / rect.width) * 2 - 1; // -1..1
+      const ny = (py / rect.height) * 2 - 1; // -1..1
+
+      // Restrained tilt: gentler on very wide rows/banners so motion stays executive
+      const maxTilt = rect.width > 640 ? 1.8 : 4.2;
+
+      card.style.setProperty("--mx", `${px}px`);
+      card.style.setProperty("--my", `${py}px`);
+      card.style.setProperty("--ry", `${(nx * maxTilt).toFixed(2)}deg`);
+      card.style.setProperty("--rx", `${(-ny * maxTilt).toFixed(2)}deg`);
+      card.style.setProperty("--sheen-o", "1");
+    };
+
+    const handleLeave = () => {
+      resetEl(activeEl);
+      activeEl = null;
+    };
+
+    root.addEventListener("pointermove", handleMove, { passive: true });
+    root.addEventListener("pointerleave", handleLeave, { passive: true });
+    return () => {
+      root.removeEventListener("pointermove", handleMove);
+      root.removeEventListener("pointerleave", handleLeave);
+      resetEl(activeEl);
+    };
+  }, []);
+
   // Initialize Lenis smooth scroll synced with GSAP ScrollTrigger
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
