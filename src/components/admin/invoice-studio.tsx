@@ -1200,8 +1200,10 @@ export function InvoiceStudio({
                         : "Invoice & Receipt Editor"
                     : suite === "letterhead"
                       ? "Official Letterhead"
-                      : suite === "proposal"
-                        ? "Project Proposal & Quotation"
+                    : suite === "proposal"
+                      ? "Project Proposal & Quotation"
+                      : suite === "catalogue"
+                        ? "Public Service Catalogue"
                         : "AI & Integrations"}
               </h1>
             </div>
@@ -1397,7 +1399,7 @@ export function InvoiceStudio({
                 </motion.div>
 
                 {/* Quick Launch Actions */}
-                <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
                   {[
                     {
                       label: "New Invoice",
@@ -1420,6 +1422,12 @@ export function InvoiceStudio({
                       desc: "Quote & scope",
                       icon: ScrollText,
                       action: () => setSuite("proposal"),
+                    },
+                    {
+                      label: "Catalogue",
+                      desc: "Upload & share",
+                      icon: BookOpen,
+                      action: () => setSuite("catalogue"),
                     },
                     {
                       label: "AI & Bots",
