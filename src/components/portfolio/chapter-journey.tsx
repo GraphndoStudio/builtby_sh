@@ -133,6 +133,7 @@ export function ChapterJourney({
           return (
             <motion.article
               key={chapter.era + chapter.title}
+              data-no-fx
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.25 }}
@@ -141,7 +142,7 @@ export function ChapterJourney({
                 delay: (idx % 4) * 0.08,
                 ease: EASE_OUT_EXPO,
               }}
-              className="group relative flex flex-col pr-6"
+              className="group relative flex flex-col pr-6 rounded-2xl transition-colors duration-300"
             >
               {/* Top horizontal hairline track + node dot */}
               <div className="relative mb-5 flex items-center">

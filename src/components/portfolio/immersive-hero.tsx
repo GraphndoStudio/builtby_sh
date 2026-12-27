@@ -188,30 +188,32 @@ export function ImmersiveHero({
           {/* Line 1: DESIGNING */}
           <span className="block overflow-hidden pb-1">
             <span ref={parallaxOneRef} className="block will-change-transform">
-              <motion.span
-                ref={lineOneRef}
-                initial={{ y: "108%" }}
-                animate={preloaderDone ? { y: "0%" } : { y: "108%" }}
-                transition={{ duration: 0.85, ease: EASE_OUT_EXPO }}
-                className="block will-change-transform"
-              >
-                Designing
-              </motion.span>
+              <span ref={lineOneRef} className="block will-change-transform">
+                <motion.span
+                  initial={{ y: "105%", opacity: 0 }}
+                  animate={preloaderDone ? { y: "0%", opacity: 1 } : { y: "105%", opacity: 0 }}
+                  transition={{ duration: 0.85, ease: EASE_OUT_EXPO }}
+                  className="block will-change-transform"
+                >
+                  Designing
+                </motion.span>
+              </span>
             </span>
           </span>
 
           {/* Line 2: what's */}
           <span className="block overflow-hidden pb-1.5">
             <span ref={parallaxTwoRef} className="block will-change-transform">
-              <motion.span
-                ref={lineTwoRef}
-                initial={{ y: "108%" }}
-                animate={preloaderDone ? { y: "0%" } : { y: "108%" }}
-                transition={{ duration: 0.9, delay: 0.08, ease: EASE_OUT_EXPO }}
-                className="block font-editorial italic font-normal lowercase tracking-[-0.01em] text-[#FF4D2A] pl-[0.06em] md:pl-[0.34em] will-change-transform"
-              >
-                what&apos;s
-              </motion.span>
+              <span ref={lineTwoRef} className="block will-change-transform">
+                <motion.span
+                  initial={{ y: "105%", opacity: 0 }}
+                  animate={preloaderDone ? { y: "0%", opacity: 1 } : { y: "105%", opacity: 0 }}
+                  transition={{ duration: 0.9, delay: 0.08, ease: EASE_OUT_EXPO }}
+                  className="block font-editorial italic font-normal lowercase tracking-[-0.01em] text-[#FF4D2A] pl-[0.06em] md:pl-[0.34em] will-change-transform"
+                >
+                  what&apos;s
+                </motion.span>
+              </span>
             </span>
           </span>
 
@@ -219,15 +221,16 @@ export function ImmersiveHero({
           <span className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <span className="block overflow-hidden">
               <span ref={parallaxThreeRef} className="block will-change-transform">
-                <motion.span
-                  ref={lineThreeRef}
-                  initial={{ y: "108%" }}
-                  animate={preloaderDone ? { y: "0%" } : { y: "108%" }}
-                  transition={{ duration: 0.95, delay: 0.16, ease: EASE_OUT_EXPO }}
-                  className="block will-change-transform"
-                >
-                  Next<span className="text-[#FF4D2A]">.</span>
-                </motion.span>
+                <span ref={lineThreeRef} className="block will-change-transform">
+                  <motion.span
+                    initial={{ y: "105%", opacity: 0 }}
+                    animate={preloaderDone ? { y: "0%", opacity: 1 } : { y: "105%", opacity: 0 }}
+                    transition={{ duration: 0.95, delay: 0.16, ease: EASE_OUT_EXPO }}
+                    className="block will-change-transform"
+                  >
+                    Next<span className="text-[#FF4D2A]">.</span>
+                  </motion.span>
+                </span>
               </span>
             </span>
 

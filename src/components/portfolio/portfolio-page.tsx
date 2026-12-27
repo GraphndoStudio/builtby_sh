@@ -168,9 +168,9 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
 
     let activeEl: HTMLElement | null = null;
 
-    // Stamp all portfolio cards on mount so glassmorphism renders immediately on load
+    // Stamp only actual rounded card surfaces so open editorial rows stay sharp and unboxed
     root
-      .querySelectorAll<HTMLElement>("main article, main .rounded-2xl")
+      .querySelectorAll<HTMLElement>("main .rounded-2xl")
       .forEach((el) => {
         if (el.hasAttribute("data-no-fx")) return;
         if (!el.hasAttribute("data-fx-surface")) {
@@ -192,7 +192,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
     const handleMove = (e: PointerEvent) => {
       const target = e.target as HTMLElement | null;
       const card = target?.closest<HTMLElement>(
-        "main article, main .rounded-2xl, [data-fx-surface]",
+        "main .rounded-2xl, [data-fx-surface]",
       );
 
       if (card !== activeEl) {
