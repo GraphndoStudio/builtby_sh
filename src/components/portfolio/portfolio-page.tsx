@@ -29,7 +29,6 @@ import { SimpleWorks } from "./simple-works";
 import { ChapterJourney } from "./chapter-journey";
 import { SkillsGrid } from "./skills-grid";
 import { CredentialsBento } from "./credentials-bento";
-import { MediaThumb } from "./media-thumb";
 import {
   ExperienceModals,
   type FullImageState,
@@ -420,7 +419,7 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
 
   const availability =
     content.hero.availabilityText || "Available for Select Projects";
-  const aboutHeroImg = "/uploads/sharukh-portrait-dark.jpg";
+  const aboutHeroImg = "/uploads/sharukh-cutout.png";
 
   return (
     <div
@@ -486,41 +485,54 @@ export function PortfolioPage({ content }: PortfolioPageProps) {
             <EditorialRule index="01" label="Introduction / About" />
 
             <div className="grid gap-10 lg:grid-cols-12 lg:gap-12 items-start">
-              {/* Left Compact Studio Portrait Card — Frame locked, only portrait moves/zooms */}
+              {/* Left Compact Studio Portrait Card — Background & glare locked, ONLY cutout lifts/zooms */}
               <div className="lg:col-span-4 flex justify-center lg:justify-start">
                 <button
                   type="button"
                   data-no-fx
                   data-mask-expand
-                  className="group relative block aspect-[3/4] w-full max-w-[330px] overflow-hidden rounded-2xl border border-white/[0.12] bg-[#0A0A0A] text-left transition-colors duration-300 hover:border-[#FF4D2A]/70 hover:shadow-[0_24px_60px_-24px_rgba(255,77,42,0.45)]"
+                  className="group relative flex aspect-[3/4] w-full max-w-[330px] items-end justify-center overflow-hidden rounded-2xl border border-white/[0.12] bg-[#080808] px-4 pt-6 text-left transition-colors duration-300 hover:border-[#FF4D2A]/60"
                   onMouseEnter={() => setCursor("VIEW", "media")}
                   onMouseLeave={() => setCursor("", "default")}
                   onClick={() =>
                     setActiveFullImage({
-                      url: aboutHeroImg,
+                      url: "/uploads/sharukh-portrait-dark.jpg",
                       alt: content.about.heading,
                       title: content.hero.displayName || "SHARUKH",
                       subtitle: "Graphic Designer / Creative Developer",
                     })
                   }
                 >
-                  {/* Only the portrait image lifts and zooms on hover */}
-                  <MediaThumb
-                    kind="image"
-                    url={aboutHeroImg}
-                    alt={content.about.heading}
-                    sizes="(max-width: 1024px) 90vw, 330px"
-                    className="h-full w-full object-cover object-center transition-all duration-500 ease-out group-hover:-translate-y-2 group-hover:scale-[1.065] group-hover:brightness-[1.06] group-hover:contrast-[1.08] group-hover:saturate-[1.06]"
-                  />
-
-                  {/* Crisp border ring on hover */}
+                  {/* Static top-left sunlight-style vermilion ambient glare spreading across card */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/[0.06] transition-colors duration-300 group-hover:ring-[#FF4D2A]/50"
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      background:
+                        "radial-gradient(120% 95% at 0% 0%, rgba(255,77,42,0.52) 0%, rgba(255,77,42,0.22) 30%, rgba(255,77,42,0.06) 58%, transparent 82%)",
+                    }}
+                  />
+
+                  {/* Subtle secondary warm spread toward center-right */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0"
+                    style={{
+                      background:
+                        "linear-gradient(135deg, rgba(255,140,90,0.12) 0%, transparent 48%)",
+                    }}
+                  />
+
+                  {/* ONLY the transparent PNG cutout moves/zooms on hover — zero filter adjustment */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={aboutHeroImg}
+                    alt={content.about.heading}
+                    className="relative z-10 mx-auto max-h-full w-auto object-contain object-bottom origin-bottom transition-transform duration-500 ease-out will-change-transform group-hover:-translate-y-2.5 group-hover:scale-[1.055]"
                   />
 
                   {/* Bottom-left dark pill name tag */}
-                  <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/85 px-4 py-1.5 font-mono-label text-xs font-medium tracking-[0.06em] text-[#F5F5F5] backdrop-blur-sm transition-colors duration-300 group-hover:border-[#FF4D2A]/60 group-hover:text-white">
+                  <span className="absolute bottom-4 left-4 z-20 inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/85 px-4 py-1.5 font-mono-label text-xs font-medium tracking-[0.06em] text-[#F5F5F5] backdrop-blur-sm transition-colors duration-300 group-hover:border-[#FF4D2A]/60">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D2A]" />
                     <span>Sharukh</span>
                   </span>
