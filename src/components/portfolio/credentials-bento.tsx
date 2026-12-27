@@ -24,7 +24,7 @@ export function CredentialsBento({
   return (
     <section
       id="certifications"
-      className="relative border-t border-white/[0.08] bg-black px-5 py-24 md:px-10 md:py-32"
+      className="relative border-t border-white/[0.08] bg-black px-6 sm:px-8 py-24 md:px-14 lg:px-20 md:py-32"
     >
       <div className="mx-auto max-w-[1280px]">
         {/* Header */}

@@ -168,7 +168,7 @@ export function ImmersiveHero({
 
       {/* 3. Sub-Header Metadata Strip */}
       <div className="relative z-10 w-full border-b border-white/[0.08]">
-        <div className="mx-auto flex w-full max-w-[1480px] flex-wrap items-center justify-between gap-2 px-5 py-3 md:px-10 font-mono-label text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-[#888888]">
+        <div className="mx-auto flex w-full max-w-[1480px] flex-wrap items-center justify-between gap-2 px-6 sm:px-8 py-3 md:px-14 lg:px-20 font-mono-label text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-[#888888]">
           <span className="flex items-center gap-2">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#FF4D2A]" />
             <span>Graphic Designer / Creative Developer</span>
@@ -183,7 +183,7 @@ export function ImmersiveHero({
       </div>
 
       {/* 4. Main Hero Canvas — Full-Width Editorial Typography (No Portrait) */}
-      <div className="relative z-10 mx-auto flex w-full max-w-[1480px] flex-1 flex-col justify-center px-5 py-8 md:px-10 md:py-4">
+      <div className="relative z-10 mx-auto flex w-full max-w-[1480px] flex-1 flex-col justify-center px-6 sm:px-8 py-8 md:px-14 lg:px-20 md:py-4">
         <h1 className="font-display text-[clamp(3.35rem,11.8vw,11.6rem)] font-bold uppercase leading-[0.83] tracking-[-0.045em] text-[#F5F5F5] select-none">
           {/* Line 1: DESIGNING */}
           <span className="block overflow-hidden pb-1">
@@ -275,7 +275,7 @@ export function ImmersiveHero({
         transition={{ duration: 0.7, delay: 0.34, ease: EASE_OUT_EXPO }}
         className="relative z-10 w-full border-t border-white/[0.08] bg-black"
       >
-        <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-5 px-5 py-5 md:flex-row md:items-center md:justify-between md:px-10 md:py-5">
+        <div className="mx-auto flex w-full max-w-[1480px] flex-col gap-5 px-6 sm:px-8 py-5 md:flex-row md:items-center md:justify-between md:px-14 lg:px-20 md:py-5">
           {/* Bottom-Left: 2-line bio */}
           <p className="max-w-lg text-sm md:text-[15px] leading-relaxed text-[#A3A3A3]">
             <span className="text-[#F5F5F5]">Sharukh</span> — a graphic designer

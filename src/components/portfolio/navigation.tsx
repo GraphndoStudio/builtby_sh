@@ -89,7 +89,7 @@ export function Navigation({
           scrolled ? "bg-[#0A0A0A]/92 backdrop-blur-md" : "bg-[#0A0A0A]/95"
         }`}
       >
-        <div className="mx-auto flex h-full w-full max-w-[1480px] items-center justify-between px-5 md:px-10">
+        <div className="mx-auto flex h-full w-full max-w-[1480px] items-center justify-between px-6 sm:px-8 md:px-14 lg:px-20">
           {/* Left: Brand mark */}
           <button
             type="button"

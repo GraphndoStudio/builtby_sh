@@ -32,7 +32,7 @@ export function SimpleWorks({
   return (
     <section
       id="selected-works"
-      className="relative border-t border-white/[0.08] bg-black px-5 py-20 md:px-10 md:py-24"
+      className="relative border-t border-white/[0.08] bg-black px-6 sm:px-8 py-20 md:px-14 lg:px-20 md:py-24"
     >
       <div className="mx-auto max-w-[1280px]">
         <EditorialRule index="02" label="Selected Works / Editorial Index" />
