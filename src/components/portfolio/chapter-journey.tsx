@@ -192,74 +192,103 @@ export function ChapterJourney({
       </div>
 
       {/* ============================================================
-          PART B — Academic Foundation (Full-Width Editorial Ledger)
-          Hierarchy order: Postgraduate → Degree → Specializations → Foundation
+          PART B — Academic Foundation (Compact Asymmetric Bento Grid)
+          Matches Skills & Credentials rhythm without overpowering them
       ============================================================ */}
       {education.length > 0 && (() => {
-        const orderedEdu = [
-          ...(postgrad ? [{ item: postgrad, level: "Postgrad" }] : []),
+        const rightTiles = [
           ...middleTier.map((item) => ({
             item,
-            level: item.degree.toLowerCase().includes("bachelor") || item.degree.toLowerCase().includes("b.sc")
-              ? "Degree"
-              : item.degree.toLowerCase().includes("graphic")
-              ? "Design"
-              : "Program",
+            tag:
+              item.degree.toLowerCase().includes("bachelor") ||
+              item.degree.toLowerCase().includes("b.sc")
+                ? "Degree"
+                : item.degree.toLowerCase().includes("graphic")
+                ? "Design"
+                : "Program",
           })),
-          ...(foundation ? [{ item: foundation, level: "Base" }] : []),
+          ...(foundation ? [{ item: foundation, tag: "Base" }] : []),
         ];
 
         return (
           <div className="mt-20 border-t border-white/[0.08] pt-16">
-            <div className="relative overflow-hidden rounded-2xl border border-[#FF4D2A]/30 bg-[#080808] shadow-[0_0_80px_-30px_rgba(255,77,42,0.3)]">
-              {/* Top vermilion accent rule */}
-              <div
-                className="h-[2px] w-full bg-gradient-to-r from-[#FF4D2A] via-[#FF4D2A]/70 to-transparent"
-                aria-hidden="true"
-              />
-              {/* Subtle internal ambient glow */}
-              <div
-                className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full opacity-70"
-                style={{
-                  background:
-                    "radial-gradient(circle, rgba(255,77,42,0.12) 0%, transparent 70%)",
-                }}
-                aria-hidden="true"
-              />
-
-              {/* Highlighted Header */}
-              <div className="relative z-10 flex flex-col gap-4 border-b border-white/[0.1] px-5 py-7 md:flex-row md:items-end md:justify-between md:px-8 md:py-8">
-                <div>
-                  <p className="inline-flex items-center gap-2 font-mono-label text-[10px] uppercase tracking-[0.22em] text-[#FF4D2A]">
-                    <GraduationCap className="h-3.5 w-3.5" />
-                    <span>Education / Academic Hierarchy</span>
-                  </p>
-                  <h3 className="mt-2 font-display text-[clamp(1.75rem,3.2vw,2.6rem)] font-bold uppercase leading-[0.96] tracking-[-0.03em] text-[#F5F5F5]">
-                    Academic{" "}
-                    <span className="font-editorial italic font-normal lowercase text-[#FF4D2A]">
-                      foundation.
-                    </span>
-                  </h3>
-                </div>
-                <span className="inline-flex w-fit items-center gap-2 rounded-full border border-[#FF4D2A]/35 bg-[#FF4D2A]/10 px-3 py-1 font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#FF4D2A]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#FF4D2A]" />
-                  <span>Hover to expand · {String(orderedEdu.length).padStart(2, "0")}</span>
-                </span>
+            <div className="mb-9 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+              <div>
+                <p className="inline-flex items-center gap-2 font-mono-label text-[10px] uppercase tracking-[0.22em] text-[#FF4D2A]">
+                  <GraduationCap className="h-3.5 w-3.5" />
+                  <span>Education / Academic Hierarchy</span>
+                </p>
+                <h3 className="mt-2 font-display text-[clamp(1.75rem,3.2vw,2.6rem)] font-bold uppercase leading-[0.96] tracking-[-0.03em] text-[#F5F5F5]">
+                  Academic{" "}
+                  <span className="font-editorial italic font-normal lowercase text-[#FF4D2A]">
+                    foundation.
+                  </span>
+                </h3>
               </div>
+              <p className="font-mono-label text-[10px] uppercase tracking-[0.2em] text-[#777777]">
+                Hover any tile for details · {String(education.length).padStart(2, "0")} Milestones
+              </p>
+            </div>
 
-              <div className="relative z-10 divide-y divide-white/[0.1]">
-                {orderedEdu.map(({ item, level }, idx) => {
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+              {/* Left Featured Bento Tile — Current Postgraduate */}
+              {postgrad && (
+                <motion.article
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
+                  className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#FF4D2A]/35 bg-[#0C0C0C] p-6 transition-colors duration-300 hover:border-[#FF4D2A] lg:col-span-5"
+                >
+                  {/* Crisp top vermilion accent hairline */}
+                  <div
+                    className="absolute inset-x-0 top-0 h-[2px] bg-[#FF4D2A]"
+                    aria-hidden="true"
+                  />
+
+                  <div>
+                    <div className="flex items-center justify-between gap-2 font-mono-label text-[10px] uppercase tracking-[0.16em]">
+                      <span className="rounded-full bg-[#FF4D2A] px-2.5 py-0.5 font-medium text-black">
+                        Postgrad
+                      </span>
+                      <span className="text-[#FF4D2A] tabular-nums">
+                        {postgrad.year}
+                      </span>
+                    </div>
+
+                    <h4 className="mt-5 font-display text-2xl font-medium leading-[1.12] tracking-[-0.025em] text-[#F5F5F5]">
+                      {postgrad.degree}
+                    </h4>
+                    <p className="mt-1.5 font-editorial italic text-base text-[#C9C5BC]">
+                      {postgrad.institution}
+                    </p>
+                    <p className="mt-4 text-sm leading-relaxed text-[#A3A3A3]">
+                      {postgrad.summary}
+                    </p>
+                  </div>
+
+                  <div className="mt-6 flex items-center justify-between border-t border-white/[0.08] pt-4">
+                    <span className="font-mono-label text-[9px] uppercase tracking-[0.16em] text-[#888888]">
+                      {postgrad.honors || "Current Degree"}
+                    </span>
+                    <span className="inline-flex h-2 w-2 rounded-full bg-[#FF4D2A]" />
+                  </div>
+                </motion.article>
+              )}
+
+              {/* Right Compact 2x2 Bento Tiles (hover/tap to expand) */}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+                {rightTiles.map(({ item, tag }, idx) => {
                   const isOpen = expandedEduId === item.id;
-                  const isTop = idx === 0;
                   return (
                     <motion.article
                       key={item.id}
-                      initial={{ opacity: 0, y: 14 }}
+                      initial={{ opacity: 0, y: 16 }}
                       whileInView={{ opacity: 1, y: 0 }}
                       viewport={{ once: true, amount: 0.2 }}
                       transition={{
                         duration: 0.45,
-                        delay: idx * 0.05,
+                        delay: idx * 0.06,
                         ease: EASE_OUT_EXPO,
                       }}
                       onMouseEnter={() => {
@@ -273,95 +302,58 @@ export function ChapterJourney({
                       onClick={() =>
                         setExpandedEduId(isOpen ? null : item.id)
                       }
-                      className={`group relative cursor-pointer px-5 py-5 transition-colors duration-300 md:px-8 md:py-6 ${
+                      className={`group flex cursor-pointer flex-col justify-between rounded-2xl border bg-[#0C0C0C] p-5 transition-colors duration-300 ${
                         isOpen
-                          ? "bg-[#121212]"
-                          : isTop
-                          ? "bg-[#FF4D2A]/[0.04] hover:bg-[#121212]"
-                          : "bg-transparent hover:bg-[#101010]"
+                          ? "border-[#FF4D2A]/70 bg-[#121212]"
+                          : "border-white/[0.09] hover:border-[#FF4D2A]/50"
                       }`}
                     >
-                      {/* Active left vermilion accent bar */}
-                      <span
-                        className={`absolute bottom-0 left-0 top-0 w-[3px] bg-[#FF4D2A] transition-opacity duration-300 ${
-                          isOpen ? "opacity-100" : isTop ? "opacity-75" : "opacity-0"
-                        }`}
-                        aria-hidden="true"
-                      />
-
-                      {/* Main Compact Row: Index + Level | Title + Institution | Year + Toggle */}
-                      <div className="grid grid-cols-12 items-center gap-3 md:gap-6">
-                        {/* Left: Number & Level */}
-                        <div className="col-span-3 flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-3 lg:col-span-2">
-                          <span className="font-mono-label text-[11px] font-medium text-[#FF4D2A] tabular-nums">
-                            {String(idx + 1).padStart(2, "0")}
-                          </span>
-                          <span
-                            className={`w-fit rounded-full px-2 py-0.5 font-mono-label text-[9px] uppercase tracking-[0.14em] ${
-                              isTop
-                                ? "bg-[#FF4D2A] text-black font-medium"
-                                : "border border-white/15 bg-white/[0.03] text-[#A3A3A3]"
-                            }`}
-                          >
-                            {level}
-                          </span>
-                        </div>
-
-                        {/* Center: Degree Title + Studied Place */}
-                        <div className="col-span-8 min-w-0 lg:col-span-7">
-                          <h4
-                            className={`font-display text-base font-medium leading-snug tracking-[-0.02em] transition-all duration-300 md:text-xl ${
-                              isOpen
-                                ? "translate-x-1 text-[#FF4D2A]"
-                                : "text-[#F5F5F5] group-hover:translate-x-1"
-                            }`}
-                          >
-                            {item.degree}
-                          </h4>
-                          <p className="mt-0.5 truncate font-editorial italic text-sm text-[#8C8A84] md:text-[15px]">
-                            {item.institution}
-                          </p>
-                        </div>
-
-                        {/* Right: Year + Expand Icon */}
-                        <div className="col-span-1 flex items-center justify-end gap-4 lg:col-span-3">
-                          <span className="hidden font-mono-label text-[11px] uppercase tracking-[0.16em] text-[#A3A3A3] tabular-nums lg:inline">
-                            {item.year}
+                      <div>
+                        <div className="flex items-center justify-between gap-2 font-mono-label text-[10px] uppercase tracking-[0.16em]">
+                          <span className="flex items-center gap-2 text-[#888888]">
+                            <span className="text-[#FF4D2A]">
+                              {String(idx + 2).padStart(2, "0")}
+                            </span>
+                            <span>{tag}</span>
                           </span>
                           <Plus
-                            className={`h-4 w-4 shrink-0 transition-all duration-300 ${
+                            className={`h-3.5 w-3.5 shrink-0 transition-all duration-300 ${
                               isOpen
                                 ? "rotate-45 text-[#FF4D2A]"
-                                : "text-[#777777] group-hover:text-[#FF4D2A]"
+                                : "text-[#666666] group-hover:text-[#FF4D2A]"
                             }`}
                           />
                         </div>
+
+                        <h4 className="mt-3 font-display text-[17px] font-medium leading-snug tracking-[-0.02em] text-[#F5F5F5]">
+                          {item.degree}
+                        </h4>
+                        <p className="mt-1 font-editorial italic text-sm text-[#8C8A84]">
+                          {item.institution}
+                        </p>
                       </div>
 
-                      {/* Smooth Hover/Tap Accordion Reveal */}
                       <AnimatePresence initial={false}>
                         {isOpen && (
                           <motion.div
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: "auto", opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
-                            transition={{ duration: 0.3, ease: EASE_OUT_EXPO }}
+                            transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
                             className="overflow-hidden"
                           >
-                            <div className="grid grid-cols-12 pt-4">
-                              <div className="col-span-12 lg:col-span-8 lg:col-start-3">
-                                <p className="mb-2 font-mono-label text-[10px] uppercase tracking-[0.18em] text-[#FF4D2A] lg:hidden">
-                                  {item.year}
-                                </p>
-                                <p className="max-w-2xl text-sm leading-relaxed text-[#C9C5BC]">
-                                  {item.summary}
-                                </p>
-                                {item.honors && (
-                                  <span className="mt-3.5 inline-flex rounded-full border border-[#FF4D2A]/40 bg-[#FF4D2A]/12 px-3 py-1 font-mono-label text-[10px] uppercase tracking-[0.14em] text-[#FF4D2A]">
-                                    {item.honors}
-                                  </span>
-                                )}
-                              </div>
+                            <div className="mt-3.5 border-t border-white/[0.08] pt-3">
+                              <p className="mb-1.5 font-mono-label text-[9px] uppercase tracking-[0.16em] text-[#FF4D2A]">
+                                {item.year}
+                              </p>
+                              <p className="text-[12.5px] leading-relaxed text-[#A3A3A3]">
+                                {item.summary}
+                              </p>
+                              {item.honors && (
+                                <span className="mt-2.5 inline-flex rounded-full border border-[#FF4D2A]/30 bg-[#FF4D2A]/10 px-2.5 py-0.5 font-mono-label text-[9px] uppercase tracking-[0.12em] text-[#FF4D2A]">
+                                  {item.honors}
+                                </span>
+                              )}
                             </div>
                           </motion.div>
                         )}
